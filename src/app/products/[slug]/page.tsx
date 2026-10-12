@@ -1,0 +1,107 @@
+import Header from '@/components/layout/Header'
+import Footer from '@/components/layout/Footer'
+import WhatsAppButton from '@/components/ui/WhatsAppButton'
+import ProductDetail from '@/components/product/ProductDetail'
+import { prisma } from '@/lib/prisma'
+import { parseJSON } from '@/lib/utils'
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
+
+interface Props {
+  params: { slug: string }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await prisma.product.findFirst({ where: { slug: params.slug, isActive: true } })
+  if (!product) return { title: 'Product Not Found — DRS TRADERS' }
+
+  const images = parseJSON<string[]>(product.images, [])
+  return {
+    title: `${product.seoTitle || product.title} — DRS TRADERS`,
+    description: product.seoDesc || product.description?.slice(0, 160),
+    openGraph: {
+      title: product.title,
+      description: product.description?.slice(0, 200),
+      images: images[0] ? [{ url: images[0], width: 800, height: 800, alt: product.title }] : [],
+    },
+  }
+}
+
+export default async function ProductDetailPage({ params }: Props) {
+  const product = await prisma.product.findFirst({
+    where: { slug: params.slug, isActive: true },
+    include: { reviews: { where: { verified: true }, orderBy: { createdAt: 'desc' }, take: 10 } },
+  })
+
+  if (!product) notFound()
+
+  const related = await prisma.product.findMany({
+    where: { category: product.category, isActive: true, id: { not: product.id } },
+    take: 4,
+    orderBy: { isBestseller: 'desc' },
+  })
+
+  const serialized = {
+    ...product,
+    images: parseJSON<string[]>(product.images, []),
+    specs: parseJSON(product.specs, {}),
+    variants: parseJSON(product.variants, []),
+    tags: parseJSON(product.tags, []),
+    createdAt: product.createdAt.toISOString(),
+    updatedAt: product.updatedAt.toISOString(),
+    reviews: product.reviews.map(r => ({
+      id: r.id,
+      name: r.name,
+      rating: r.rating,
+      comment: r.comment,
+      verified: r.verified,
+      createdAt: r.createdAt.toISOString(),
+    })),
+  }
+
+  const relatedParsed = related.map(p => ({
+    ...p,
+    images: parseJSON<string[]>(p.images, []),
+    specs: parseJSON(p.specs, {}),
+    variants: parseJSON(p.variants, []),
+    tags: parseJSON(p.tags, []),
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  }))
+
+  // JSON-LD Schema
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.title,
+    description: product.description,
+    image: serialized.images,
+    sku: product.sku,
+    brand: { '@type': 'Brand', name: 'DRS TRADERS' },
+    offers: {
+      '@type': 'Offer',
+      price: product.price,
+      priceCurrency: 'INR',
+      availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: `${process.env.NEXT_PUBLIC_APP_URL}/products/${product.slug}`,
+      seller: { '@type': 'Organization', name: 'DRS TRADERS' },
+    },
+    aggregateRating: product.reviewCount > 0 ? {
+      '@type': 'AggregateRating',
+      ratingValue: product.rating,
+      reviewCount: product.reviewCount,
+    } : undefined,
+  }
+
+  return (
+    <>
+      <Header />
+      <main className="pt-16">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <ProductDetail product={serialized as any} related={relatedParsed as any} />
+      </main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  )
+}

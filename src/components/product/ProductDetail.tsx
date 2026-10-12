@@ -1,0 +1,349 @@
+'use client'
+import { useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { ShoppingCart, Zap, MessageCircle, Star, Share2, Package, Shield, RefreshCw, ChevronRight } from 'lucide-react'
+import { formatPrice, getDiscountPercent, getImageUrl } from '@/lib/utils'
+import { useCartStore } from '@/store/cart'
+import ProductCard from '@/components/ui/ProductCard'
+import { Product } from '@/types'
+
+interface Review {
+  id: string; name: string; rating: number; comment?: string; verified: boolean; createdAt: string
+}
+
+interface Props {
+  product: Product & { reviews?: Review[]; careUsage?: string }
+  related: Product[]
+}
+
+import { useSearchParams } from 'next/navigation'
+
+export default function ProductDetail({ product, related }: Props) {
+  const searchParams = useSearchParams()
+  const images = product.images as string[]
+  const variants = product.variants as any[] || []
+  
+  const allOptions = [
+    {
+      isBase: true,
+      label: 'Main',
+      price: product.price,
+      mrp: product.mrp,
+      stock: product.stock,
+      images: images,
+      image: images[0]
+    },
+    ...variants
+  ]
+
+  const initialVariant = searchParams.get('v') 
+    ? allOptions.find(v => (v.label || v.color || v.packSize) === searchParams.get('v')) 
+    : allOptions[0]
+
+  const [selectedImage, setSelectedImage] = useState(0)
+  const [selectedVariant, setSelectedVariant] = useState<any>(initialVariant || allOptions[0])
+  const [quantity, setQuantity] = useState(1)
+  const [activeTab, setActiveTab] = useState('description')
+  const { addItem } = useCartStore()
+  const specs = product.specs as Record<string, string> || {}
+  const reviews = (product as any).reviews || []
+  const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
+  const isSaree = product.category === 'saree' || product.category === 'clothes'
+
+  const handleAddToCart = () => {
+    const finalPrice = selectedVariant?.price || product.price
+    const finalImage = (selectedVariant?.images && selectedVariant.images[0]) || selectedVariant?.image || images[0] || ''
+
+    addItem({
+      productId: product.id,
+      title: product.title,
+      price: finalPrice,
+      image: finalImage,
+      variant: selectedVariant?.isBase ? undefined : selectedVariant,
+      quantity,
+      slug: product.slug,
+      category: product.category,
+    })
+  }
+
+  const whatsappMsg = `Hi DRS TRADERS! I'm interested in: ${product.title} (₹${product.price}). Please share more details.`
+
+  const tabs = [
+    { id: 'description', label: 'Description' },
+    { id: 'specs', label: isSaree ? 'Fabric & Specs' : 'Specifications' },
+    { id: 'care', label: isSaree ? 'Care Instructions' : 'Usage Guide' },
+    { id: 'shipping', label: 'Shipping & Returns' },
+    { id: 'reviews', label: `Reviews (${product.reviewCount})` },
+  ]
+  
+  const variantImages = selectedVariant?.images?.length ? selectedVariant.images : (selectedVariant?.image ? [selectedVariant.image] : null)
+  const displayImages = variantImages || images
+  const currentImage = displayImages[selectedImage] || displayImages[0] || ''
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <Link href="/" className="hover:text-brand-600">Home</Link>
+        <ChevronRight className="w-4 h-4" />
+        <Link href={product.category === 'cocopeat' || product.category === 'coconut_products' ? '/coconut-products' : '/clothes'} className="hover:text-brand-600 capitalize">
+          {product.category === 'cocopeat' || product.category === 'coconut_products' ? 'Coconut Products' : 'Clothes'}
+        </Link>
+        <ChevronRight className="w-4 h-4" />
+        <span className="text-gray-900 line-clamp-1">{product.title}</span>
+      </nav>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+        {/* Image Gallery */}
+        <div>
+          <div className={`relative ${isSaree ? 'aspect-[3/4]' : 'aspect-square'} rounded-2xl overflow-hidden bg-gray-100 mb-3`}>
+            <img
+              src={getImageUrl(currentImage)}
+              alt={product.title}
+              className="w-full h-full object-cover"
+            />
+            {discount > 0 && (
+              <div className="absolute top-4 left-4 px-3 py-1 bg-green-500 text-white text-sm font-bold rounded-full">
+                {discount}% OFF
+              </div>
+            )}
+          </div>
+          {displayImages.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto">
+              {displayImages.map((img: string, i: number) => (
+                <button key={i} onClick={() => setSelectedImage(i)}
+                  className={`relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-colors ${
+                    i === selectedImage ? (isSaree ? 'border-saree-primary' : 'border-cocopeat-primary') : 'border-transparent'
+                  }`}>
+                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Product Info */}
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{product.title}</h1>
+
+          {/* Rating */}
+          <div className="flex items-center gap-3 mb-4">
+            <div className="flex">
+              {[1,2,3,4,5].map(s => (
+                <Star key={s} className={`w-4 h-4 ${ s <= Math.round(product.rating) ? 'fill-amber-400 text-amber-400' : 'text-gray-200' }`} />
+              ))}
+            </div>
+            <span className="text-sm text-gray-600">{product.rating} ({product.reviewCount} reviews)</span>
+            {product.isBestseller && <span className="badge-bestseller">🔥 Bestseller</span>}
+          </div>
+
+          {/* Price */}
+          <div className="flex items-center gap-3 mb-4">
+            <span className={`text-3xl font-bold ${ isSaree ? 'text-saree-primary' : 'text-cocopeat-primary' }`}>
+              {formatPrice(selectedVariant?.price || product.price)}
+            </span>
+            {((selectedVariant?.mrp || product.mrp) > (selectedVariant?.price || product.price)) && (
+              <>
+                <span className="text-lg text-gray-400 line-through">{formatPrice(selectedVariant?.mrp || product.mrp)}</span>
+                <span className="badge-discount">{getDiscountPercent(selectedVariant?.price || product.price, selectedVariant?.mrp || product.mrp)}% OFF</span>
+              </>
+            )}
+          </div>
+          <p className="text-xs text-gray-500 mb-4">Inclusive of all taxes. GST invoice available.</p>
+
+          {/* Stock */}
+          <div className={`flex items-center gap-2 mb-4 text-sm font-medium ${
+            (selectedVariant?.stock ?? product.stock) > 10 ? 'text-green-600' : (selectedVariant?.stock ?? product.stock) > 0 ? 'text-orange-500' : 'text-red-500'
+          }`}>
+            <Package className="w-4 h-4" />
+            {(selectedVariant?.stock ?? product.stock) > 10 ? 'In Stock' : (selectedVariant?.stock ?? product.stock) > 0 ? `Only ${selectedVariant?.stock ?? product.stock} left!` : 'Out of Stock'}
+          </div>
+
+          {/* Variants */}
+          {variants.length > 0 && (
+            <div className="mb-6">
+              <label className="text-sm font-semibold text-gray-900 mb-3 block">
+                Selected Option: <span className="font-normal text-gray-600">{selectedVariant?.label || selectedVariant?.color || selectedVariant?.packSize || 'None'}</span>
+              </label>
+              <div className="flex flex-wrap gap-3">
+                {allOptions.map((v: any, i: number) => {
+                  const label = v.label || v.color || v.packSize || `Option ${i+1}`
+                  const key = JSON.stringify(v)
+                  const isSelected = JSON.stringify(selectedVariant) === key
+                  const imgThumb = (v.images && v.images[0]) || v.image
+
+                  return (
+                    <button key={i}
+                      onClick={() => { setSelectedVariant(v); setSelectedImage(0); }}
+                      className={`relative overflow-hidden flex flex-col bg-white transition-all text-left group ${
+                        isSelected 
+                          ? `border-2 ${isSaree ? 'border-saree-primary shadow-sm' : 'border-cocopeat-primary shadow-sm'} rounded-lg`
+                          : 'border border-gray-300 rounded-lg hover:border-gray-400 hover:shadow-sm'
+                      }`}
+                      style={{ minWidth: '76px', maxWidth: '84px' }}>
+                      {imgThumb ? (
+                        <>
+                          <div className={`w-full ${isSaree ? 'h-24' : 'h-20'} bg-gray-50 overflow-hidden`}>
+                            <img src={getImageUrl(imgThumb)} alt={label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                          </div>
+                          <div className="w-full h-[1px] bg-gray-200" />
+                          <div className="px-1.5 py-1.5 flex flex-col items-start w-full bg-white">
+                            <span className="text-xs font-bold text-gray-900 leading-tight">
+                              {formatPrice(v.price || product.price)}
+                            </span>
+                            {((v.mrp || product.mrp) > (v.price || product.price)) && (
+                              <span className="text-[10px] text-gray-500 line-through leading-tight mt-0.5">
+                                {formatPrice(v.mrp || product.mrp)}
+                              </span>
+                            )}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="p-2.5 flex flex-col items-start justify-center h-full w-full">
+                          <span className="text-[11px] font-medium text-gray-800 line-clamp-2 leading-tight mb-1">{label}</span>
+                          <span className="text-xs font-bold text-gray-900 leading-tight">
+                            {formatPrice(v.price || product.price)}
+                          </span>
+                          {((v.mrp || product.mrp) > (v.price || product.price)) && (
+                            <span className="text-[10px] text-gray-500 line-through leading-tight mt-0.5">
+                              {formatPrice(v.mrp || product.mrp)}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Quantity */}
+          <div className="flex items-center gap-3 mb-6">
+            <label className="text-sm font-semibold text-gray-700">Qty:</label>
+            <div className="flex items-center border border-gray-200 rounded-xl">
+              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-3 py-2 hover:bg-gray-50 rounded-l-xl">−</button>
+              <span className="px-4 py-2 font-medium">{quantity}</span>
+              <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} className="px-3 py-2 hover:bg-gray-50 rounded-r-xl">+</button>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-3 mb-4">
+            <button onClick={handleAddToCart} disabled={(selectedVariant?.stock ?? product.stock) === 0}
+              className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl font-semibold transition-all ${
+                (selectedVariant?.stock ?? product.stock) === 0 ? 'bg-gray-100 text-gray-400' : isSaree ? 'btn-saree' : 'btn-cocopeat'
+              }`}>
+              <ShoppingCart className="w-5 h-5" />
+              {(selectedVariant?.stock ?? product.stock) === 0 ? 'Out of Stock' : 'Add to Cart'}
+            </button>
+            <Link href={(selectedVariant?.stock ?? product.stock) === 0 ? '#' : "/checkout"} onClick={(e) => { if ((selectedVariant?.stock ?? product.stock) === 0) { e.preventDefault(); return; } handleAddToCart(); }}
+              className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl font-semibold border-2 transition-all ${
+                (selectedVariant?.stock ?? product.stock) === 0 ? 'border-gray-200 text-gray-400 cursor-not-allowed opacity-50' :
+                isSaree ? 'border-saree-primary text-saree-primary hover:bg-saree-light' : 'border-cocopeat-primary text-cocopeat-primary hover:bg-cocopeat-light'
+              }`}>
+              <Zap className="w-5 h-5" />
+              Buy Now
+            </Link>
+          </div>
+
+          <a href={`https://wa.me/916374966736?text=${encodeURIComponent(whatsappMsg)}`}
+            target="_blank" rel="noopener noreferrer"
+            className="btn-whatsapp w-full mb-6">
+            <MessageCircle className="w-5 h-5" />
+            Chat on WhatsApp for Query
+          </a>
+
+          {/* Trust Features */}
+          <div className="grid grid-cols-3 gap-3 border-t border-gray-100 pt-4">
+            <div className="text-center text-xs">
+              <Shield className="w-5 h-5 text-blue-500 mx-auto mb-1" />
+              Secure Payment
+            </div>
+            <div className="text-center text-xs">
+              <Package className="w-5 h-5 text-green-500 mx-auto mb-1" />
+              Pan-India Shipping
+            </div>
+            <div className="text-center text-xs">
+              <RefreshCw className="w-5 h-5 text-orange-500 mx-auto mb-1" />
+              7-Day Returns
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="mt-12">
+        <div className="flex gap-1 overflow-x-auto border-b border-gray-200 mb-6">
+          {tabs.map(tab => (
+            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+              className={`flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === tab.id
+                  ? isSaree ? 'border-saree-primary text-saree-primary' : 'border-cocopeat-primary text-cocopeat-primary'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === 'description' && (
+          <p className="text-gray-700 leading-relaxed">{product.description}</p>
+        )}
+
+        {activeTab === 'specs' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {Object.entries(specs).map(([k, v]) => (
+              <div key={k} className="flex gap-3 p-3 bg-gray-50 rounded-lg">
+                <span className="font-medium text-gray-700 min-w-32 capitalize">{k.replace(/_/g, ' ')}:</span>
+                <span className="text-gray-600">{v as string}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {activeTab === 'care' && (
+          <p className="text-gray-700 leading-relaxed">{(product as any).careUsage || 'Please follow standard care instructions.'}</p>
+        )}
+
+        {activeTab === 'shipping' && (
+          <div className="space-y-3 text-gray-700">
+            <div className="p-4 bg-blue-50 rounded-xl"><strong>Standard Shipping:</strong> 5–7 business days · ₹79 (Free above ₹999)</div>
+            <div className="p-4 bg-purple-50 rounded-xl"><strong>Express Shipping:</strong> 2–3 business days · ₹149</div>
+            <div className="p-4 bg-green-50 rounded-xl"><strong>Returns:</strong> 7-day easy return policy. WhatsApp us at 6374966736.</div>
+          </div>
+        )}
+
+        {activeTab === 'reviews' && (
+          <div className="space-y-4">
+            {reviews.length === 0 ? (
+              <p className="text-gray-500">No reviews yet. Be the first to review!</p>
+            ) : (
+              reviews.map((r: Review) => (
+                <div key={r.id} className="p-4 border border-gray-100 rounded-xl">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="flex">{[1,2,3,4,5].map(s => <Star key={s} className={`w-4 h-4 ${ s <= r.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-200' }`} />)}</div>
+                    <span className="font-medium text-sm">{r.name}</span>
+                    {r.verified && <span className="text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">✓ Verified</span>}
+                  </div>
+                  {r.comment && <p className="text-gray-600 text-sm">{r.comment}</p>}
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Related Products */}
+      {related.length > 0 && (
+        <div className="mt-12">
+          <h2 className="section-title mb-6">Related Products</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {related.map(p => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

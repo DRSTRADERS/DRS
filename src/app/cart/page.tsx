@@ -1,0 +1,124 @@
+'use client'
+import Header from '@/components/layout/Header'
+import Footer from '@/components/layout/Footer'
+import WhatsAppButton from '@/components/ui/WhatsAppButton'
+import { useCartStore } from '@/store/cart'
+import Image from 'next/image'
+import Link from 'next/link'
+import { Trash2, Minus, Plus, ShoppingBag, ArrowRight, Tag } from 'lucide-react'
+import { formatPrice } from '@/lib/utils'
+import { useState, useEffect } from 'react'
+
+export default function CartPage() {
+  const { items, removeItem, updateQuantity, getSubtotal, getTotal, discount, couponCode, applyCoupon, removeCoupon } = useCartStore()
+  const [couponInput, setCouponInput] = useState('')
+  const [couponError, setCouponError] = useState('')
+  const [couponLoading, setCouponLoading] = useState(false)
+  const [isClient, setIsClient] = useState(false)
+
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
+
+  const subtotal = getSubtotal()
+  const total = getTotal()
+  const shippingFee = total >= 999 ? 0 : 79
+  const finalTotal = total + shippingFee
+
+  const applyCouponCode = async () => {
+    if (!couponInput) return
+    setCouponLoading(true); setCouponError('')
+    try {
+      const res = await fetch('/api/coupons/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: couponInput, orderAmount: subtotal }) })
+      const data = await res.json()
+      if (data.valid) { applyCoupon(couponInput, data.discount) } else { setCouponError(data.message || 'Invalid coupon code') }
+    } catch { setCouponError('Failed to validate coupon') }
+    setCouponLoading(false)
+  }
+
+  if (!isClient) return null
+
+  if (items.length === 0) return (
+    <>
+      <Header />
+      <main className="pt-16 min-h-screen flex items-center justify-center">
+        <div className="text-center px-4">
+          <ShoppingBag className="w-20 h-20 text-gray-200 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
+          <p className="text-gray-500 mb-6">Add some amazing products to get started!</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link href="/clothes" className="btn-saree">👗 Shop Clothes</Link>
+            <Link href="/coconut-products" className="btn-cocopeat">🥥 Shop Coconut Products</Link>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
+
+  return (
+    <>
+      <Header />
+      <main className="pt-16 min-h-screen bg-gray-50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
+          <h1 className="text-2xl font-bold text-gray-900 mb-6">Shopping Cart ({items.length} items)</h1>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-4">
+              {items.map((item, i) => (
+                <div key={i} className="card p-4 flex gap-4">
+                  <div className="relative w-24 h-24 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                    <Image src={item.image || '/images/placeholder.jpg'} alt={item.title} fill className="object-cover" />
+                  </div>
+                  <div className="flex-1">
+                    <Link href={`/products/${item.slug}`} className="font-medium text-gray-900 hover:text-brand-600 line-clamp-2">{item.title}</Link>
+                    {item.variant && <p className="text-xs text-gray-500 mt-0.5">{Object.entries(item.variant).map(([k, v]) => `${k}: ${v}`).join(', ')}</p>}
+                    <div className="flex items-center justify-between mt-2">
+                      <div className="flex items-center border rounded-lg">
+                        <button onClick={() => updateQuantity(item.productId, item.quantity - 1, JSON.stringify(item.variant))} className="px-2 py-1 hover:bg-gray-50"><Minus className="w-3 h-3" /></button>
+                        <span className="px-3 text-sm font-medium">{item.quantity}</span>
+                        <button onClick={() => updateQuantity(item.productId, item.quantity + 1, JSON.stringify(item.variant))} className="px-2 py-1 hover:bg-gray-50"><Plus className="w-3 h-3" /></button>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="font-bold">{formatPrice(item.price * item.quantity)}</span>
+                        <button onClick={() => removeItem(item.productId, JSON.stringify(item.variant))} className="text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-4">
+              <div className="card p-4">
+                <h3 className="font-semibold mb-3 flex items-center gap-2"><Tag className="w-4 h-4" /> Coupon Code</h3>
+                {couponCode ? (
+                  <div className="flex items-center justify-between p-2 bg-green-50 rounded-lg">
+                    <span className="text-green-700 text-sm font-medium">{couponCode} applied</span>
+                    <button onClick={removeCoupon} className="text-red-500 text-xs hover:underline">Remove</button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input value={couponInput} onChange={e => setCouponInput(e.target.value.toUpperCase())} placeholder="Enter code" className="input-field flex-1 text-sm" />
+                    <button onClick={applyCouponCode} disabled={couponLoading} className="btn-primary text-sm px-4">{couponLoading ? '...' : 'Apply'}</button>
+                  </div>
+                )}
+                {couponError && <p className="text-red-500 text-xs mt-1">{couponError}</p>}
+              </div>
+              <div className="card p-4 space-y-3">
+                <h3 className="font-semibold">Order Summary</h3>
+                <div className="flex justify-between text-sm"><span className="text-gray-600">Subtotal</span><span>{formatPrice(subtotal)}</span></div>
+                {discount > 0 && <div className="flex justify-between text-sm text-green-600"><span>Discount</span><span>-{formatPrice(discount)}</span></div>}
+                <div className="flex justify-between text-sm"><span className="text-gray-600">Shipping</span><span>{shippingFee === 0 ? <span className="text-green-600">FREE</span> : formatPrice(shippingFee)}</span></div>
+                {shippingFee > 0 && <p className="text-xs text-gray-500">Add {formatPrice(999 - subtotal)} more for free shipping</p>}
+                <div className="flex justify-between font-bold text-lg border-t pt-3"><span>Total</span><span>{formatPrice(finalTotal)}</span></div>
+                <Link href="/checkout" className="btn-primary w-full flex items-center gap-2 justify-center">Proceed to Checkout <ArrowRight className="w-4 h-4" /></Link>
+                <p className="text-center text-xs text-gray-500">UPI · Cards · COD Available</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  )
+}

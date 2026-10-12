@@ -1,0 +1,97 @@
+import Header from '@/components/layout/Header'
+import Footer from '@/components/layout/Footer'
+import WhatsAppButton from '@/components/ui/WhatsAppButton'
+import HeroSection from '@/components/home/HeroSection'
+import BestsellerCarousel from '@/components/home/BestsellerCarousel'
+import TrustBlock from '@/components/home/TrustBlock'
+import { prisma } from '@/lib/prisma'
+import { parseJSON } from '@/lib/utils'
+
+import FadeIn from '@/components/ui/FadeIn'
+
+export default async function HomePage() {
+  const [sareeBestsellers, cocopeatProducts, banners] = await Promise.all([
+    prisma.product.findMany({
+      where: { category: { in: ['clothes', 'saree'] }, isActive: true, isBestseller: true },
+      take: 6,
+      orderBy: { rating: 'desc' },
+    }),
+    prisma.product.findMany({
+      where: { category: { in: ['coconut_products', 'cocopeat'] }, isActive: true },
+      take: 4,
+      orderBy: { isBestseller: 'desc' },
+    }),
+    prisma.banner.findMany({
+      where: { isActive: true, type: 'hero' },
+      orderBy: { order: 'asc' },
+    }),
+  ])
+
+  const expandVariants = (products: any[]) => {
+    const expanded = []
+    for (const p of products) {
+      // Push the original base product
+      expanded.push({ ...p, variants: [] })
+      
+      // Push any additional variations as separate products
+      if (p.variants && p.variants.length > 0) {
+        for (const v of p.variants) {
+          expanded.push({
+            ...p,
+            title: `${p.title} - ${v.label || v.color || v.packSize}`,
+            price: v.price || p.price,
+            mrp: v.mrp || p.mrp,
+            stock: v.stock !== undefined ? v.stock : p.stock,
+            images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
+            slug: `${p.slug}?v=${encodeURIComponent(v.label || v.color || v.packSize || '')}`,
+            variants: [],
+          })
+        }
+      }
+    }
+    return expanded
+  }
+
+  const sarees = expandVariants(sareeBestsellers.map(p => ({
+    ...p,
+    images: parseJSON<string[]>(p.images, []),
+    specs: parseJSON(p.specs, {}),
+    variants: parseJSON(p.variants, []),
+    tags: parseJSON(p.tags, []),
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  })))
+
+  const coco = expandVariants(cocopeatProducts.map(p => ({
+    ...p,
+    images: parseJSON<string[]>(p.images, []),
+    specs: parseJSON(p.specs, {}),
+    variants: parseJSON(p.variants, []),
+    tags: parseJSON(p.tags, []),
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  })))
+
+  return (
+    <>
+      <Header />
+      <main className="overflow-x-hidden">
+        <HeroSection banners={banners.map(b => ({ ...b, createdAt: b.createdAt.toISOString(), updatedAt: b.updatedAt.toISOString() }))} />
+        
+        <FadeIn delay={0.1}>
+          <BestsellerCarousel title="Bestseller Clothes" products={sarees as any} theme="saree" />
+        </FadeIn>
+        
+        <FadeIn delay={0.1}>
+          <BestsellerCarousel title="Top Coconut Products" products={coco as any} theme="cocopeat" />
+        </FadeIn>
+        
+        <FadeIn delay={0.2} direction="none">
+          <TrustBlock />
+        </FadeIn>
+      </main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  )
+}

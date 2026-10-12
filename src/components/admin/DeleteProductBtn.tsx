@@ -1,0 +1,36 @@
+'use client'
+
+import { Trash2 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+
+export default function DeleteProductBtn({ id }: { id: string }) {
+  const router = useRouter()
+  const [loading, setLoading] = useState(false)
+
+  const handleDelete = async () => {
+    if (confirm('Are you sure you want to completely delete this product?')) {
+      setLoading(true)
+      try {
+        const res = await fetch(`/api/products/${id}`, { method: 'DELETE' })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.error || 'Failed to delete product')
+        router.refresh()
+      } catch (err: any) {
+        alert(err.message)
+        setLoading(false)
+      }
+    }
+  }
+
+  return (
+    <button 
+      onClick={handleDelete}
+      disabled={loading}
+      title="Delete Product"
+      className="p-1.5 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors"
+    >
+      <Trash2 className="w-4 h-4" />
+    </button>
+  )
+}

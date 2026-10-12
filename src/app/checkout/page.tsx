@@ -1,0 +1,217 @@
+'use client'
+import { useState, useEffect } from 'react'
+import Header from '@/components/layout/Header'
+import Footer from '@/components/layout/Footer'
+import { useCartStore } from '@/store/cart'
+import { useRouter } from 'next/navigation'
+import { formatPrice } from '@/lib/utils'
+import { Check, Loader2 } from 'lucide-react'
+
+const STEPS = ['Contact', 'Shipping', 'Payment']
+
+declare global { interface Window { Razorpay: any } }
+
+export default function CheckoutPage() {
+  const { items, getTotal, getSubtotal, discount, couponCode, clearCart } = useCartStore()
+  const router = useRouter()
+  const [step, setStep] = useState(0)
+  const [loading, setLoading] = useState(false)
+  const [paymentMode, setPaymentMode] = useState<'razorpay' | 'cod'>('razorpay')
+  const [contact, setContact] = useState({ name: '', phone: '', email: '' })
+  const [shipping, setShipping] = useState({ line1: '', line2: '', city: '', state: '', pincode: '', landmark: '' })
+  const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard')
+  const [gstInvoice, setGstInvoice] = useState(false)
+  const [gstNumber, setGstNumber] = useState('')
+
+  const subtotal = getSubtotal()
+  const total = getTotal()
+  const shippingFee = shippingMethod === 'express' ? 149 : (total >= 999 ? 0 : 79)
+  const finalTotal = total + shippingFee
+  const [isClient, setIsClient] = useState(false)
+
+  useEffect(() => { 
+    setIsClient(true)
+    if (items.length === 0 && isClient) router.push('/cart') 
+  }, [items, router, isClient])
+
+  if (!isClient) return null
+
+  const loadRazorpay = () => new Promise<boolean>((resolve) => {
+    if (window.Razorpay) { resolve(true); return }
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
+
+  const handlePlaceOrder = async () => {
+    setLoading(true)
+    try {
+      const orderData = {
+        customerName: contact.name, customerPhone: contact.phone, customerEmail: contact.email,
+        shippingAddr: { ...shipping, name: contact.name, phone: contact.phone },
+        items: items.map(i => ({ productId: i.productId, title: i.title, image: i.image, variant: i.variant ? JSON.stringify(i.variant) : null, price: i.price, quantity: i.quantity, total: i.price * i.quantity })),
+        subtotal, shippingFee, discount, total: finalTotal, couponCode, paymentMode, gstInvoice, gstNumber,
+      }
+      const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderData) })
+      const data = await res.json()
+      if (!res.ok || !data.order) {
+        alert(data.error || 'Failed to place order. Please check item availability.')
+        setLoading(false)
+        return
+      }
+      const order = data.order
+
+      if (paymentMode === 'cod') { clearCart(); router.push(`/order-success?orderId=${order.orderNumber}`); return }
+
+      await loadRazorpay()
+      const payRes = await fetch('/api/payment/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: order.id }) })
+      const { razorpayOrder } = await payRes.json()
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: razorpayOrder.amount, currency: 'INR',
+        name: 'DRS TRADERS', description: `Order ${order.orderNumber}`,
+        order_id: razorpayOrder.id,
+        prefill: { name: contact.name, email: contact.email, contact: contact.phone },
+        theme: { color: '#C026D3' },
+        handler: async (response: any) => {
+          const verifyRes = await fetch('/api/payment/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...response, orderId: order.id }) })
+          const verifyData = await verifyRes.json()
+          if (verifyData.success) { clearCart(); router.push(`/order-success?orderId=${order.orderNumber}`) }
+        },
+      }
+      const rzp = new window.Razorpay(options)
+      rzp.open()
+    } catch (err) { alert('Something went wrong. Please try again.') }
+    setLoading(false)
+  }
+
+  return (
+    <>
+      <Header />
+      <main className="pt-16 min-h-screen bg-gray-50 pb-32">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <h1 className="text-2xl font-bold text-gray-900 mb-6">Checkout</h1>
+
+          {/* Steps */}
+          <div className="flex items-center mb-8">
+            {STEPS.map((s, i) => (
+              <div key={s} className="flex items-center">
+                <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold transition-colors ${
+                  i < step ? 'bg-green-500 text-white' : i === step ? 'bg-brand-600 text-white' : 'bg-gray-200 text-gray-500'
+                }`}>
+                  {i < step ? <Check className="w-4 h-4" /> : i + 1}
+                </div>
+                <span className={`ml-2 text-sm font-medium ${ i === step ? 'text-brand-600' : 'text-gray-500' }`}>{s}</span>
+                {i < STEPS.length - 1 && <div className={`mx-3 h-0.5 w-8 sm:w-16 ${ i < step ? 'bg-green-500' : 'bg-gray-200' }`} />}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              {/* Step 0: Contact */}
+              {step === 0 && (
+                <div className="card p-6 space-y-4">
+                  <h2 className="font-semibold text-lg">Contact Information</h2>
+                  <input placeholder="Full Name *" value={contact.name} onChange={e => setContact({...contact, name: e.target.value})} className="input-field" />
+                  <input placeholder="Phone / WhatsApp * (10 digits)" value={contact.phone} onChange={e => setContact({...contact, phone: e.target.value})} className="input-field" type="tel" />
+                  <input placeholder="Email (optional)" value={contact.email} onChange={e => setContact({...contact, email: e.target.value})} className="input-field" type="email" />
+                  <button onClick={() => { if (contact.name && contact.phone.length >= 10) setStep(1); else alert('Please fill name and valid phone') }} className="btn-primary w-full">Continue to Shipping</button>
+                </div>
+              )}
+
+              {/* Step 1: Shipping */}
+              {step === 1 && (
+                <div className="card p-6 space-y-4">
+                  <h2 className="font-semibold text-lg">Shipping Address</h2>
+                  <input placeholder="Address Line 1 *" value={shipping.line1} onChange={e => setShipping({...shipping, line1: e.target.value})} className="input-field" />
+                  <input placeholder="Address Line 2 (optional)" value={shipping.line2} onChange={e => setShipping({...shipping, line2: e.target.value})} className="input-field" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <input placeholder="City *" value={shipping.city} onChange={e => setShipping({...shipping, city: e.target.value})} className="input-field" />
+                    <input placeholder="Pincode *" value={shipping.pincode} onChange={e => setShipping({...shipping, pincode: e.target.value})} className="input-field" type="tel" maxLength={6} />
+                  </div>
+                  <input placeholder="State *" value={shipping.state} onChange={e => setShipping({...shipping, state: e.target.value})} className="input-field" />
+                  <input placeholder="Landmark (optional)" value={shipping.landmark} onChange={e => setShipping({...shipping, landmark: e.target.value})} className="input-field" />
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">Shipping Method:</p>
+                    {[
+                      { id: 'standard', label: 'Standard Delivery (5-7 days)', price: '₹79 (Free above ₹999)' },
+                      { id: 'express', label: 'Express Delivery (2-3 days)', price: '₹149' }
+                    ].map(m => (
+                      <label key={m.id} className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer ${ shippingMethod === m.id ? 'border-brand-500 bg-brand-50' : 'border-gray-200' }`}>
+                        <input type="radio" name="shipping" value={m.id} checked={shippingMethod === (m.id as any)} onChange={() => setShippingMethod(m.id as any)} />
+                        <div><div className="text-sm font-medium">{m.label}</div><div className="text-xs text-gray-500">{m.price}</div></div>
+                      </label>
+                    ))}
+                  </div>
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" checked={gstInvoice} onChange={e => setGstInvoice(e.target.checked)} /> I need a GST invoice
+                  </label>
+                  {gstInvoice && <input placeholder="GST Number" value={gstNumber} onChange={e => setGstNumber(e.target.value)} className="input-field" />}
+                  <div className="flex gap-3">
+                    <button onClick={() => setStep(0)} className="btn-secondary flex-1">Back</button>
+                    <button onClick={() => { if (shipping.line1 && shipping.city && shipping.pincode && shipping.state) setStep(2); else alert('Please fill required fields') }} className="btn-primary flex-1">Continue to Payment</button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2: Payment */}
+              {step === 2 && (
+                <div className="card p-6 space-y-4">
+                  <h2 className="font-semibold text-lg">Payment Method</h2>
+                  {[
+                    { id: 'razorpay', label: 'UPI / Card / Net Banking / Wallet', icon: '💳', desc: 'Powered by Razorpay — Safe & Secure' },
+                    { id: 'cod', label: 'Cash on Delivery', icon: '💵', desc: 'Pay when your order arrives' }
+                  ].map(m => (
+                    <label key={m.id} className={`flex items-center gap-3 p-4 border rounded-xl cursor-pointer ${ paymentMode === m.id ? 'border-brand-500 bg-brand-50' : 'border-gray-200' }`}>
+                      <input type="radio" name="payment" value={m.id} checked={paymentMode === (m.id as any)} onChange={() => setPaymentMode(m.id as any)} />
+                      <span className="text-2xl">{m.icon}</span>
+                      <div><div className="text-sm font-medium">{m.label}</div><div className="text-xs text-gray-500">{m.desc}</div></div>
+                    </label>
+                  ))}
+                  <div className="flex gap-3">
+                    <button onClick={() => setStep(1)} className="btn-secondary flex-1">Back</button>
+                    <button onClick={handlePlaceOrder} disabled={loading} className="btn-primary flex-1 flex items-center justify-center gap-2">
+                      {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</> : `Place Order — ${formatPrice(finalTotal)}`}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Order Summary Sidebar */}
+            <div className="card p-4 h-fit">
+              <h3 className="font-semibold mb-3">Order Summary</h3>
+              <div className="space-y-2 mb-4">
+                {items.map((item, i) => (
+                  <div key={i} className="flex justify-between text-sm">
+                    <div className="flex-1">
+                      <span className="text-gray-600 line-clamp-1">{item.title}</span>
+                      {item.variant && (
+                        <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded ml-1">
+                          {item.variant.label || item.variant.color || item.variant.packSize || 'Var'}
+                        </span>
+                      )}
+                      <span className="text-gray-500 text-xs ml-1">× {item.quantity}</span>
+                    </div>
+                    <span className="font-medium ml-2">{formatPrice(item.price * item.quantity)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="border-t pt-3 space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-gray-600">Subtotal</span><span>{formatPrice(subtotal)}</span></div>
+                {discount > 0 && <div className="flex justify-between text-green-600"><span>Discount</span><span>-{formatPrice(discount)}</span></div>}
+                <div className="flex justify-between"><span className="text-gray-600">Shipping</span><span>{shippingFee === 0 ? 'FREE' : formatPrice(shippingFee)}</span></div>
+                <div className="flex justify-between font-bold text-base border-t pt-2"><span>Total</span><span>{formatPrice(finalTotal)}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
+}

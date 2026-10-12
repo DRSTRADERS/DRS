@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(process.env.BUILD_STANDALONE === 'true' ? { output: 'standalone' } : {}),
+  experimental: {
+    outputFileTracingIncludes: {
+      '/**': ['./prisma/dev.db'],
+    },
+  },
   images: {
     domains: ['images.unsplash.com', 'via.placeholder.com', 'localhost'],
     formats: ['image/webp', 'image/avif'],

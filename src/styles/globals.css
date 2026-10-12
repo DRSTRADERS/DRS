@@ -1,0 +1,206 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+:root {
+  /* Brand Colors */
+  --color-brand-primary: #C026D3;
+  --color-brand-secondary: #F59E0B;
+  --color-saree-primary: #C026D3;
+  --color-saree-accent: #EC4899;
+  --color-cocopeat-primary: #16A34A;
+  --color-cocopeat-accent: #65A30D;
+
+  /* Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+
+  /* Typography */
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+}
+
+.dark {
+  --glass-bg: rgba(0, 0, 0, 0.3);
+  --glass-border: rgba(255, 255, 255, 0.1);
+}
+@layer utilities {
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+}
+
+/* Glassmorphism */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+/* Saree Theme */
+.saree-gradient {
+  background: linear-gradient(135deg, #C026D3 0%, #EC4899 50%, #F59E0B 100%);
+}
+
+.saree-text-gradient {
+  background: linear-gradient(135deg, #C026D3, #EC4899, #F59E0B);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Cocopeat Theme */
+.cocopeat-gradient {
+  background: linear-gradient(135deg, #16A34A 0%, #65A30D 50%, #92400E 100%);
+}
+
+.cocopeat-text-gradient {
+  background: linear-gradient(135deg, #16A34A, #65A30D);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Shimmer Effect */
+.shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Product Card */
+.product-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* WhatsApp Button */
+.whatsapp-btn {
+  background: linear-gradient(135deg, #25D366, #128C7E);
+  box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+  animation: pulseGreen 2s ease-in-out infinite;
+}
+
+@keyframes pulseGreen {
+  0%, 100% { box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4); }
+  50% { box-shadow: 0 4px 30px rgba(37, 211, 102, 0.7); }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #C026D3; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #a21caf; }
+
+/* Custom Components */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-brand-600 text-white font-semibold rounded-2xl hover:bg-brand-700 transition-all duration-300 shadow-[0_8px_20px_-6px_rgba(192,38,211,0.5)] hover:shadow-[0_12px_25px_-6px_rgba(192,38,211,0.6)] hover:-translate-y-1 active:translate-y-0;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-brand-200 bg-white/50 backdrop-blur-sm text-brand-700 font-semibold rounded-2xl hover:bg-brand-50 hover:border-brand-300 transition-all duration-300;
+  }
+
+  .btn-saree {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 saree-gradient text-white font-semibold rounded-2xl transition-all duration-300 shadow-saree hover:-translate-y-1;
+  }
+
+  .btn-cocopeat {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 cocopeat-gradient text-white font-semibold rounded-2xl transition-all duration-300 shadow-cocopeat hover:-translate-y-1;
+  }
+
+  .btn-whatsapp {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-green-500 text-white font-semibold rounded-2xl hover:bg-green-600 transition-all duration-300 shadow-[0_8px_20px_-6px_rgba(34,197,94,0.5)] hover:shadow-[0_12px_25px_-6px_rgba(34,197,94,0.6)] hover:-translate-y-1;
+  }
+
+  .input-field {
+    @apply w-full px-5 py-3.5 border-2 border-gray-100 bg-gray-50/50 rounded-2xl focus:outline-none focus:ring-4 focus:ring-brand-500/20 focus:border-brand-400 focus:bg-white transition-all duration-300;
+  }
+
+  .card {
+    @apply bg-white/80 backdrop-blur-lg border border-white/40 rounded-3xl shadow-product hover:shadow-product-hover transition-all duration-300;
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl font-display font-bold text-gray-900;
+  }
+
+  .badge-discount {
+    @apply inline-flex items-center px-2 py-0.5 bg-green-500 text-white text-xs font-bold rounded-full;
+  }
+
+  .badge-bestseller {
+    @apply inline-flex items-center px-2 py-0.5 bg-amber-500 text-white text-xs font-bold rounded-full;
+  }
+
+  .badge-new {
+    @apply inline-flex items-center px-2 py-0.5 bg-blue-500 text-white text-xs font-bold rounded-full;
+  }
+}
+
+/* Animations */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes slideUp {
+  0% { transform: translateY(30px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes scaleIn {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(192, 38, 211, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(192, 38, 211, 0.6); }
+}
+
+/* Mobile scroll snap for carousels */
+.scroll-snap-x {
+  scroll-snap-type: x mandatory;
+}
+
+.scroll-snap-start {
+  scroll-snap-align: start;
+}
+
+/* Line clamp */
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.line-clamp-3 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}

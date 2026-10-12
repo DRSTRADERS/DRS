@@ -1,0 +1,121 @@
+import Header from '@/components/layout/Header'
+import Footer from '@/components/layout/Footer'
+import WhatsAppButton from '@/components/ui/WhatsAppButton'
+import ProductGrid from '@/components/product/ProductGrid'
+import { prisma } from '@/lib/prisma'
+import { parseJSON } from '@/lib/utils'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Shop Sarees — Silk, Cotton, Designer Sarees Online',
+  description: 'Shop premium sarees online — Kanchipuram silk, Banarasi, cotton, designer & more. Pan-India shipping, COD & UPI available. Based in Salem, Tamil Nadu.',
+}
+
+export default async function SareesPage({ searchParams }: { searchParams: Record<string, string> }) {
+  const where: any = { category: { in: ['clothes', 'saree'] }, isActive: true }
+  if (searchParams.subcategory) where.subcategory = searchParams.subcategory
+
+  let orderBy: any = { isBestseller: 'desc' }
+  if (searchParams.sort === 'price_asc') orderBy = { price: 'asc' }
+  if (searchParams.sort === 'price_desc') orderBy = { price: 'desc' }
+  if (searchParams.sort === 'newest') orderBy = { createdAt: 'desc' }
+  if (searchParams.sort === 'rating') orderBy = { rating: 'desc' }
+
+  if (searchParams.minPrice) where.price = { ...where.price, gte: parseFloat(searchParams.minPrice) }
+  if (searchParams.maxPrice) where.price = { ...where.price, lte: parseFloat(searchParams.maxPrice) }
+
+  const [products, sareeBanner] = await Promise.all([
+    prisma.product.findMany({ where, orderBy }),
+    prisma.banner.findFirst({
+      where: {
+        isActive: true,
+        OR: [
+          { type: 'saree' },
+          { type: 'category' }
+        ]
+      },
+      orderBy: { updatedAt: 'desc' }
+    })
+  ])
+
+  const expandVariants = (products: any[]) => {
+    const expanded = []
+    for (const p of products) {
+      // Push the original base product
+      expanded.push({ ...p, variants: [] })
+      
+      // Push any additional variations as separate products
+      if (p.variants && p.variants.length > 0) {
+        for (const v of p.variants) {
+          expanded.push({
+            ...p,
+            title: `${p.title} - ${v.label || v.color || v.packSize}`,
+            price: v.price || p.price,
+            mrp: v.mrp || p.mrp,
+            stock: v.stock !== undefined ? v.stock : p.stock,
+            images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
+            slug: `${p.slug}?v=${encodeURIComponent(v.label || v.color || v.packSize || '')}`,
+            variants: [],
+          })
+        }
+      }
+    }
+    return expanded
+  }
+
+  const parsed = expandVariants(products.map(p => ({
+    ...p,
+    images: parseJSON<string[]>(p.images, []),
+    specs: parseJSON(p.specs, {}),
+    variants: parseJSON(p.variants, []),
+    tags: parseJSON(p.tags, []),
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  })))
+
+  const filters = [
+    { label: 'All Sarees', value: '' },
+    { label: 'Silk', value: 'silk' },
+    { label: 'Cotton', value: 'cotton' },
+    { label: 'Designer', value: 'designer' },
+    { label: 'Linen', value: 'linen' },
+  ]
+
+  return (
+    <>
+      <Header />
+      <main className="pt-16 min-h-screen">
+        <div className="relative w-full h-[180px] xs:h-[220px] sm:h-[280px] md:h-[340px] lg:h-[380px] overflow-hidden bg-[#2a060b]">
+          <img 
+            src={sareeBanner?.image || '/saree-banner.jpg'} 
+            alt={sareeBanner?.title || 'DRS Traders Saree Collection'} 
+            className="w-full h-full object-cover object-center block" 
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute bottom-3 sm:bottom-4 md:bottom-6 left-0 right-0 flex justify-center z-10">
+            <p className="text-white text-[10px] sm:text-xs md:text-sm font-medium bg-black/50 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full backdrop-blur-md shadow-lg border border-white/20">
+              {parsed.length} Premium Sarees · Pan-India Shipping
+            </p>
+          </div>
+        </div>
+        <div className="relative z-40 bg-white border-b border-gray-100 shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex gap-2 overflow-x-auto py-3" style={{ scrollbarWidth: 'none' }}>
+              {filters.map(f => (
+                <a key={f.value} href={f.value ? `/sarees?subcategory=${f.value}` : '/sarees'}
+                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                    (searchParams.subcategory || '') === f.value ? 'bg-saree-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}>{f.label}</a>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <ProductGrid products={parsed as any} theme="saree" />
+        </div>
+      </main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  )
+}
