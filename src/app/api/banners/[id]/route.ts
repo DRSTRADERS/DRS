@@ -46,12 +46,20 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
       return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
     }
 
+    const existing = await prisma.banner.findUnique({ where: { id: params.id } })
+    if (!existing) {
+      return NextResponse.json({ success: true, message: 'Banner already deleted' })
+    }
+
     await prisma.banner.delete({
       where: { id: params.id }
     })
     return NextResponse.json({ success: true })
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 'P2025') {
+      return NextResponse.json({ success: true, message: 'Banner already deleted' })
+    }
     console.error('Error deleting banner:', error)
-    return NextResponse.json({ error: 'Failed to delete banner' }, { status: 500 })
+    return NextResponse.json({ error: error?.message || 'Failed to delete banner' }, { status: 500 })
   }
 }

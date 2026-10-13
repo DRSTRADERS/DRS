@@ -364,8 +364,16 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
           <button type="button" onClick={async () => {
             if (confirm('Are you sure you want to deactivate and remove this product?')) {
               setSaving(true)
-              await fetch(`/api/products/${productId}`, { method: 'DELETE' })
-              router.push('/admin/products')
+              try {
+                const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' })
+                const data = await res.json().catch(() => ({}))
+                if (!res.ok) throw new Error(data.error || 'Failed to delete product')
+                router.push('/admin/products')
+                router.refresh()
+              } catch (err: any) {
+                alert(err.message || 'Failed to delete product')
+                setSaving(false)
+              }
             }
           }} className="px-6 py-3 border-2 border-red-200 text-red-600 bg-red-50 hover:bg-red-100 font-bold rounded-xl w-1/4 flex items-center justify-center gap-2 transition-colors">
             <Trash2 className="w-5 h-5" />

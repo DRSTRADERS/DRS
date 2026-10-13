@@ -85,22 +85,59 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 
+  const { id } = params
+  if (!id) {
+    return NextResponse.json({ error: 'Product ID is required' }, { status: 400 })
+  }
+
   try {
-    // Delete associated reviews first to prevent foreign key errors
-    await prisma.review.deleteMany({ where: { productId: params.id } })
-    
-    // Attempt to completely hard delete the product
-    await prisma.product.delete({ where: { id: params.id } })
-    return NextResponse.json({ success: true })
-  } catch (err: any) {
-    // If Prisma throws a foreign key constraint error (e.g. it is attached to an OrderItem)
-    if (err.code === 'P2003') {
-      // Fallback: soft-delete so it disappears from the storefront
-      await prisma.product.update({ where: { id: params.id }, data: { isActive: false } })
-      return NextResponse.json({ 
-        error: 'Cannot completely delete this product because customers have already placed orders for it. It has been marked as Inactive instead.' 
-      }, { status: 400 })
+    // 1. Check if product exists
+    const existing = await prisma.product.findUnique({ where: { id } })
+    if (!existing) {
+      return NextResponse.json({ success: true, message: 'Product already deleted' })
     }
-    return NextResponse.json({ error: 'Failed to delete product completely.' }, { status: 500 })
+
+    // 2. Unlink any order items referencing this product so customer order history is preserved
+    try {
+      await prisma.orderItem.updateMany({
+        where: { productId: id },
+        data: { productId: null },
+      })
+    } catch (orderItemErr) {
+      console.warn('Could not unlink order items:', orderItemErr)
+    }
+
+    // 3. Delete associated reviews to prevent foreign key constraint failures
+    try {
+      await prisma.review.deleteMany({ where: { productId: id } })
+    } catch (reviewErr) {
+      console.warn('Could not delete reviews:', reviewErr)
+    }
+
+    // 4. Hard delete the product
+    await prisma.product.delete({ where: { id } })
+    return NextResponse.json({ success: true, message: 'Product deleted successfully' })
+  } catch (err: any) {
+    console.error('Error deleting product:', err)
+
+    // P2025: Record to delete does not exist (already deleted or deleted concurrently)
+    if (err.code === 'P2025') {
+      return NextResponse.json({ success: true, message: 'Product already deleted' })
+    }
+
+    // If foreign key constraint still somehow triggers, soft-delete as fallback
+    if (err.code === 'P2003' || err.code === 'P2014') {
+      try {
+        await prisma.product.update({ where: { id }, data: { isActive: false } })
+        return NextResponse.json({ 
+          success: true, 
+          message: 'Product has active orders and has been deactivated instead.' 
+        })
+      } catch (softErr: any) {
+        return NextResponse.json({ error: softErr.message || 'Failed to deactivate product' }, { status: 500 })
+      }
+    }
+
+    return NextResponse.json({ error: err.message || 'Failed to delete product' }, { status: 500 })
   }
 }

@@ -13,11 +13,12 @@ export default function DeleteProductBtn({ id }: { id: string }) {
       setLoading(true)
       try {
         const res = await fetch(`/api/products/${id}`, { method: 'DELETE' })
-        const data = await res.json()
+        const data = await res.json().catch(() => ({}))
         if (!res.ok) throw new Error(data.error || 'Failed to delete product')
         router.refresh()
       } catch (err: any) {
-        alert(err.message)
+        alert(err.message || 'Failed to delete product')
+      } finally {
         setLoading(false)
       }
     }
@@ -28,9 +29,13 @@ export default function DeleteProductBtn({ id }: { id: string }) {
       onClick={handleDelete}
       disabled={loading}
       title="Delete Product"
-      className="p-1.5 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors"
+      className="p-1.5 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors disabled:opacity-50"
     >
-      <Trash2 className="w-4 h-4" />
+      {loading ? (
+        <span className="inline-block w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
+      ) : (
+        <Trash2 className="w-4 h-4" />
+      )}
     </button>
   )
 }

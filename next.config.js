@@ -4,6 +4,8 @@ const nextConfig = {
   experimental: {
     outputFileTracingIncludes: {
       '/**': ['./prisma/dev.db'],
+      '/**/*': ['./prisma/dev.db'],
+      '/api/**/*': ['./prisma/dev.db'],
     },
   },
   images: {
