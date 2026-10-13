@@ -4,6 +4,14 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
+  return handleUpdate(req, params.id)
+}
+
+export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+  return handleUpdate(req, params.id)
+}
+
+async function handleUpdate(req: Request, id: string) {
   try {
     const session = await getServerSession(authOptions)
     if (!session || (session.user as any)?.role !== 'admin') {
@@ -12,7 +20,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 
     const data = await req.json()
     const banner = await prisma.banner.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         type: data.type,
         title: data.title,

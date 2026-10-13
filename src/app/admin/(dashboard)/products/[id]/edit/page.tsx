@@ -1,12 +1,17 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { Loader2, Save, Trash2, Plus } from 'lucide-react'
+import { useRouter, useParams } from 'next/navigation'
+import { Loader2, Save, Trash2, Plus, ArrowLeft } from 'lucide-react'
+import Link from 'next/link'
 import { parseJSON } from '@/lib/utils'
 
 export default function EditProductPage({ params }: { params: { id: string } }) {
   const router = useRouter()
+  const routeParams = useParams()
+  const productId = (routeParams?.id as string) || params?.id
+
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [form, setForm] = useState<any>(null)
   const [uploadingImage, setUploadingImage] = useState(false)
@@ -14,7 +19,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.length) return
     setUploadingImage(true)
-    const newImages = [...form.images.filter(Boolean)]
+    const newImages = [...(form.images || []).filter(Boolean)]
     
     for (let i = 0; i < e.target.files.length; i++) {
       const file = e.target.files[i]
@@ -61,50 +66,99 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
   }
 
   useEffect(() => {
-    fetch(`/api/products/${params.id}`).then(r => r.json()).then(({ product }) => {
-      setForm({
-        ...product,
-        images: parseJSON<string[]>(product.images, ['']),
-        variants: parseJSON(product.variants, [{ color: '' }]),
-        specs: Object.entries(parseJSON<Record<string,string>>(product.specs, {})).map(([k, v]) => ({ key: k, value: v })),
-        price: product.price.toString(),
-        mrp: product.mrp?.toString() || '',
-        cost: product.cost?.toString() || '',
-        stock: product.stock.toString(),
+    if (!productId) return
+    setLoading(true)
+    setError(null)
+
+    fetch(`/api/products/${productId}`)
+      .then(async (r) => {
+        const data = await r.json()
+        if (!r.ok || !data.product) {
+          throw new Error(data?.error || 'Product not found')
+        }
+        const product = data.product
+        setForm({
+          ...product,
+          images: parseJSON<string[]>(product.images, []),
+          variants: parseJSON(product.variants, []),
+          specs: Object.entries(parseJSON<Record<string,string>>(product.specs, {})).map(([k, v]) => ({ key: k, value: v })),
+          price: product.price?.toString() || '0',
+          mrp: product.mrp?.toString() || '',
+          cost: product.cost?.toString() || '',
+          stock: (product.stock ?? 0).toString(),
+        })
       })
-      setLoading(false)
-    })
-  }, [params.id])
+      .catch((err: any) => {
+        console.error('Error fetching product:', err)
+        setError(err.message || 'Unable to load product')
+      })
+      .finally(() => {
+        setLoading(false)
+      })
+  }, [productId])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
     const payload = {
-      ...form,
-      price: parseFloat(form.price),
+      title: form.title,
+      description: form.description || '',
+      category: form.category,
+      subcategory: form.subcategory || '',
+      careUsage: form.careUsage || '',
+      price: parseFloat(form.price) || 0,
       mrp: form.mrp ? parseFloat(form.mrp) : null,
       cost: form.cost ? parseFloat(form.cost) : null,
-      stock: parseInt(form.stock),
-      images: form.images.filter(Boolean),
-      variants: form.variants.filter((v: any) => Object.values(v).some(Boolean)),
-      specs: Object.fromEntries(form.specs.filter((s: any) => s.key && s.value).map((s: any) => [s.key, s.value])),
+      stock: parseInt(form.stock) || 0,
+      sku: form.sku?.trim() || null,
+      isActive: Boolean(form.isActive),
+      isBestseller: Boolean(form.isBestseller),
+      isFeatured: Boolean(form.isFeatured),
+      images: (form.images || []).filter(Boolean),
+      variants: (form.variants || []).filter((v: any) => Object.values(v).some(Boolean)),
+      specs: Object.fromEntries((form.specs || []).filter((s: any) => s.key && s.value).map((s: any) => [s.key, s.value])),
     }
     try {
-      const res = await fetch(`/api/products/${params.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      const res = await fetch(`/api/products/${productId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
       if (!res.ok) {
         const errData = await res.json()
-        throw new Error(errData.error || 'Unknown error')
+        throw new Error(errData.error || 'Failed to update product')
       }
       router.push('/admin/products')
+      router.refresh()
     } catch (err: any) {
-      console.error(err)
+      console.error('Submit error:', err)
       alert(`Failed to update product: ${err.message}`)
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
-  if (!form) return <div>Product not found</div>
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64 gap-3">
+        <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
+        <span className="text-sm text-gray-500 font-medium">Loading product details...</span>
+      </div>
+    )
+  }
+
+  if (error || !form) {
+    return (
+      <div className="max-w-md mx-auto my-12 p-6 bg-white rounded-2xl border border-red-100 shadow-sm text-center">
+        <div className="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">!</div>
+        <h2 className="text-lg font-bold text-gray-900 mb-1">Could Not Load Product</h2>
+        <p className="text-sm text-gray-500 mb-4">{error || 'Product does not exist or has been removed.'}</p>
+        <Link href="/admin/products" className="btn-secondary inline-flex items-center gap-2">
+          <ArrowLeft className="w-4 h-4" /> Back to Products
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <div className="max-w-3xl">
@@ -310,7 +364,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
           <button type="button" onClick={async () => {
             if (confirm('Are you sure you want to deactivate and remove this product?')) {
               setSaving(true)
-              await fetch(`/api/products/${params.id}`, { method: 'DELETE' })
+              await fetch(`/api/products/${productId}`, { method: 'DELETE' })
               router.push('/admin/products')
             }
           }} className="px-6 py-3 border-2 border-red-200 text-red-600 bg-red-50 hover:bg-red-100 font-bold rounded-xl w-1/4 flex items-center justify-center gap-2 transition-colors">
