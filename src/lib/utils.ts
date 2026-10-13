@@ -37,7 +37,7 @@ export function slugify(text: string): string {
 
 export function getImageUrl(image: string): string {
   if (!image) return 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' // default placeholder
-  if (image.startsWith('http')) return image
+  if (image.startsWith('http') || image.startsWith('data:')) return image
   if (image.startsWith('/')) return image
   return `/uploads/${image}`
 }

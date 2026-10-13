@@ -148,6 +148,9 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                 alt={s.title || 'DRS Traders Banner'}
                 className="absolute inset-0 w-full h-full object-cover object-center"
                 loading={i === 0 ? 'eager' : 'lazy'}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = '/saree-banner.jpg'
+                }}
               />
 
               {/* Only apply dark gradient if slide has custom text overlay */}

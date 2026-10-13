@@ -8,6 +8,10 @@ const nextConfig = {
   },
   images: {
     domains: ['images.unsplash.com', 'via.placeholder.com', 'localhost'],
+    remotePatterns: [
+      { protocol: 'https', hostname: '**' },
+      { protocol: 'http', hostname: '**' },
+    ],
     formats: ['image/webp', 'image/avif'],
   },
   async headers() {

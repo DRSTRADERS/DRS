@@ -102,6 +102,11 @@ export default function ProductCard({ product }: ProductCardProps) {
             alt={product.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             loading="lazy"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = isSaree
+                ? 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
+                : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80'
+            }}
           />
           {/* Category Tag */}
           <div className={`absolute bottom-2 left-2 px-2 py-1 rounded-lg text-white text-xs font-medium ${
@@ -156,7 +161,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               const labelStr = typeof v === 'string' ? v : (v?.label || v?.color || '');
               const thumb = typeof v === 'object' ? ((v?.images && v?.images[0]) || v?.image) : null;
               if (thumb) {
-                 return <img key={i} src={thumb} className="w-5 h-5 rounded-full object-cover border border-gray-200 shadow-sm" title={labelStr} />
+                 return <img key={i} src={getImageUrl(thumb)} className="w-5 h-5 rounded-full object-cover border border-gray-200 shadow-sm" title={labelStr} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} />
               }
               return <span key={i} className="px-1.5 py-0.5 bg-gray-100 text-[10px] font-medium rounded border border-gray-200 text-gray-600 truncate max-w-[60px]" title={labelStr}>{labelStr}</span>
             })}

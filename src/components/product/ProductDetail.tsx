@@ -102,6 +102,11 @@ export default function ProductDetail({ product, related }: Props) {
               src={getImageUrl(currentImage)}
               alt={product.title}
               className="w-full h-full object-cover"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = isSaree
+                  ? 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
+                  : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80'
+              }}
             />
             {discount > 0 && (
               <div className="absolute top-4 left-4 px-3 py-1 bg-green-500 text-white text-sm font-bold rounded-full">
@@ -116,7 +121,7 @@ export default function ProductDetail({ product, related }: Props) {
                   className={`relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-colors ${
                     i === selectedImage ? (isSaree ? 'border-saree-primary' : 'border-cocopeat-primary') : 'border-transparent'
                   }`}>
-                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} className="w-full h-full object-cover" />
+                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} className="w-full h-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                 </button>
               ))}
             </div>
@@ -185,7 +190,7 @@ export default function ProductDetail({ product, related }: Props) {
                       {imgThumb ? (
                         <>
                           <div className={`w-full ${isSaree ? 'h-24' : 'h-20'} bg-gray-50 overflow-hidden`}>
-                            <img src={getImageUrl(imgThumb)} alt={label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                            <img src={getImageUrl(imgThumb)} alt={label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                           </div>
                           <div className="w-full h-[1px] bg-gray-200" />
                           <div className="px-1.5 py-1.5 flex flex-col items-start w-full bg-white">

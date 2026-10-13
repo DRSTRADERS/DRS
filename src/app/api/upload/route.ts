@@ -41,20 +41,27 @@ export async function POST(req: Request) {
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
 
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads')
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true })
+    try {
+      const uploadDir = path.join(process.cwd(), 'public', 'uploads')
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true })
+      }
+
+      // 4. Strict Filename Sanitization & Collision Resistance
+      const uniquePrefix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`
+      const cleanBaseName = path.basename(file.name, ext).replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 50)
+      const finalName = `${uniquePrefix}-${cleanBaseName}${ext}`
+      const filepath = path.join(uploadDir, finalName)
+
+      await writeFile(filepath, buffer)
+
+      return NextResponse.json({ url: `/uploads/${finalName}` })
+    } catch (fsErr) {
+      console.warn('Filesystem write failed (serverless read-only), falling back to data URI:', fsErr)
+      const base64 = buffer.toString('base64')
+      const mime = file.type || 'image/jpeg'
+      return NextResponse.json({ url: `data:${mime};base64,${base64}` })
     }
-
-    // 4. Strict Filename Sanitization & Collision Resistance
-    const uniquePrefix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`
-    const cleanBaseName = path.basename(file.name, ext).replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 50)
-    const finalName = `${uniquePrefix}-${cleanBaseName}${ext}`
-    const filepath = path.join(uploadDir, finalName)
-
-    await writeFile(filepath, buffer)
-
-    return NextResponse.json({ url: `/uploads/${finalName}` })
   } catch (error) {
     console.error('Upload Security Error:', error)
     return NextResponse.json({ error: 'Failed to upload file securely' }, { status: 500 })
