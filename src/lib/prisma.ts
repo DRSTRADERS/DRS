@@ -27,14 +27,23 @@ function getDatabaseUrl(): string {
     }
 
     if (candidatePath) {
-      const needsCopy =
-        !fs.existsSync(tmpDbPath) ||
-        (fs.existsSync(tmpDbPath) && fs.statSync(candidatePath).mtimeMs > fs.statSync(tmpDbPath).mtimeMs)
+      const candidateStat = fs.statSync(candidatePath)
+      const depMarker = '/tmp/.db_version'
+      let currentMarker = ''
+      try {
+        if (fs.existsSync(depMarker)) currentMarker = fs.readFileSync(depMarker, 'utf8')
+      } catch (e) {}
+
+      const targetMarker = `${candidateStat.size}_${candidateStat.mtimeMs}`
+      const needsCopy = !fs.existsSync(tmpDbPath) || currentMarker !== targetMarker
 
       if (needsCopy) {
         try {
           fs.copyFileSync(candidatePath, tmpDbPath)
-          console.log(`Copied SQLite DB from ${candidatePath} to ${tmpDbPath}`)
+          try {
+            fs.writeFileSync(depMarker, targetMarker, 'utf8')
+          } catch (e) {}
+          console.log(`Copied SQLite DB from ${candidatePath} to ${tmpDbPath} (version: ${targetMarker})`)
         } catch (err) {
           console.error(`Failed copying SQLite DB from ${candidatePath}:`, err)
         }

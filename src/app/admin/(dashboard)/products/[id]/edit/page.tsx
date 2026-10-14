@@ -368,8 +368,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                 const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' })
                 const data = await res.json().catch(() => ({}))
                 if (!res.ok) throw new Error(data.error || 'Failed to delete product')
-                router.push('/admin/products')
-                router.refresh()
+                window.location.href = '/admin/products'
               } catch (err: any) {
                 alert(err.message || 'Failed to delete product')
                 setSaving(false)

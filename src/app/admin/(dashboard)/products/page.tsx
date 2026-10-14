@@ -4,6 +4,9 @@ import { Plus, Edit, Eye, Package } from 'lucide-react'
 import { formatPrice, parseJSON } from '@/lib/utils'
 import DeleteProductBtn from '@/components/admin/DeleteProductBtn'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export default async function AdminProductsPage({ searchParams }: { searchParams: Record<string, string> }) {
   const category = searchParams.category
   const where: any = {}

@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   description: 'Shop premium sarees online — Kanchipuram silk, Banarasi, cotton, designer & more. Pan-India shipping, COD & UPI available. Based in Salem, Tamil Nadu.',
 }
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export default async function SareesPage({ searchParams }: { searchParams: Record<string, string> }) {
   const where: any = { category: { in: ['clothes', 'saree'] }, isActive: true }
   if (searchParams.subcategory) where.subcategory = searchParams.subcategory

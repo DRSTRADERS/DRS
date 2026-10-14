@@ -2,6 +2,22 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { revalidatePath } from 'next/cache'
+
+function triggerRevalidation(slug?: string) {
+  try {
+    revalidatePath('/', 'layout')
+    revalidatePath('/')
+    revalidatePath('/clothes')
+    revalidatePath('/coconut-products')
+    revalidatePath('/sarees')
+    revalidatePath('/cocopeat')
+    revalidatePath('/admin/products')
+    if (slug) revalidatePath(`/products/${slug}`)
+  } catch (e) {
+    console.warn('Revalidation warning:', e)
+  }
+}
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const product = await prisma.product.findUnique({ where: { id: params.id } })
@@ -72,6 +88,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     }
 
     const product = await prisma.product.update({ where: { id: params.id }, data: updateData })
+    triggerRevalidation(product.slug)
     return NextResponse.json({ product })
   } catch (error: any) {
     console.error('Error updating product:', error)
@@ -94,6 +111,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     // 1. Check if product exists
     const existing = await prisma.product.findUnique({ where: { id } })
     if (!existing) {
+      triggerRevalidation()
       return NextResponse.json({ success: true, message: 'Product already deleted' })
     }
 
@@ -116,19 +134,22 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 
     // 4. Hard delete the product
     await prisma.product.delete({ where: { id } })
+    triggerRevalidation(existing.slug)
     return NextResponse.json({ success: true, message: 'Product deleted successfully' })
   } catch (err: any) {
     console.error('Error deleting product:', err)
 
     // P2025: Record to delete does not exist (already deleted or deleted concurrently)
     if (err.code === 'P2025') {
+      triggerRevalidation()
       return NextResponse.json({ success: true, message: 'Product already deleted' })
     }
 
     // If foreign key constraint still somehow triggers, soft-delete as fallback
     if (err.code === 'P2003' || err.code === 'P2014') {
       try {
-        await prisma.product.update({ where: { id }, data: { isActive: false } })
+        const updated = await prisma.product.update({ where: { id }, data: { isActive: false } })
+        triggerRevalidation(updated.slug)
         return NextResponse.json({ 
           success: true, 
           message: 'Product has active orders and has been deactivated instead.' 

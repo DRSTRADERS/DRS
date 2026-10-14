@@ -27,6 +27,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export default async function ProductDetailPage({ params }: Props) {
   const product = await prisma.product.findFirst({
     where: { slug: params.slug, isActive: true },

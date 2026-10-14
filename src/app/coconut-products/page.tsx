@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   description: 'Buy high-quality coconut products & cocopeat blocks online — 5kg, 10kg, 20kg, bulk 50kg. Sourced from Salem, Tamil Nadu. Pan-India delivery, UPI & COD available.',
 }
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export default async function CoconutProductsPage({ searchParams }: { searchParams: Record<string, string> }) {
   const where: any = { category: { in: ['coconut_products', 'cocopeat'] }, isActive: true }
   if (searchParams.subcategory) {

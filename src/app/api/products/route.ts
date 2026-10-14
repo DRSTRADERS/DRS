@@ -60,6 +60,21 @@ export async function POST(req: NextRequest) {
         specs: JSON.stringify(specs || {}),
       },
     })
+
+    try {
+      const { revalidatePath } = await import('next/cache')
+      revalidatePath('/', 'layout')
+      revalidatePath('/')
+      revalidatePath('/clothes')
+      revalidatePath('/coconut-products')
+      revalidatePath('/sarees')
+      revalidatePath('/cocopeat')
+      revalidatePath('/admin/products')
+      revalidatePath(`/products/${product.slug}`)
+    } catch (e) {
+      console.warn('Revalidation warning:', e)
+    }
+
     return NextResponse.json({ product }, { status: 201 })
   } catch (error: any) {
     console.error("Failed to create product:", error)

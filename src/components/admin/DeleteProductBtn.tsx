@@ -16,9 +16,9 @@ export default function DeleteProductBtn({ id }: { id: string }) {
         const data = await res.json().catch(() => ({}))
         if (!res.ok) throw new Error(data.error || 'Failed to delete product')
         router.refresh()
+        window.location.reload()
       } catch (err: any) {
         alert(err.message || 'Failed to delete product')
-      } finally {
         setLoading(false)
       }
     }

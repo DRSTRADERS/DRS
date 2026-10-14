@@ -9,6 +9,9 @@ import { parseJSON } from '@/lib/utils'
 
 import FadeIn from '@/components/ui/FadeIn'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export default async function HomePage() {
   const [sareeBestsellers, cocopeatProducts, banners] = await Promise.all([
     prisma.product.findMany({
