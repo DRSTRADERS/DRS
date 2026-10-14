@@ -49,6 +49,10 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: 'jwt' },
   callbacks: {
     async signIn({ user, account }) {
+      const adminEmails = ['admin@drstraders.com', 'rameshganesan338@gmail.com']
+      if (process.env.ADMIN_EMAIL) adminEmails.push(process.env.ADMIN_EMAIL.toLowerCase())
+      const isOwner = user.email && adminEmails.includes(user.email.toLowerCase())
+
       if (account?.provider === 'google') {
         const existingUser = await prisma.user.findUnique({
           where: { email: user.email as string }
@@ -60,15 +64,17 @@ export const authOptions: NextAuthOptions = {
               email: user.email as string,
               name: user.name,
               password: randomPassword,
-              role: 'customer'
+              role: isOwner ? 'admin' : 'customer'
             }
           })
           user.id = newUser.id;
-          (user as any).role = 'customer';
+          (user as any).role = isOwner ? 'admin' : 'customer';
         } else {
           user.id = existingUser.id;
-          (user as any).role = existingUser.role;
+          (user as any).role = isOwner ? 'admin' : existingUser.role;
         }
+      } else if (isOwner) {
+        (user as any).role = 'admin';
       }
       return true
     },
@@ -76,6 +82,11 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.role = (user as any).role
         token.id = user.id
+      }
+      const adminEmails = ['admin@drstraders.com', 'rameshganesan338@gmail.com']
+      if (process.env.ADMIN_EMAIL) adminEmails.push(process.env.ADMIN_EMAIL.toLowerCase())
+      if (token.email && adminEmails.includes((token.email as string).toLowerCase())) {
+        token.role = 'admin'
       }
       return token
     },

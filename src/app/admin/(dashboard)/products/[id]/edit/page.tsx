@@ -13,6 +13,9 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deleteLoading, setDeleteLoading] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [form, setForm] = useState<any>(null)
   const [uploadingImage, setUploadingImage] = useState(false)
 
@@ -361,24 +364,14 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
         </div>
 
         <div className="flex gap-4 mt-8 pb-32">
-          <button type="button" onClick={async () => {
-            if (confirm('Are you sure you want to deactivate and remove this product?')) {
-              setSaving(true)
-              try {
-                const res = await fetch(`/api/products/${productId}`, { 
-                  method: 'DELETE',
-                  credentials: 'include',
-                  headers: { 'Content-Type': 'application/json' },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) throw new Error(data.error || 'Failed to delete product')
-                window.location.href = '/admin/products'
-              } catch (err: any) {
-                alert(err.message || 'Failed to delete product')
-                setSaving(false)
-              }
-            }
-          }} className="px-6 py-3 border-2 border-red-200 text-red-600 bg-red-50 hover:bg-red-100 font-bold rounded-xl w-1/4 flex items-center justify-center gap-2 transition-colors">
+          <button 
+            type="button" 
+            onClick={() => {
+              setDeleteError(null)
+              setShowDeleteModal(true)
+            }} 
+            className="px-6 py-3 border-2 border-red-200 text-red-600 bg-red-50 hover:bg-red-100 font-bold rounded-xl w-1/4 flex items-center justify-center gap-2 transition-colors"
+          >
             <Trash2 className="w-5 h-5" />
             <span className="hidden sm:inline">Delete</span>
           </button>
@@ -390,6 +383,64 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
           </button>
         </div>
       </form>
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-gray-100 text-left">
+            <h3 className="text-lg font-bold text-gray-900 mb-1">Delete Product?</h3>
+            <p className="text-sm text-gray-600 mb-4">Are you sure you want to permanently delete this product? It will be removed from your catalog and website.</p>
+            {deleteError && (
+              <div className="p-3 mb-4 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600 font-medium">
+                {deleteError}
+              </div>
+            )}
+            <div className="flex gap-3 justify-end">
+              <button
+                type="button"
+                disabled={deleteLoading}
+                onClick={() => {
+                  setShowDeleteModal(false)
+                  setDeleteError(null)
+                }}
+                className="px-4 py-2 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleteLoading}
+                onClick={async () => {
+                  setDeleteLoading(true)
+                  setDeleteError(null)
+                  try {
+                    const res = await fetch(`/api/products/${productId}`, {
+                      method: 'DELETE',
+                      credentials: 'include',
+                      headers: { 'Content-Type': 'application/json' },
+                    })
+                    const data = await res.json().catch(() => ({}))
+                    if (!res.ok) throw new Error(data.error || 'Failed to delete product')
+                    window.location.href = '/admin/products'
+                  } catch (err: any) {
+                    setDeleteError(err.message || 'Failed to delete product')
+                    setDeleteLoading(false)
+                  }
+                }}
+                className="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors flex items-center gap-2"
+              >
+                {deleteLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <span>Delete Permanently</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
