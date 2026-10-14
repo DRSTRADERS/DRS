@@ -1,7 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { getToken } from 'next-auth/jwt'
+
+const authSecret = process.env.NEXTAUTH_SECRET || 'drs-traders-auth-secret-key-prod-2026-secure-32chars'
+
+async function requireAdmin(req: NextRequest): Promise<boolean> {
+  try {
+    const token = await getToken({ req, secret: authSecret })
+    if (token?.role === 'admin') return true
+  } catch {}
+
+  try {
+    const token = await getToken({ req, secret: authSecret, cookieName: '__Secure-next-auth.session-token' })
+    if (token?.role === 'admin') return true
+  } catch {}
+
+  try {
+    const token = await getToken({ req, secret: authSecret, cookieName: 'next-auth.session-token' })
+    if (token?.role === 'admin') return true
+  } catch {}
+
+  return false
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -34,8 +54,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session || (session.user as any)?.role !== 'admin') {
+  if (!await requireAdmin(req)) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 

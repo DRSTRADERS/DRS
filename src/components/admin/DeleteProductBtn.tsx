@@ -12,10 +12,15 @@ export default function DeleteProductBtn({ id }: { id: string }) {
     if (confirm('Are you sure you want to completely delete this product?')) {
       setLoading(true)
       try {
-        const res = await fetch(`/api/products/${id}`, { method: 'DELETE' })
+        const res = await fetch(`/api/products/${id}`, { 
+          method: 'DELETE',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) throw new Error(data.error || 'Failed to delete product')
-        router.refresh()
         window.location.reload()
       } catch (err: any) {
         alert(err.message || 'Failed to delete product')

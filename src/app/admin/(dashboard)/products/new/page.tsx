@@ -81,12 +81,17 @@ export default function NewProductPage() {
         variants: form.variants.filter(v => Object.values(v).some(Boolean)),
         specs: Object.fromEntries(form.specs.filter(s => s.key && s.value).map(s => [s.key, s.value])),
       }
-      const res = await fetch('/api/products', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      const res = await fetch('/api/products', { 
+        method: 'POST', 
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }, 
+        body: JSON.stringify(payload) 
+      })
       if (!res.ok) {
         const errData = await res.json()
         throw new Error(errData.error || 'Unknown error')
       }
-      router.push('/admin/products')
+      window.location.href = '/admin/products'
     } catch (err: any) {
       console.error(err)
       alert(`Failed to create product: ${err.message}`)

@@ -121,6 +121,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
     try {
       const res = await fetch(`/api/products/${productId}`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
@@ -128,8 +129,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
         const errData = await res.json()
         throw new Error(errData.error || 'Failed to update product')
       }
-      router.push('/admin/products')
-      router.refresh()
+      window.location.href = '/admin/products'
     } catch (err: any) {
       console.error('Submit error:', err)
       alert(`Failed to update product: ${err.message}`)
@@ -365,7 +365,11 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
             if (confirm('Are you sure you want to deactivate and remove this product?')) {
               setSaving(true)
               try {
-                const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' })
+                const res = await fetch(`/api/products/${productId}`, { 
+                  method: 'DELETE',
+                  credentials: 'include',
+                  headers: { 'Content-Type': 'application/json' },
+                })
                 const data = await res.json().catch(() => ({}))
                 if (!res.ok) throw new Error(data.error || 'Failed to delete product')
                 window.location.href = '/admin/products'
