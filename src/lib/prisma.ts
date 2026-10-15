@@ -7,6 +7,11 @@ const globalForPrisma = globalThis as unknown as {
 }
 
 function getDatabaseUrl(): string {
+  const envUrl = process.env.DATABASE_URL
+  if (envUrl && (envUrl.startsWith('postgres://') || envUrl.startsWith('postgresql://') || envUrl.startsWith('prisma+postgres://'))) {
+    return envUrl
+  }
+
   if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
     const tmpDbPath = '/tmp/dev.db'
 

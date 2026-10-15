@@ -204,3 +204,70 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
+
+/* 3D Transform Utilities & Dynamic Moving Effects */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+}
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+@keyframes floatOrb1 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(40px, -60px, 50px) scale(1.15) rotate(120deg);
+  }
+  66% {
+    transform: translate3d(-30px, 40px, -30px) scale(0.9) rotate(240deg);
+  }
+}
+
+@keyframes floatOrb2 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(-50px, 40px, -40px) scale(0.95) rotate(-120deg);
+  }
+  66% {
+    transform: translate3d(60px, -50px, 60px) scale(1.1) rotate(-240deg);
+  }
+}
+
+@keyframes floatOrb3 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(30px, 50px, 30px) scale(1.2);
+  }
+}
+
+@keyframes gridMove {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 60px;
+  }
+}
+
+.animate-float-orb-1 {
+  animation: floatOrb1 16s ease-in-out infinite;
+}
+.animate-float-orb-2 {
+  animation: floatOrb2 20s ease-in-out infinite;
+}
+.animate-float-orb-3 {
+  animation: floatOrb3 14s ease-in-out infinite;
+}
+.animate-grid-move {
+  animation: gridMove 3s linear infinite;
+}
+

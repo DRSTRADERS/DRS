@@ -113,7 +113,7 @@ model OrderStatusHistory {
 model Review {
   id         String   @id @default(cuid())
   productId  String
-  product    Product  @relation(fields: [productId], references: [id])
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   name       String
   rating     Int
   comment    String?
