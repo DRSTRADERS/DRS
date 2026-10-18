@@ -49,6 +49,23 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
   if (searchParams.sort === 'price_asc') orderBy = { price: 'asc' }
   if (searchParams.sort === 'price_desc') orderBy = { price: 'desc' }
 
+  if (searchParams.minPrice) where.price = { ...where.price, gte: parseFloat(searchParams.minPrice) }
+  if (searchParams.maxPrice) where.price = { ...where.price, lte: parseFloat(searchParams.maxPrice) }
+
+  const searchQuery = (searchParams.search || searchParams.q || '').trim()
+  if (searchQuery) {
+    where.AND = [
+      {
+        OR: [
+          { title: { contains: searchQuery } },
+          { description: { contains: searchQuery } },
+          { subcategory: { contains: searchQuery } },
+          { tags: { contains: searchQuery } },
+        ]
+      }
+    ]
+  }
+
   const [products, banner] = await Promise.all([
     prisma.product.findMany({ where, orderBy }),
     prisma.banner.findFirst({

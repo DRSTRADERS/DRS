@@ -1,15 +1,25 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { ChevronLeft, ChevronRight, ShoppingBag, ArrowRight } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { 
+  ChevronLeft, 
+  ChevronRight, 
+  ShoppingBag, 
+  ArrowRight, 
+  Sparkles, 
+  ShieldCheck, 
+  Truck, 
+  Star,
+  CheckCircle2,
+  Leaf
+} from 'lucide-react'
 
 export default function HeroSection({ banners = [] }: { banners?: any[] }) {
   const [current, setCurrent] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
 
-  // Touch swipe support for mobile
+  // Touch swipe support for mobile devices
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const [touchEndX, setTouchEndX] = useState<number | null>(null)
 
@@ -32,7 +42,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
     return url.startsWith('/') ? url : `/${url}`
   }
 
-  // Use dynamic banners or fallback to default
+  // Pre-curated luxury slides or dynamic banners from database
   const slides = banners.length > 0 ? banners.map((b, i) => {
     const hasCustomTitle = Boolean(b.title && b.title.trim().length > 0)
     const hasCustomSubtitle = Boolean(b.subtitle && b.subtitle.trim().length > 0)
@@ -43,7 +53,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       title: b.title || '',
       subtitle: b.subtitle || '',
       hasText,
-      image: b.image || '/saree-banner.jpg',
+      image: b.image || (i % 2 === 0 ? '/saree-banner.jpg' : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1400&q=85'),
       theme: i % 2 === 0 ? 'saree' : 'cocopeat',
       cta: {
         text: b.ctaText || (hasText ? 'Explore Collection' : ''),
@@ -51,14 +61,14 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       },
       badge: hasCustomTitle ? (b.badge || 'Curated Heritage Edition') : '',
       gradient: i % 2 === 0 
-        ? 'from-black/85 via-black/45 to-transparent' 
-        : 'from-[#06241b]/90 via-[#06241b]/50 to-transparent',
+        ? 'from-[#0b0414]/90 via-[#0b0414]/55 to-transparent' 
+        : 'from-[#041c14]/90 via-[#041c14]/55 to-transparent',
     }
   }) : [
     {
       id: 'default-1',
-      title: 'Heritage Silk Sarees of Salem',
-      subtitle: 'Exquisite pure silk, zari borders, and soft daily cottons crafted for timeless elegance.',
+      title: "Salem's Masterpiece Silk Sarees",
+      subtitle: 'Pure Mulberry silk, authentic gold zari weaves, and feather-soft daily cottons — woven with generational expertise in Salem, Tamil Nadu.',
       hasText: true,
       image: '/saree-banner.jpg',
       theme: 'saree',
@@ -66,13 +76,13 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
         text: 'Explore Silk Sarees',
         href: '/clothes',
       },
-      badge: 'Heritage Collection 2026',
-      gradient: 'from-black/85 via-black/45 to-transparent',
+      badge: '✨ Grand Festive Heritage 2026',
+      gradient: 'from-[#0b0414]/92 via-[#0b0414]/60 to-transparent',
     },
     {
       id: 'default-2',
       title: '100% Organic Farm Cocopeat',
-      subtitle: 'RO washed, low EC growing medium straight from coconut groves of Tamil Nadu to your garden.',
+      subtitle: 'Triple RO washed, low EC growing medium straight from coconut groves of Tamil Nadu. Maximizes root growth for terrace gardens and farms.',
       hasText: true,
       image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1400&q=85',
       theme: 'cocopeat',
@@ -80,8 +90,22 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
         text: 'Shop Cocopeat Blocks',
         href: '/coconut-products',
       },
-      badge: 'Certified Organic Medium',
-      gradient: 'from-[#06241b]/90 via-[#06241b]/50 to-transparent',
+      badge: '🌿 RO Washed • Low EC Certified',
+      gradient: 'from-[#041c14]/92 via-[#041c14]/60 to-transparent',
+    },
+    {
+      id: 'default-3',
+      title: 'Direct Weaver Handloom Edits',
+      subtitle: 'Cut out middlemen and enjoy direct artisan pricing with certified hallmarked textiles and tracked pan-India express dispatch.',
+      hasText: true,
+      image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1400&q=85',
+      theme: 'saree',
+      cta: {
+        text: 'Shop New Arrivals',
+        href: '/clothes?sort=newest',
+      },
+      badge: '💎 Direct Weaver Collective',
+      gradient: 'from-[#14061a]/92 via-[#14061a]/60 to-transparent',
     }
   ]
 
@@ -89,13 +113,13 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
     if (!isAutoPlaying || slides.length <= 1) return
     const interval = setInterval(() => {
       setCurrent((prev) => (prev + 1) % slides.length)
-    }, 6000)
+    }, 6500)
     return () => clearInterval(interval)
   }, [isAutoPlaying, slides.length])
 
   const slide = slides[current] || slides[0]
 
-  // Touch swipe handlers
+  // Touch swipe gesture handlers
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.targetTouches[0].clientX)
     setTouchEndX(null)
@@ -124,9 +148,11 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full aspect-[16/10] sm:aspect-[21/9] md:h-[500px] lg:h-[580px] xl:h-[620px] overflow-hidden bg-stone-950 select-none group"
+      onMouseEnter={() => setIsAutoPlaying(false)}
+      onMouseLeave={() => setIsAutoPlaying(true)}
+      className="relative w-full aspect-[16/11] sm:aspect-[21/9] md:h-[520px] lg:h-[600px] xl:h-[640px] overflow-hidden bg-stone-950 select-none group"
     >
-      {/* Background Slides */}
+      {/* 1. LAYERED BACKGROUND SLIDES WITH KEN BURNS MOTION */}
       <div className="absolute inset-0">
         {slides.map((s, i) => {
           const isCurrent = i === current
@@ -140,8 +166,8 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
             >
               <img
                 src={s.image}
-                alt={s.title || 'DRS Traders Banner'}
-                className={`absolute inset-0 w-full h-full object-cover object-center transform transition-transform duration-[7000ms] ease-out ${
+                alt={s.title || 'DRS Traders Luxury Hero'}
+                className={`absolute inset-0 w-full h-full object-cover object-center transform transition-transform duration-[8000ms] ease-out ${
                   isCurrent ? 'scale-105' : 'scale-100'
                 }`}
                 loading={i === 0 ? 'eager' : 'lazy'}
@@ -150,18 +176,18 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                 }}
               />
 
-              {/* Luxury Gradient Wash */}
+              {/* Luxury Gradient Vignettes */}
               {s.hasText && (
                 <>
                   <div className={`absolute inset-0 bg-gradient-to-r ${s.gradient}`} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
                 </>
               )}
 
-              {/* Clean Floating Badge for Image-Only Banners */}
+              {/* Floating Badge for Image-Only Slides */}
               {!s.hasText && s.cta.text && (
-                <div className="absolute bottom-4 left-4 sm:bottom-8 sm:left-8 z-20 pointer-events-none">
-                  <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-xs sm:text-sm text-stone-900 bg-white/95 backdrop-blur-md shadow-2xl group-hover:scale-105 transition-transform">
+                <div className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 z-20 pointer-events-none">
+                  <span className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-xs sm:text-sm text-stone-900 bg-white/95 backdrop-blur-md shadow-2xl group-hover:scale-105 transition-transform">
                     <span>{s.cta.text}</span>
                     <ArrowRight className="w-4 h-4" />
                   </span>
@@ -182,42 +208,42 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
         })}
       </div>
 
-      {/* Editorial Hero Content Overlay */}
+      {/* 2. EDITORIAL HERO TEXT OVERLAY (E-COMMERCE SHOWCASE) */}
       {slide.hasText && (
         <div className="relative z-20 h-full flex items-center pointer-events-none">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pointer-events-auto">
-            <div className="max-w-2xl">
+            <div className="max-w-2xl lg:max-w-3xl">
               
               {/* Badge */}
               {slide.badge && (
                 <div className="mb-3 sm:mb-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-amber-200 bg-black/40 border border-amber-400/30 backdrop-blur-md shadow-lg">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-amber-200 bg-black/50 border border-amber-400/40 backdrop-blur-md shadow-xl">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                     {slide.badge}
                   </span>
                 </div>
               )}
 
-              {/* Title */}
+              {/* Grand Headline with Gold / Pink Shimmer */}
               {slide.title && (
-                <h1 className="font-serif text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-[1.12] mb-3 sm:mb-5 drop-shadow-lg tracking-tight">
+                <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.1] mb-3 sm:mb-6 drop-shadow-xl tracking-tight">
                   {slide.title}
                 </h1>
               )}
 
               {/* Subtitle */}
               {slide.subtitle && (
-                <p className="text-xs sm:text-base md:text-lg text-stone-200 mb-5 sm:mb-8 max-w-xl leading-relaxed drop-shadow line-clamp-2 sm:line-clamp-none font-normal">
+                <p className="text-xs sm:text-base md:text-lg text-stone-200 mb-6 sm:mb-9 max-w-xl leading-relaxed drop-shadow line-clamp-2 sm:line-clamp-none font-normal">
                   {slide.subtitle}
                 </p>
               )}
 
-              {/* Dual Action CTAs */}
-              <div className="flex flex-wrap items-center gap-3">
+              {/* Dual Action Conversion Docks */}
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                 {slide.cta.text && (
                   <Link
                     href={slide.cta.href}
-                    className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-medium text-xs sm:text-sm text-white transition-all duration-300 hover:scale-105 shadow-xl ${
+                    className={`inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-bold text-xs sm:text-sm text-white transition-all duration-300 hover:scale-105 active:scale-95 shadow-xl ${
                       slide.theme === 'saree'
                         ? 'saree-gradient hover:shadow-saree'
                         : 'cocopeat-gradient hover:shadow-cocopeat'
@@ -230,34 +256,49 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
 
                 <Link
                   href={slide.theme === 'saree' ? '/coconut-products' : '/clothes'}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-medium text-xs sm:text-sm text-white bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-md transition-all duration-300"
+                  className="inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 sm:py-4 rounded-full font-semibold text-xs sm:text-sm text-white bg-white/10 hover:bg-white/20 border border-white/30 backdrop-blur-md transition-all duration-300 shadow-md hover:border-white/50"
                 >
-                  <span>{slide.theme === 'saree' ? 'Shop Cocopeat' : 'Shop Sarees'}</span>
+                  {slide.theme === 'saree' ? (
+                    <>
+                      <Leaf className="w-4 h-4 text-emerald-400" />
+                      <span>Explore Organic Cocopeat</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <span>Explore Silk Sarees</span>
+                    </>
+                  )}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
 
-              {/* Trust Micro-Pills */}
-              <div className="hidden sm:flex items-center gap-3 mt-8">
-                {['Direct Weaver Pricing', 'RO Washed Cocopeat', 'Pan-India Express'].map((item) => (
-                  <span
-                    key={item}
-                    className="px-3 py-1 bg-black/30 backdrop-blur-md border border-white/15 rounded-full text-stone-300 text-[11px] font-medium"
-                  >
-                    ✓ {item}
-                  </span>
-                ))}
+              {/* Trust Micro-Metrics Bar */}
+              <div className="hidden sm:flex flex-wrap items-center gap-3 mt-8 pt-6 border-t border-white/10">
+                <div className="flex items-center gap-1.5 px-3 py-1 bg-black/40 backdrop-blur-md border border-white/15 rounded-full text-stone-200 text-xs font-semibold">
+                  <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                  <span>4.9 / 5 Rating (1,200+ Buyers)</span>
+                </div>
+                <div className="flex items-center gap-1.5 px-3 py-1 bg-black/40 backdrop-blur-md border border-white/15 rounded-full text-stone-200 text-xs font-semibold">
+                  <Truck className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Pan-India Express Dispatch</span>
+                </div>
+                <div className="flex items-center gap-1.5 px-3 py-1 bg-black/40 backdrop-blur-md border border-white/15 rounded-full text-stone-200 text-xs font-semibold">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>UPI & Cash on Delivery</span>
+                </div>
               </div>
+
             </div>
           </div>
         </div>
       )}
 
-      {/* Modern Slide Controls & Indicators */}
+      {/* 3. INTERACTIVE SLIDE CONTROLS & PROGRESS */}
       {slides.length > 1 && (
         <>
-          {/* Slide Indicator Dots */}
-          <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-30">
+          {/* Progress Bar Dots */}
+          <div className="absolute bottom-5 sm:bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-30">
             {slides.map((_, i) => (
               <button
                 key={i}
@@ -267,36 +308,36 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                 }}
                 className={`transition-all duration-500 rounded-full ${
                   i === current
-                    ? 'w-8 h-1.5 bg-amber-400 shadow-md'
-                    : 'w-1.5 h-1.5 bg-white/40 hover:bg-white/70'
+                    ? 'w-10 h-2 bg-gradient-to-r from-amber-400 to-fuchsia-500 shadow-lg'
+                    : 'w-2 h-2 bg-white/40 hover:bg-white/70'
                 }`}
                 aria-label={`Go to slide ${i + 1}`}
               />
             ))}
           </div>
 
-          {/* Left Arrow */}
+          {/* Left Arrow Navigation */}
           <button
             onClick={() => {
               setCurrent((prev) => (prev - 1 + slides.length) % slides.length)
               setIsAutoPlaying(false)
             }}
-            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-3 bg-black/30 hover:bg-black/60 text-white rounded-full backdrop-blur-md border border-white/15 transition-all hover:scale-105 active:scale-95 shadow-lg"
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3.5 bg-black/35 hover:bg-black/70 text-white rounded-full backdrop-blur-md border border-white/20 transition-all hover:scale-110 active:scale-95 shadow-2xl opacity-70 group-hover:opacity-100"
             aria-label="Previous slide"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
 
-          {/* Right Arrow */}
+          {/* Right Arrow Navigation */}
           <button
             onClick={() => {
               setCurrent((prev) => (prev + 1) % slides.length)
               setIsAutoPlaying(false)
             }}
-            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-3 bg-black/30 hover:bg-black/60 text-white rounded-full backdrop-blur-md border border-white/15 transition-all hover:scale-105 active:scale-95 shadow-lg"
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3.5 bg-black/35 hover:bg-black/70 text-white rounded-full backdrop-blur-md border border-white/20 transition-all hover:scale-110 active:scale-95 shadow-2xl opacity-70 group-hover:opacity-100"
             aria-label="Next slide"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </>
       )}

@@ -59,6 +59,20 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
   if (searchParams.minPrice) where.price = { ...where.price, gte: parseFloat(searchParams.minPrice) }
   if (searchParams.maxPrice) where.price = { ...where.price, lte: parseFloat(searchParams.maxPrice) }
 
+  const searchQuery = (searchParams.search || searchParams.q || '').trim()
+  if (searchQuery) {
+    where.AND = [
+      {
+        OR: [
+          { title: { contains: searchQuery } },
+          { description: { contains: searchQuery } },
+          { subcategory: { contains: searchQuery } },
+          { tags: { contains: searchQuery } },
+        ]
+      }
+    ]
+  }
+
   const [products, clothesBanner] = await Promise.all([
     prisma.product.findMany({ where, orderBy }),
     prisma.banner.findFirst({

@@ -12,7 +12,12 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await prisma.product.findFirst({ where: { slug: params.slug, isActive: true } })
+  const product = await prisma.product.findFirst({
+    where: {
+      OR: [{ slug: params.slug }, { id: params.slug }],
+      isActive: true,
+    },
+  })
   if (!product) return { title: 'Product Not Found — DRS TRADERS' }
 
   const images = parseJSON<string[]>(product.images, [])
@@ -32,7 +37,10 @@ export const revalidate = 0
 
 export default async function ProductDetailPage({ params }: Props) {
   const product = await prisma.product.findFirst({
-    where: { slug: params.slug, isActive: true },
+    where: {
+      OR: [{ slug: params.slug }, { id: params.slug }],
+      isActive: true,
+    },
     include: { reviews: { where: { verified: true }, orderBy: { createdAt: 'desc' }, take: 10 } },
   })
 

@@ -120,15 +120,15 @@ export default function AdminLoginPage() {
             <button 
               type="submit" 
               disabled={loading} 
-              className="w-full py-3.5 px-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-bold text-sm rounded-xl transition-all shadow-lg shadow-amber-500/20 active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+              className="w-full py-3.5 px-4 saree-gradient hover:opacity-95 text-white font-bold text-sm rounded-2xl transition-all shadow-lg shadow-fuchsia-600/30 hover:shadow-fuchsia-600/50 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-stone-950" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                   <span>Verifying Credentials...</span>
                 </>
               ) : (
-                <span>Access Admin Panel</span>
+                <span>Access Admin Console</span>
               )}
             </button>
           </form>
