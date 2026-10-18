@@ -1,6 +1,21 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { Loader2, Save } from 'lucide-react'
+import { 
+  Loader2, 
+  Save, 
+  Store, 
+  Truck, 
+  CreditCard, 
+  MessageSquare, 
+  Check, 
+  Phone, 
+  Mail, 
+  Instagram, 
+  Youtube, 
+  FileText,
+  ShieldCheck,
+  Sparkles
+} from 'lucide-react'
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({})
@@ -9,86 +24,324 @@ export default function AdminSettingsPage() {
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
-    fetch('/api/settings').then(r => r.json()).then(d => { setSettings(d.settings); setLoading(false) })
+    fetch('/api/settings')
+      .then(r => r.json())
+      .then(d => {
+        setSettings(d.settings || {})
+        setLoading(false)
+      })
+      .catch(() => setLoading(false))
   }, [])
 
   const save = async () => {
     setSaving(true)
-    await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) })
-    setSaved(true)
-    setTimeout(() => setSaved(false), 3000)
-    setSaving(false)
+    try {
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings),
+      })
+      setSaved(true)
+      setTimeout(() => setSaved(false), 3000)
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const S = (key: string) => ({
     value: settings[key] || '',
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-      setSettings(prev => ({ ...prev, [key]: e.target.value }))
+      setSettings(prev => ({ ...prev, [key]: e.target.value })),
   })
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center h-80 gap-3">
+        <div className="w-12 h-12 rounded-2xl bg-purple-100 flex items-center justify-center">
+          <Loader2 className="w-6 h-6 animate-spin text-purple-700" />
+        </div>
+        <p className="text-sm font-medium text-gray-500">Loading store settings...</p>
+      </div>
+    )
+  }
 
   return (
-    <div className="max-w-3xl">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <button onClick={save} disabled={saving} className="btn-primary flex items-center gap-2">
-          {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : <><Save className="w-4 h-4" /> {saved ? 'Saved!' : 'Save Changes'}</>}
+    <div className="max-w-5xl mx-auto space-y-8 pb-16">
+      {/* Top Header & Save Dock */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-6 shadow-sm">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-100/70 px-2.5 py-0.5 rounded-full">
+              System & Operations
+            </span>
+            <span className="text-xs text-gray-500 font-medium">· Global Configuration</span>
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">
+            Store Settings
+          </h2>
+          <p className="text-xs text-gray-500 mt-1">
+            Manage your store contact information, shipping rates, payment gateways, and automated notifications.
+          </p>
+        </div>
+
+        <button
+          onClick={save}
+          disabled={saving}
+          className={`flex items-center justify-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm text-white shadow-lg transition-all duration-300 ${
+            saved
+              ? 'bg-emerald-600 shadow-emerald-600/30'
+              : 'saree-gradient shadow-fuchsia-600/25 hover:shadow-xl hover:shadow-fuchsia-600/35 hover:-translate-y-0.5 active:translate-y-0'
+          }`}
+        >
+          {saving ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Saving Changes...</span>
+            </>
+          ) : saved ? (
+            <>
+              <Check className="w-4 h-4" />
+              <span>Settings Saved!</span>
+            </>
+          ) : (
+            <>
+              <Save className="w-4 h-4" />
+              <span>Save Changes</span>
+            </>
+          )}
         </button>
       </div>
 
-      <div className="space-y-6">
-        <div className="card p-6 space-y-4">
-          <h2 className="font-semibold">Contact & Business</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="text-xs text-gray-500 mb-1 block">Phone/WhatsApp</label><input {...S('phone')} className="input-field" /></div>
-            <div><label className="text-xs text-gray-500 mb-1 block">Email</label><input {...S('email')} className="input-field" /></div>
-            <div><label className="text-xs text-gray-500 mb-1 block">Instagram</label><input {...S('instagram')} className="input-field" /></div>
-            <div><label className="text-xs text-gray-500 mb-1 block">YouTube Channel URL / ID</label><input {...S('youtube')} className="input-field" placeholder="https://www.youtube.com/channel/..." /></div>
-            <div><label className="text-xs text-gray-500 mb-1 block">GST Number</label><input {...S('gst_number')} className="input-field" /></div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+        {/* Section 1: Contact & Business */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl bg-purple-100/70 text-purple-700 flex items-center justify-center flex-shrink-0">
+              <Store className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-lg text-gray-900">Business Profile & Contact</h3>
+              <p className="text-xs text-gray-500">Public contact details displayed on website & invoices</p>
+            </div>
           </div>
-        </div>
 
-        <div className="card p-6 space-y-4">
-          <h2 className="font-semibold">Shipping</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="text-xs text-gray-500 mb-1 block">Standard Shipping Days</label><input {...S('shipping_standard_days')} className="input-field" /></div>
-            <div><label className="text-xs text-gray-500 mb-1 block">Express Shipping Days</label><input {...S('shipping_express_days')} className="input-field" /></div>
-            <div><label className="text-xs text-gray-500 mb-1 block">Standard Fee (₹)</label><input type="number" {...S('shipping_standard_fee')} className="input-field" /></div>
-            <div><label className="text-xs text-gray-500 mb-1 block">Express Fee (₹)</label><input type="number" {...S('shipping_express_fee')} className="input-field" /></div>
-            <div><label className="text-xs text-gray-500 mb-1 block">Free Shipping Above (₹)</label><input type="number" {...S('shipping_free_above')} className="input-field" /></div>
-            <div><label className="text-xs text-gray-500 mb-1 block">COD Enabled</label>
-              <select {...S('cod_enabled')} className="input-field">
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-              </select>
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 flex items-center gap-1.5">
+                <Phone className="w-3.5 h-3.5 text-purple-600" />
+                Phone / WhatsApp Number
+              </label>
+              <input
+                {...S('phone')}
+                placeholder="e.g. 6374966736"
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20 focus:border-fuchsia-500 text-sm transition-all bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-purple-600" />
+                Official Support Email
+              </label>
+              <input
+                {...S('email')}
+                type="email"
+                placeholder="e.g. drstraders07@gmail.com"
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20 focus:border-fuchsia-500 text-sm transition-all bg-white"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 flex items-center gap-1.5">
+                  <Instagram className="w-3.5 h-3.5 text-pink-600" />
+                  Instagram Handle
+                </label>
+                <input
+                  {...S('instagram')}
+                  placeholder="@drs_traders"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20 focus:border-fuchsia-500 text-sm transition-all bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-blue-600" />
+                  GSTIN / Tax ID
+                </label>
+                <input
+                  {...S('gst_number')}
+                  placeholder="33HVZPM3036F1Z7"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20 focus:border-fuchsia-500 text-sm transition-all bg-white uppercase font-mono"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 flex items-center gap-1.5">
+                <Youtube className="w-3.5 h-3.5 text-rose-600" />
+                YouTube Channel URL / Video ID
+              </label>
+              <input
+                {...S('youtube')}
+                placeholder="https://www.youtube.com/channel/..."
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20 focus:border-fuchsia-500 text-sm transition-all bg-white"
+              />
             </div>
           </div>
         </div>
 
-        <div className="card p-6 space-y-4">
-          <h2 className="font-semibold">Razorpay</h2>
-          <div><label className="text-xs text-gray-500 mb-1 block">Mode</label>
-            <select {...S('razorpay_mode')} className="input-field">
-              <option value="test">Test Mode</option>
-              <option value="live">Live Mode</option>
-            </select>
+        {/* Section 2: Shipping & Delivery Logistics */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl bg-amber-100/70 text-amber-700 flex items-center justify-center flex-shrink-0">
+              <Truck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-lg text-gray-900">Shipping & Fulfillment Rates</h3>
+              <p className="text-xs text-gray-500">Delivery timelines and automated checkout fees</p>
+            </div>
           </div>
-          <p className="text-xs text-gray-500">Razorpay API keys are stored in .env file for security. Restart the server after changing keys.</p>
+
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Standard Delivery Days</label>
+                <input
+                  {...S('shipping_standard_days')}
+                  placeholder="e.g. 5-7"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition-all bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Express Delivery Days</label>
+                <input
+                  {...S('shipping_express_days')}
+                  placeholder="e.g. 2-3"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition-all bg-white"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Standard Fee (₹)</label>
+                <input
+                  type="number"
+                  {...S('shipping_standard_fee')}
+                  placeholder="79"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition-all bg-white font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Express Fee (₹)</label>
+                <input
+                  type="number"
+                  {...S('shipping_express_fee')}
+                  placeholder="149"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition-all bg-white font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Free Shipping Above (₹)</label>
+                <input
+                  type="number"
+                  {...S('shipping_free_above')}
+                  placeholder="999"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition-all bg-white font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Cash on Delivery (COD)</label>
+                <select
+                  {...S('cod_enabled')}
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition-all bg-white font-semibold"
+                >
+                  <option value="true">Enabled (Accept COD)</option>
+                  <option value="false">Disabled (Prepaid Only)</option>
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="card p-6 space-y-4">
-          <h2 className="font-semibold">WhatsApp Notifications</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="text-xs text-gray-500 mb-1 block">Enable Notifications</label>
-              <select {...S('whatsapp_notifications_enabled')} className="input-field">
-                <option value="true">Enabled</option>
-                <option value="false">Disabled</option>
+        {/* Section 3: Razorpay Payment Gateway */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl bg-blue-100/70 text-blue-700 flex items-center justify-center flex-shrink-0">
+              <CreditCard className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-lg text-gray-900">Payment Gateway (Razorpay)</h3>
+              <p className="text-xs text-gray-500">Secure UPI, Cards, NetBanking processing</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 block">Gateway Operating Mode</label>
+              <select
+                {...S('razorpay_mode')}
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm transition-all bg-white font-semibold"
+              >
+                <option value="test">Test Mode (Sandbox / Testing)</option>
+                <option value="live">Live Mode (Real Customer Payments)</option>
               </select>
             </div>
-            <div><label className="text-xs text-gray-500 mb-1 block">Owner WhatsApp Number</label><input {...S('whatsapp_owner_number')} className="input-field" placeholder="916374966736" /></div>
+
+            <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-100 flex items-start gap-3">
+              <ShieldCheck className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <div className="text-xs text-blue-900 leading-relaxed">
+                <strong>Secure Credential Architecture:</strong> Razorpay API Key ID and Key Secret are secured in environment variables for PCI compliance. Mode toggle switches client runtime behavior.
+              </div>
+            </div>
           </div>
-          <p className="text-xs text-gray-500">WhatsApp API credentials (ACCESS_TOKEN, PHONE_NUMBER_ID) are stored in .env for security.</p>
+        </div>
+
+        {/* Section 4: WhatsApp Engine & Alerts */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-100/70 text-emerald-700 flex items-center justify-center flex-shrink-0">
+              <MessageSquare className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-lg text-gray-900">WhatsApp Automation Engine</h3>
+              <p className="text-xs text-gray-500">Instant order confirmation & dispatch alerts</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 block">Automated Dispatch Engine</label>
+              <select
+                {...S('whatsapp_notifications_enabled')}
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-sm transition-all bg-white font-semibold"
+              >
+                <option value="true">Enabled (Dispatch alerts automatically)</option>
+                <option value="false">Disabled (Manual only)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 block">Owner Alert Number (With Country Code)</label>
+              <input
+                {...S('whatsapp_owner_number')}
+                placeholder="e.g. 916374966736"
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-sm transition-all bg-white font-mono"
+              />
+              <p className="text-[11px] text-gray-400 mt-1">
+                New customer orders will immediately ping this WhatsApp number.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

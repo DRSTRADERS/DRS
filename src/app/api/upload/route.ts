@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server'
 import { writeFile } from 'fs/promises'
 import path from 'path'
 import fs from 'fs'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { verifyAdmin } from '@/lib/adminAuth'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB limit
 const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif']
@@ -12,8 +11,7 @@ const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'
 export async function POST(req: Request) {
   try {
     // 1. Authentication & RBAC Check
-    const session = await getServerSession(authOptions)
-    if (!session || (session.user as any)?.role !== 'admin') {
+    if (!await verifyAdmin(req)) {
       return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 })
     }
 

@@ -1,47 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getToken } from 'next-auth/jwt'
 import { revalidatePath } from 'next/cache'
-
-const authSecret = process.env.NEXTAUTH_SECRET || 'drs-traders-auth-secret-key-prod-2026-secure-32chars'
+import { verifyAdmin } from '@/lib/adminAuth'
 
 async function requireAdmin(req: NextRequest): Promise<boolean> {
-  const adminEmails = ['admin@drstraders.com', 'rameshganesan338@gmail.com']
-  if (process.env.ADMIN_EMAIL) adminEmails.push(process.env.ADMIN_EMAIL.toLowerCase())
-
-  const tokensToCheck = []
-
-  try {
-    const t = await getToken({ req, secret: authSecret })
-    if (t) tokensToCheck.push(t)
-  } catch {}
-
-  try {
-    const t = await getToken({ req, secret: authSecret, cookieName: '__Secure-next-auth.session-token' })
-    if (t) tokensToCheck.push(t)
-  } catch {}
-
-  try {
-    const t = await getToken({ req, secret: authSecret, cookieName: 'next-auth.session-token' })
-    if (t) tokensToCheck.push(t)
-  } catch {}
-
-  for (const token of tokensToCheck) {
-    if (token.role === 'admin') return true
-    if (token.email && adminEmails.includes((token.email as string).toLowerCase())) return true
-  }
-
-  // Also check database for token email
-  for (const token of tokensToCheck) {
-    if (token.email) {
-      try {
-        const u = await prisma.user.findUnique({ where: { email: token.email as string } })
-        if (u?.role === 'admin') return true
-      } catch {}
-    }
-  }
-
-  return false
+  return verifyAdmin(req)
 }
 
 function triggerRevalidation(slug?: string) {
@@ -60,14 +23,52 @@ function triggerRevalidation(slug?: string) {
 }
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
-  const product = await prisma.product.findUnique({ where: { id: params.id } })
-  if (!product) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return NextResponse.json({ product })
+  try {
+    const rawId = params?.id
+    if (!rawId) {
+      return NextResponse.json({ error: 'Product identifier is required' }, { status: 400 })
+    }
+    const target = decodeURIComponent(rawId).trim()
+    const product = await prisma.product.findFirst({
+      where: {
+        OR: [
+          { id: target },
+          { slug: target },
+        ],
+      },
+    })
+    if (!product) {
+      return NextResponse.json({ error: `Product not found (identifier: "${target}")` }, { status: 404 })
+    }
+    return NextResponse.json({ product })
+  } catch (error: any) {
+    console.error('Error fetching product:', error)
+    return NextResponse.json({ error: error.message || 'Failed to fetch product' }, { status: 500 })
+  }
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   if (!await requireAdmin(req)) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
+  }
+
+  const rawId = params?.id
+  if (!rawId) {
+    return NextResponse.json({ error: 'Product identifier is required' }, { status: 400 })
+  }
+  const target = decodeURIComponent(rawId).trim()
+
+  const existing = await prisma.product.findFirst({
+    where: {
+      OR: [
+        { id: target },
+        { slug: target },
+      ],
+    },
+  })
+
+  if (!existing) {
+    return NextResponse.json({ error: `Product not found (identifier: "${target}")` }, { status: 404 })
   }
 
   const body = await req.json()
@@ -105,8 +106,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       let slug = rest.slug
       let counter = 1
       while (true) {
-        const existing = await prisma.product.findUnique({ where: { slug } })
-        if (!existing || existing.id === params.id) break
+        const foundWithSlug = await prisma.product.findUnique({ where: { slug } })
+        if (!foundWithSlug || foundWithSlug.id === existing.id) break
         slug = `${rest.slug}-${counter}`
         counter++
       }
@@ -126,7 +127,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       updateData.specs = typeof specs === 'string' ? specs : JSON.stringify(specs)
     }
 
-    const product = await prisma.product.update({ where: { id: params.id }, data: updateData })
+    const product = await prisma.product.update({ where: { id: existing.id }, data: updateData })
     triggerRevalidation(product.slug)
     return NextResponse.json({ product })
   } catch (error: any) {
@@ -140,23 +141,35 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 
-  const { id } = params
-  if (!id) {
-    return NextResponse.json({ error: 'Product ID is required' }, { status: 400 })
+  const rawId = params?.id
+  if (!rawId) {
+    return NextResponse.json({ error: 'Product ID or slug is required' }, { status: 400 })
   }
+  const target = decodeURIComponent(rawId).trim()
+  let resolvedProductId: string | null = null
 
   try {
-    // 1. Check if product exists
-    const existing = await prisma.product.findUnique({ where: { id } })
+    // 1. Check if product exists (by id or slug)
+    const existing = await prisma.product.findFirst({
+      where: {
+        OR: [
+          { id: target },
+          { slug: target },
+        ],
+      },
+    })
     if (!existing) {
       triggerRevalidation()
       return NextResponse.json({ success: true, message: 'Product already deleted' })
     }
 
+    resolvedProductId = existing.id
+    const productId = existing.id
+
     // 2. Unlink any order items referencing this product so customer order history is preserved
     try {
       await prisma.orderItem.updateMany({
-        where: { productId: id },
+        where: { productId },
         data: { productId: null },
       })
     } catch (orderItemErr) {
@@ -165,13 +178,13 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 
     // 3. Delete associated reviews to prevent foreign key constraint failures
     try {
-      await prisma.review.deleteMany({ where: { productId: id } })
+      await prisma.review.deleteMany({ where: { productId } })
     } catch (reviewErr) {
       console.warn('Could not delete reviews:', reviewErr)
     }
 
     // 4. Hard delete the product
-    await prisma.product.delete({ where: { id } })
+    await prisma.product.delete({ where: { id: productId } })
     triggerRevalidation(existing.slug)
     return NextResponse.json({ success: true, message: 'Product deleted successfully' })
   } catch (err: any) {
@@ -184,9 +197,9 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     }
 
     // If foreign key constraint still somehow triggers, soft-delete as fallback
-    if (err.code === 'P2003' || err.code === 'P2014') {
+    if ((err.code === 'P2003' || err.code === 'P2014') && resolvedProductId) {
       try {
-        const updated = await prisma.product.update({ where: { id }, data: { isActive: false } })
+        const updated = await prisma.product.update({ where: { id: resolvedProductId }, data: { isActive: false } })
         triggerRevalidation(updated.slug)
         return NextResponse.json({ 
           success: true, 

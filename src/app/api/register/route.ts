@@ -1,51 +1,57 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
+import { isOwnerEmail } from '@/lib/adminAuth'
 
 export async function POST(req: Request) {
   try {
     const { name, email, password } = await req.json()
 
     if (!name || !email || !password) {
-      return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+      return NextResponse.json({ error: 'Name, email/phone, and password are required' }, { status: 400 })
     }
 
     if (password.length < 6) {
-      return NextResponse.json({ error: 'Password must be at least 6 characters' }, { status: 400 })
+      return NextResponse.json({ error: 'Password must be at least 6 characters long' }, { status: 400 })
     }
 
-    const isEmail = email.includes('@')
-    const actualEmail = isEmail ? email : `phone_${email}@drstraders.local`
-    const actualPhone = isEmail ? null : email
+    const cleanIdentifier = email.trim()
+    const isEmail = cleanIdentifier.includes('@')
+    const actualEmail = isEmail ? cleanIdentifier.toLowerCase() : `phone_${cleanIdentifier.replace(/[^0-9]/g, '')}@drstraders.local`
+    const actualPhone = isEmail ? null : cleanIdentifier.replace(/[^0-9]/g, '')
 
     const existingUser = await prisma.user.findFirst({
       where: {
         OR: [
           { email: actualEmail },
-          ...(actualPhone ? [{ phone: actualPhone }] : [])
+          ...(actualPhone ? [
+            { phone: actualPhone },
+            { phone: actualPhone.slice(-10) }
+          ] : [])
         ]
       }
     })
 
     if (existingUser) {
-      return NextResponse.json({ error: 'Account already exists with this email or phone' }, { status: 400 })
+      return NextResponse.json({ error: 'An account already exists with this email or phone number. Please sign in instead.' }, { status: 400 })
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
+    const role = isOwnerEmail(actualEmail) ? 'admin' : 'customer'
 
     const user = await prisma.user.create({
       data: {
-        name,
+        name: name.trim(),
         email: actualEmail,
         phone: actualPhone,
         password: hashedPassword,
-        role: 'customer'
+        role
       }
     })
 
     return NextResponse.json({ success: true, user: { id: user.id, email: user.email, name: user.name } })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Registration error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json({ error: error?.message || 'Failed to create account' }, { status: 500 })
   }
 }

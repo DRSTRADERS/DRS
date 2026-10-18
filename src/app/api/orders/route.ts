@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { generateOrderId, getDeliveryEstimate, parseJSON } from '@/lib/utils'
 import { sendWhatsAppText, buildOrderConfirmationMessage, buildOwnerAlertMessage } from '@/lib/whatsapp'
+import { isOwnerEmail } from '@/lib/adminAuth'
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions)
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1')
   const limit = parseInt(searchParams.get('limit') || '20')
 
-  const isAdmin = (session.user as any)?.role === 'admin'
+  const isAdmin = (session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email)
   const where: any = {}
   
   // Non-admins can only see their own orders (IDOR protection)

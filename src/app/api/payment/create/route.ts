@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createRazorpayOrder } from '@/lib/razorpay'
+import { createRazorpayOrder, isRazorpayConfigured } from '@/lib/razorpay'
 import { prisma } from '@/lib/prisma'
 
 export async function POST(req: NextRequest) {
@@ -23,15 +23,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Order has already been paid' }, { status: 400 })
     }
 
-    // 2. Derive payment amount strictly from server-verified database total
-    // Razorpay expects amount in paise (1 INR = 100 paise)
-    const amountInPaise = Math.round(order.total * 100)
+    if (!isRazorpayConfigured()) {
+      return NextResponse.json({ 
+        error: 'Online payment gateway is being updated. Please select Cash on Delivery (COD) or reach out via WhatsApp (+91 6374966736).' 
+      }, { status: 503 })
+    }
 
-    if (amountInPaise <= 0) {
+    if (order.total <= 0) {
       return NextResponse.json({ error: 'Invalid order amount' }, { status: 400 })
     }
 
-    const razorpayOrder = await createRazorpayOrder(amountInPaise, order.id)
+    // Pass order.total (in INR) directly - createRazorpayOrder safely converts to paise exactly once
+    const razorpayOrder = await createRazorpayOrder(order.total, order.id)
 
     // 3. Cryptographically bind the Razorpay order ID to the database order
     await prisma.order.update({
@@ -40,8 +43,10 @@ export async function POST(req: NextRequest) {
     })
 
     return NextResponse.json({ razorpayOrder })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Payment Order Creation Error:', error)
-    return NextResponse.json({ error: 'Failed to create payment order securely' }, { status: 500 })
+    return NextResponse.json({ 
+      error: error?.message || 'Failed to create payment order securely' 
+    }, { status: 500 })
   }
 }

@@ -1,38 +1,105 @@
-import { Shield, Truck, RefreshCw, Receipt, Phone, Star } from 'lucide-react'
+import { ShieldCheck, Truck, RotateCcw, FileText, MessageCircle, Award, CheckCircle2 } from 'lucide-react'
 
-const trustItems = [
-  { icon: Shield, title: 'Secure Payments', desc: 'UPI, Cards, Net Banking & COD', color: 'text-blue-600', bg: 'bg-blue-50' },
-  { icon: Truck, title: 'Pan-India Shipping', desc: 'Fast delivery across all India', color: 'text-green-600', bg: 'bg-green-50' },
-  { icon: RefreshCw, title: '7-Day Easy Returns', desc: 'Hassle-free return policy', color: 'text-orange-600', bg: 'bg-orange-50' },
-  { icon: Receipt, title: 'GST Invoice', desc: 'Tax invoice for all orders', color: 'text-purple-600', bg: 'bg-purple-50' },
-  { icon: Phone, title: 'WhatsApp Support', desc: 'Quick support on WhatsApp', color: 'text-emerald-600', bg: 'bg-emerald-50' },
-  { icon: Star, title: 'Trusted by 1000+', desc: 'Happy customers across India', color: 'text-amber-600', bg: 'bg-amber-50' },
+const trustPillars = [
+  {
+    icon: ShieldCheck,
+    title: '100% Secure Checkout',
+    desc: 'Bank-grade 256-bit encryption for UPI, RuPay, Visa, and COD orders.',
+    accent: 'text-amber-700 bg-amber-50/80 border-amber-200/60',
+  },
+  {
+    icon: Truck,
+    title: 'Pan-India Express Shipping',
+    desc: 'Carefully packaged and insured courier dispatch with live tracking.',
+    accent: 'text-emerald-700 bg-emerald-50/80 border-emerald-200/60',
+  },
+  {
+    icon: RotateCcw,
+    title: '7-Day Easy Returns',
+    desc: 'Hassle-free replacement guarantee on all sarees and home gardening supplies.',
+    accent: 'text-purple-700 bg-purple-50/80 border-purple-200/60',
+  },
+  {
+    icon: FileText,
+    title: 'Official GST Invoices',
+    desc: 'Transparent pricing with compliant tax invoices for retail & bulk orders.',
+    accent: 'text-stone-800 bg-stone-100 border-stone-200',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Direct WhatsApp Concierge',
+    desc: 'Speak with our Salem product specialists for instant sizing & bulk support.',
+    accent: 'text-emerald-700 bg-emerald-50/80 border-emerald-200/60',
+  },
+  {
+    icon: Award,
+    title: 'Uncompromised Quality',
+    desc: 'Authentic weaves from master artisans and RO-washed low-EC cocopeat blocks.',
+    accent: 'text-amber-700 bg-amber-50/80 border-amber-200/60',
+  },
 ]
 
 export default function TrustBlock() {
   return (
-    <section className="py-16">
+    <section className="py-16 sm:py-24 relative overflow-hidden">
+      {/* Ambient background glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-gradient-to-r from-purple-100/30 via-amber-100/20 to-emerald-100/30 blur-3xl pointer-events-none -z-10" />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden">
-          <div className="relative z-10 text-center mb-10">
-            <h2 className="text-3xl font-display font-bold text-white mb-2">Why Choose DRS TRADERS?</h2>
-            <p className="text-pink-100">Based in Salem, Tamil Nadu — Serving customers across India</p>
-          </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {trustItems.map(({ icon: Icon, title, desc, color, bg }) => (
-            <div key={title} className="card p-4 text-center hover:shadow-product-hover transition-all duration-300 hover:-translate-y-1">
-              <div className={`w-12 h-12 ${bg} rounded-xl flex items-center justify-center mx-auto mb-3`}><Icon className={`w-6 h-6 ${color}`} /></div>
-              <div className="font-semibold text-gray-900 text-sm mb-1">{title}</div>
-              <div className="text-xs text-gray-500">{desc}</div>
+        <div className="relative bg-white/90 backdrop-blur-xl rounded-3xl border border-stone-200/80 p-8 sm:p-12 lg:p-14 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.06)]">
+          {/* Header */}
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-amber-50 text-amber-900 border border-amber-200/80 mb-3 shadow-xs">
+              <CheckCircle2 className="w-3.5 h-3.5 text-amber-700" />
+              <span>The DRS Traders Standard</span>
             </div>
-          ))}
-        </div>
-        <div className="mt-8 relative z-10 flex flex-wrap justify-center items-center gap-4 text-sm">
-          <span className="font-medium text-white/90">We Accept:</span>
-          {['💳 Visa/Mastercard', '📱 UPI', '🏦 Net Banking', '👛 Wallets', '💵 Cash on Delivery'].map((method) => (
-            <span key={method} className="px-3 py-1.5 bg-white/20 backdrop-blur-md rounded-lg border border-white/30 text-white text-xs font-semibold">{method}</span>
-          ))}
-        </div>
+            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-stone-900">
+              Why Customers Choose DRS TRADERS
+            </h2>
+            <p className="text-stone-500 text-sm sm:text-base mt-2 leading-relaxed">
+              Based in Salem, Tamil Nadu — Rooted in heritage textile craftsmanship and sustainable agricultural innovation.
+            </p>
+          </div>
+
+          {/* Pillars Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {trustPillars.map(({ icon: Icon, title, desc, accent }) => (
+              <div 
+                key={title}
+                className="group relative p-6 rounded-2xl bg-stone-50/60 hover:bg-white border border-stone-200/60 hover:border-stone-300 hover:shadow-md transition-all duration-300"
+              >
+                <div className={`w-12 h-12 rounded-xl border flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-105 ${accent}`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <h3 className="font-serif font-bold text-stone-900 text-base mb-1.5 group-hover:text-stone-950">
+                  {title}
+                </h3>
+                <p className="text-stone-500 text-xs sm:text-sm leading-relaxed">
+                  {desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Payment Guarantee Ribbon */}
+          <div className="mt-12 pt-8 border-t border-stone-200/70 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="font-medium text-stone-700">Official Merchant Verification:</span>
+              <span>100% Safe & PCI-DSS Compliant</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {['UPI (GPay / PhonePe)', 'RuPay', 'Visa / Mastercard', 'Net Banking', 'Cash on Delivery'].map((mode) => (
+                <span 
+                  key={mode} 
+                  className="px-2.5 py-1 rounded-md bg-stone-100 border border-stone-200/80 text-stone-700 font-medium text-[11px]"
+                >
+                  {mode}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

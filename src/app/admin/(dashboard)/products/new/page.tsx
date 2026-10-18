@@ -1,7 +1,21 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Loader2, Plus, Trash2 } from 'lucide-react'
+import Link from 'next/link'
+import { 
+  Loader2, 
+  Plus, 
+  Trash2, 
+  ArrowLeft, 
+  Save, 
+  Package, 
+  Image as ImageIcon, 
+  Layers, 
+  ListFilter, 
+  Sparkles, 
+  Flame, 
+  Check 
+} from 'lucide-react'
 import { slugify } from '@/lib/utils'
 
 export default function NewProductPage() {
@@ -10,7 +24,7 @@ export default function NewProductPage() {
   const [form, setForm] = useState({
     title: '', category: 'clothes', subcategory: '', description: '', careUsage: '',
     price: '', mrp: '', cost: '', sku: '', stock: '0',
-    images: [] as string[], variants: [{ color: '' }] as any[],
+    images: [] as string[], variants: [{ label: '' }] as any[],
     seoTitle: '', seoDesc: '',
     isBestseller: false, isFeatured: false, isActive: true,
     specs: [{ key: '', value: '' }],
@@ -100,92 +114,270 @@ export default function NewProductPage() {
   }
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Add New Product</h1>
+    <div className="max-w-4xl mx-auto space-y-8 pb-32">
+      {/* Top Banner Navigation */}
+      <div className="flex items-center justify-between">
+        <Link
+          href="/admin/products"
+          className="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-purple-700 bg-white/80 backdrop-blur-md px-4 py-2 rounded-2xl border border-gray-200 shadow-sm transition-all hover:-translate-x-0.5"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to Catalog</span>
+        </Link>
+        <span className="text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1.5 rounded-2xl border border-purple-200/50">
+          New Catalog Entry
+        </span>
+      </div>
+
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="card p-6 space-y-4">
-          <h2 className="font-semibold">Basic Information</h2>
-          <input required placeholder="Product Title *" value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="input-field" />
-          <div className="grid grid-cols-2 gap-3">
-            <select value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="input-field">
-              <option value="clothes">Clothes</option>
-              <option value="coconut_products">Coconut Products</option>
-            </select>
-            <input 
-              placeholder={form.category === 'clothes' ? "Subcategory (e.g. Saree, Shirt, Pant, Vesti)" : "Subcategory (e.g. Cocopeat, Coconut Oil, Coconut Coir Scrubber)"} 
-              value={form.subcategory} 
-              onChange={e => setForm({...form, subcategory: e.target.value})} 
-              list="subcategory-suggestions"
-              className="input-field" 
-            />
-            <datalist id="subcategory-suggestions">
-              {form.category === 'clothes' ? (
-                <>
-                  <option value="Saree" />
-                  <option value="Shirt" />
-                  <option value="Pant" />
-                  <option value="Vesti" />
-                </>
-              ) : (
-                <>
-                  <option value="Cocopeat" />
-                  <option value="Coconut Oil" />
-                  <option value="Coconut Coir Scrubber" />
-                </>
-              )}
-            </datalist>
+        {/* Section 1: Basic Information */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-8 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl saree-gradient text-white flex items-center justify-center shadow-md shadow-fuchsia-600/20">
+              <Package className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-lg text-gray-900">Basic Information</h2>
+              <p className="text-xs text-gray-500">Provide title, primary category, and customer description</p>
+            </div>
           </div>
-          <textarea placeholder="Description" value={form.description} onChange={e => setForm({...form, description: e.target.value})} rows={3} className="input-field resize-none" />
-          <textarea placeholder="Care Instructions / Usage Guide" value={form.careUsage} onChange={e => setForm({...form, careUsage: e.target.value})} rows={2} className="input-field resize-none" />
+
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                Product Title *
+              </label>
+              <input
+                required
+                placeholder="e.g. Kanchipuram Pure Silk Saree or Cocopeat 5kg Block"
+                value={form.title}
+                onChange={e => setForm({...form, title: e.target.value})}
+                className="input-field font-medium text-gray-900"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                  Primary Category *
+                </label>
+                <select
+                  value={form.category}
+                  onChange={e => setForm({...form, category: e.target.value})}
+                  className="input-field font-medium text-gray-900"
+                >
+                  <option value="clothes">👗 Clothes & Sarees</option>
+                  <option value="coconut_products">🥥 Coconut Products</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                  Subcategory
+                </label>
+                <input
+                  placeholder={form.category === 'clothes' ? "e.g. Saree, Silk, Cotton, Shirt" : "e.g. Cocopeat 5kg, Coconut Oil"}
+                  value={form.subcategory}
+                  onChange={e => setForm({...form, subcategory: e.target.value})}
+                  list="subcategory-suggestions"
+                  className="input-field font-medium text-gray-900"
+                />
+                <datalist id="subcategory-suggestions">
+                  {form.category === 'clothes' ? (
+                    <>
+                      <option value="Saree" />
+                      <option value="Silk Saree" />
+                      <option value="Cotton Saree" />
+                      <option value="Designer Saree" />
+                      <option value="Shirt" />
+                      <option value="Pant" />
+                      <option value="Vesti" />
+                    </>
+                  ) : (
+                    <>
+                      <option value="Cocopeat" />
+                      <option value="5kg Block" />
+                      <option value="10kg Block" />
+                      <option value="Coconut Oil" />
+                      <option value="Coconut Coir Scrubber" />
+                    </>
+                  )}
+                </datalist>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                Description
+              </label>
+              <textarea
+                placeholder="Describe fabric weave, texture, occasion wear, or agricultural/garden benefits..."
+                value={form.description}
+                onChange={e => setForm({...form, description: e.target.value})}
+                rows={3}
+                className="input-field resize-none text-sm text-gray-700"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                Care Instructions / Usage Guide
+              </label>
+              <textarea
+                placeholder="e.g. Hand wash gently with cold water. Avoid harsh chemicals."
+                value={form.careUsage}
+                onChange={e => setForm({...form, careUsage: e.target.value})}
+                rows={2}
+                className="input-field resize-none text-sm text-gray-700"
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="card p-6 space-y-4">
-          <h2 className="font-semibold">Pricing & Inventory</h2>
-          <div className="grid grid-cols-3 gap-3">
-            <input required type="number" placeholder="Price (₹) *" value={form.price} onChange={e => setForm({...form, price: e.target.value})} className="input-field" />
-            <input type="number" placeholder="MRP (₹)" value={form.mrp} onChange={e => setForm({...form, mrp: e.target.value})} className="input-field" />
-            <input type="number" placeholder="Cost (₹)" value={form.cost} onChange={e => setForm({...form, cost: e.target.value})} className="input-field" />
+        {/* Section 2: Pricing & Inventory */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-8 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20">
+              <span className="font-bold text-base">₹</span>
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-lg text-gray-900">Pricing & Inventory</h2>
+              <p className="text-xs text-gray-500">Retail price, MRP discount reference, and stock quantity</p>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <input placeholder="SKU" value={form.sku} onChange={e => setForm({...form, sku: e.target.value})} className="input-field" />
-            <input type="number" placeholder="Stock Quantity *" value={form.stock} onChange={e => setForm({...form, stock: e.target.value})} className="input-field" required />
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                Selling Price (₹) *
+              </label>
+              <input
+                required
+                type="number"
+                placeholder="₹ Amount"
+                value={form.price}
+                onChange={e => setForm({...form, price: e.target.value})}
+                className="input-field font-display font-bold text-lg text-purple-700"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                MRP (₹) <span className="text-gray-400 font-normal">(Optional)</span>
+              </label>
+              <input
+                type="number"
+                placeholder="₹ Strike-through price"
+                value={form.mrp}
+                onChange={e => setForm({...form, mrp: e.target.value})}
+                className="input-field font-medium text-gray-700"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                Stock Quantity *
+              </label>
+              <input
+                required
+                type="number"
+                placeholder="Units available"
+                value={form.stock}
+                onChange={e => setForm({...form, stock: e.target.value})}
+                className="input-field font-bold text-gray-900"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                SKU (Stock Keeping Unit)
+              </label>
+              <input
+                placeholder="e.g. SAR-SILK-001"
+                value={form.sku}
+                onChange={e => setForm({...form, sku: e.target.value})}
+                className="input-field font-mono text-sm uppercase"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
+                Cost Price (₹) <span className="text-gray-400 font-normal">(Private)</span>
+              </label>
+              <input
+                type="number"
+                placeholder="Internal unit cost"
+                value={form.cost}
+                onChange={e => setForm({...form, cost: e.target.value})}
+                className="input-field text-sm"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="card p-6 space-y-4">
-          <h2 className="font-semibold flex items-center justify-between">
-            Product Images
-            <label className="btn-secondary text-sm px-4 py-2 cursor-pointer flex items-center gap-2">
+        {/* Section 3: Media Gallery */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-8 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center justify-between pb-3 border-b border-gray-100 flex-wrap gap-2">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-pink-500 text-white flex items-center justify-center shadow-md shadow-pink-500/20">
+                <ImageIcon className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="font-display font-bold text-lg text-gray-900">Product Images</h2>
+                <p className="text-xs text-gray-500">First image will be the primary catalog card cover</p>
+              </div>
+            </div>
+
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl saree-gradient text-white text-xs font-bold shadow-md shadow-fuchsia-600/20 hover:shadow-lg cursor-pointer transition-all hover:scale-105 active:scale-95">
               {uploadingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-              {uploadingImage ? 'Uploading...' : 'Upload Images'}
+              <span>{uploadingImage ? 'Uploading Photos...' : 'Upload Images'}</span>
               <input type="file" multiple accept="image/*" onChange={handleFileUpload} disabled={uploadingImage} className="hidden" />
             </label>
-          </h2>
+          </div>
+
           {form.images.length === 0 ? (
-            <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center text-gray-500">
-              No images uploaded yet. Click "Upload Images" to select files from your device.
+            <div className="border-2 border-dashed border-purple-200/80 rounded-3xl p-10 text-center bg-purple-50/20">
+              <ImageIcon className="w-12 h-12 text-purple-300 mx-auto mb-2" />
+              <p className="font-semibold text-gray-700 text-sm">No images uploaded yet</p>
+              <p className="text-xs text-gray-400 mt-1">Upload high resolution photos of this product.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {form.images.map((img, i) => (
-                <div key={i} className="relative group aspect-square rounded-xl overflow-hidden border border-gray-200">
-                  <img src={img} alt={`Preview ${i + 1}`} className="w-full h-full object-cover" />
-                  {i === 0 && <div className="absolute top-2 left-2 px-2 py-0.5 bg-green-500 text-white text-[10px] font-bold rounded shadow-sm z-10">MAIN IMAGE</div>}
-                  <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/60 to-transparent flex flex-col gap-1">
+                <div key={i} className="relative group aspect-square rounded-2xl overflow-hidden border-2 border-purple-100/80 shadow-md bg-gray-50">
+                  <img src={img} alt={`Preview ${i + 1}`} className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300" />
+                  
+                  {i === 0 && (
+                    <div className="absolute top-2 left-2 px-2.5 py-1 bg-emerald-600/90 backdrop-blur-md text-white text-[10px] font-bold rounded-xl shadow-md z-10 flex items-center gap-1">
+                      <Check className="w-3 h-3" />
+                      <span>PRIMARY</span>
+                    </div>
+                  )}
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2.5 gap-1.5">
                     {i !== 0 && (
-                      <button type="button" onClick={() => {
-                        const newImages = [...form.images]
-                        const temp = newImages[0]
-                        newImages[0] = newImages[i]
-                        newImages[i] = temp
-                        setForm({...form, images: newImages})
-                      }} className="w-full py-1 bg-white/20 hover:bg-white/40 text-white text-[10px] font-bold rounded transition-colors uppercase tracking-wider backdrop-blur-sm">
-                        Make Main
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newImages = [...form.images]
+                          const temp = newImages[0]
+                          newImages[0] = newImages[i]
+                          newImages[i] = temp
+                          setForm({...form, images: newImages})
+                        }}
+                        className="w-full py-1.5 bg-white/20 hover:bg-white/40 text-white text-[10px] font-bold rounded-xl backdrop-blur-md transition-colors uppercase tracking-wider"
+                      >
+                        Set as Cover
                       </button>
                     )}
-                    <button type="button" onClick={() => setForm({...form, images: form.images.filter((imgStr: string) => imgStr !== img)})} 
-                      className="flex items-center justify-center gap-1.5 w-full py-1.5 bg-red-500 text-white text-xs font-bold rounded shadow hover:bg-red-600 transition-colors">
-                      <Trash2 className="w-3.5 h-3.5" /> Delete
+                    <button
+                      type="button"
+                      onClick={() => setForm({...form, images: form.images.filter((imgStr) => imgStr !== img)})}
+                      className="flex items-center justify-center gap-1.5 w-full py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Remove
                     </button>
                   </div>
                 </div>
@@ -194,93 +386,117 @@ export default function NewProductPage() {
           )}
         </div>
 
-        <div className="card p-6 space-y-4 bg-purple-50/50 border border-purple-100">
-          <h2 className="font-semibold flex items-center justify-between text-purple-900">
-            Product Variations (Size, Color, Pack)
-            <button type="button" onClick={() => setForm({...form, variants: [...form.variants, { label: '' }]})} className="text-sm px-4 py-2 flex items-center gap-1.5 bg-white text-purple-700 border border-purple-200 hover:bg-purple-100 hover:border-purple-300 transition-all rounded-xl font-bold shadow-sm">
+        {/* Section 4: Variations */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-purple-100 p-6 sm:p-8 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center justify-between pb-3 border-b border-purple-100 flex-wrap gap-2">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-600/20">
+                <Layers className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="font-display font-bold text-lg text-gray-900">Product Variations</h2>
+                <p className="text-xs text-gray-500">Color options, sizes, pack weights (e.g. 5kg, 10kg, Pink Zari)</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setForm({...form, variants: [...form.variants, { label: '' }]})}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold border border-purple-200/80 transition-all hover:scale-105 active:scale-95"
+            >
               <Plus className="w-4 h-4" /> Add Variation
             </button>
-          </h2>
-          <div className="space-y-3">
+          </div>
+
+          <div className="space-y-4">
             {form.variants.map((v: any, i: number) => (
-              <div key={i} className="flex gap-3 items-start bg-white p-3 rounded-xl border border-purple-100 shadow-sm flex-col sm:flex-row">
+              <div key={i} className="flex gap-4 items-start bg-purple-50/30 p-4 rounded-2xl border border-purple-100 flex-col sm:flex-row">
                 <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                   {(v.images || (v.image ? [v.image] : [])).map((img: string, imgIdx: number) => (
-                    <div key={imgIdx} className="relative w-12 h-12 rounded-lg border border-purple-200 overflow-hidden group flex-shrink-0">
+                    <div key={imgIdx} className="relative w-14 h-14 rounded-2xl border border-purple-200 overflow-hidden group flex-shrink-0 shadow-sm">
                       <img src={img} alt="Variant" className="w-full h-full object-cover" />
-                      <button type="button" onClick={() => {
-                        const newV = [...form.variants]
-                        if (newV[i].images) {
-                          newV[i].images = newV[i].images.filter((_: any, idx: number) => idx !== imgIdx)
-                        } else {
-                          delete newV[i].image
-                        }
-                        setForm({...form, variants: newV})
-                      }} className="absolute inset-0 bg-red-500/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newV = [...form.variants]
+                          if (newV[i].images) {
+                            newV[i].images = newV[i].images.filter((_: any, idx: number) => idx !== imgIdx)
+                          } else {
+                            delete newV[i].image
+                          }
+                          setForm({...form, variants: newV})
+                        }}
+                        className="absolute inset-0 bg-rose-600/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
                         <Trash2 className="w-4 h-4 text-white" />
                       </button>
                     </div>
                   ))}
-                  <label className="relative w-12 h-12 rounded-lg border border-dashed border-purple-300 bg-purple-50 flex items-center justify-center cursor-pointer overflow-hidden group flex-shrink-0" title="Add images to variation">
-                    <Plus className="w-4 h-4 text-purple-400 group-hover:text-purple-600 transition-colors" />
-                    {uploadingVariantImg === i && <div className="absolute inset-0 bg-white/80 flex items-center justify-center"><Loader2 className="w-4 h-4 animate-spin text-purple-600" /></div>}
+                  <label className="relative w-14 h-14 rounded-2xl border-2 border-dashed border-purple-300 bg-white hover:bg-purple-50 flex items-center justify-center cursor-pointer overflow-hidden group flex-shrink-0 transition-colors" title="Upload variation image">
+                    <Plus className="w-5 h-5 text-purple-400 group-hover:text-purple-600 transition-colors" />
+                    {uploadingVariantImg === i && (
+                      <div className="absolute inset-0 bg-white/90 flex items-center justify-center">
+                        <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
+                      </div>
+                    )}
                     <input type="file" accept="image/*" multiple onChange={(e) => handleVariantImageUpload(e, i)} className="hidden" />
                   </label>
                 </div>
-                <div className="flex-1 space-y-2 w-full">
-                  <input placeholder="Variation Name (e.g. XXL, Pink, 10kg) *" value={v.label || v.color || v.packSize || ''} onChange={e => {
-                    const newV = [...form.variants];
-                    newV[i] = { ...v, label: e.target.value };
-                    setForm({...form, variants: newV});
-                  }} className="input-field bg-gray-50 font-medium h-10 w-full" />
-                  <div className="flex gap-2">
-                    <input type="number" placeholder="Price (₹)" value={v.price || ''} onChange={e => {
-                      const newV = [...form.variants];
-                      newV[i] = { ...v, price: Number(e.target.value) };
-                      setForm({...form, variants: newV});
-                    }} className="input-field bg-gray-50 text-sm h-10 flex-1" title="Variant Price (leave empty to use main price)" />
-                    <input type="number" placeholder="MRP (₹)" value={v.mrp || ''} onChange={e => {
-                      const newV = [...form.variants];
-                      newV[i] = { ...v, mrp: Number(e.target.value) };
-                      setForm({...form, variants: newV});
-                    }} className="input-field bg-gray-50 text-sm h-10 flex-1" title="Variant MRP" />
-                    <input type="number" placeholder="Stock" value={v.stock || ''} onChange={e => {
-                      const newV = [...form.variants];
-                      newV[i] = { ...v, stock: Number(e.target.value) };
-                      setForm({...form, variants: newV});
-                    }} className="input-field bg-gray-50 text-sm h-10 flex-1" title="Variant Stock" />
+
+                <div className="flex-1 space-y-2.5 w-full">
+                  <input
+                    placeholder="Variation Title (e.g. Royal Maroon Zari, XXL, 10kg Block) *"
+                    value={v.label || v.color || v.packSize || ''}
+                    onChange={e => {
+                      const newV = [...form.variants]
+                      newV[i] = { ...v, label: e.target.value }
+                      setForm({...form, variants: newV})
+                    }}
+                    className="input-field bg-white font-semibold text-sm"
+                  />
+                  <div className="grid grid-cols-3 gap-2">
+                    <input
+                      type="number"
+                      placeholder="Variant Price (₹)"
+                      value={v.price || ''}
+                      onChange={e => {
+                        const newV = [...form.variants]
+                        newV[i] = { ...v, price: Number(e.target.value) }
+                        setForm({...form, variants: newV})
+                      }}
+                      className="input-field bg-white text-xs"
+                      title="Custom price (leaves empty to inherit base price)"
+                    />
+                    <input
+                      type="number"
+                      placeholder="MRP (₹)"
+                      value={v.mrp || ''}
+                      onChange={e => {
+                        const newV = [...form.variants]
+                        newV[i] = { ...v, mrp: Number(e.target.value) }
+                        setForm({...form, variants: newV})
+                      }}
+                      className="input-field bg-white text-xs"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Stock"
+                      value={v.stock || ''}
+                      onChange={e => {
+                        const newV = [...form.variants]
+                        newV[i] = { ...v, stock: Number(e.target.value) }
+                        setForm({...form, variants: newV})
+                      }}
+                      className="input-field bg-white text-xs font-bold"
+                    />
                   </div>
                 </div>
-                <button type="button" onClick={() => setForm({...form, variants: form.variants.filter((_: any, j: number) => j !== i)})} className="p-3 text-red-500 hover:bg-red-50 rounded-lg transition-colors h-10 self-end sm:self-start mt-1">
-                  <Trash2 className="w-5 h-5" />
-                </button>
-              </div>
-            ))}
-            {form.variants.length === 0 && <p className="text-sm text-purple-500/70 text-center py-2 font-medium">No variations added. Product will be sold as a single standard item.</p>}
-          </div>
-        </div>
 
-        <div className="card p-6 space-y-4">
-          <h2 className="font-semibold flex items-center justify-between">
-            Specifications (Key-Value)
-            <button type="button" onClick={() => setForm({...form, specs: [...form.specs, { key: '', value: '' }]})} className="btn-secondary text-sm px-3 py-1.5 flex items-center gap-1 bg-gray-50 rounded-lg font-medium">
-              <Plus className="w-4 h-4" /> Add Spec
-            </button>
-          </h2>
-          <div className="space-y-3">
-            {form.specs.map((s: any, i: number) => (
-              <div key={i} className="flex gap-3 items-center bg-gray-50 p-2 rounded-xl border border-gray-100">
-                <input placeholder="Key (e.g. Fabric)" value={s.key} onChange={e => {
-                  const newS = [...form.specs];
-                  newS[i].key = e.target.value;
-                  setForm({...form, specs: newS});
-                }} className="input-field bg-white w-1/3" />
-                <input placeholder="Value (e.g. Pure Silk)" value={s.value} onChange={e => {
-                  const newS = [...form.specs];
-                  newS[i].value = e.target.value;
-                  setForm({...form, specs: newS});
-                }} className="input-field bg-white w-2/3" />
-                <button type="button" onClick={() => setForm({...form, specs: form.specs.filter((_: any, j: number) => j !== i)})} className="p-2 text-red-500 hover:bg-red-50 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setForm({...form, variants: form.variants.filter((_: any, j: number) => j !== i)})}
+                  className="p-2.5 text-rose-500 hover:bg-rose-50 rounded-2xl transition-colors self-end sm:self-start mt-1"
+                >
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -288,31 +504,158 @@ export default function NewProductPage() {
           </div>
         </div>
 
-        <div className="card p-6 space-y-4">
-          <h2 className="font-semibold">Flags</h2>
-          <div className="flex gap-4">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={form.isActive} onChange={e => setForm({...form, isActive: e.target.checked})} />
-              <span className="text-sm">Active</span>
+        {/* Section 5: Technical Specifications */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-8 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center justify-between pb-3 border-b border-gray-100 flex-wrap gap-2">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-indigo-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+                <ListFilter className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="font-display font-bold text-lg text-gray-900">Product Specifications</h2>
+                <p className="text-xs text-gray-500">Fabric details, weave type, expanded volume, weight, origin</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setForm({...form, specs: [...form.specs, { key: '', value: '' }]})}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-all"
+            >
+              <Plus className="w-4 h-4" /> Add Specification
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {form.specs.map((s: any, i: number) => (
+              <div key={i} className="flex gap-3 items-center bg-gray-50/80 p-2.5 rounded-2xl border border-gray-100">
+                <input
+                  placeholder="Feature (e.g. Fabric, Weight, Origin)"
+                  value={s.key}
+                  onChange={e => {
+                    const newS = [...form.specs]
+                    newS[i].key = e.target.value
+                    setForm({...form, specs: newS})
+                  }}
+                  className="input-field bg-white w-1/3 text-xs font-semibold"
+                />
+                <input
+                  placeholder="Detail (e.g. Pure Kanchipuram Silk, 75L Volume)"
+                  value={s.value}
+                  onChange={e => {
+                    const newS = [...form.specs]
+                    newS[i].value = e.target.value
+                    setForm({...form, specs: newS})
+                  }}
+                  className="input-field bg-white w-2/3 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => setForm({...form, specs: form.specs.filter((_: any, j: number) => j !== i)})}
+                  className="p-2 text-rose-500 hover:bg-rose-50 rounded-xl"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Section 6: Visibility & Merchandising */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-8 shadow-sm shadow-purple-950/5 space-y-4">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-lg text-gray-900">Visibility & Merchandising</h2>
+              <p className="text-xs text-gray-500">Configure catalog appearance and storefront spotlights</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <label className={`flex items-center gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+              form.isActive ? 'border-emerald-500 bg-emerald-50/40' : 'border-gray-200 bg-gray-50/50'
+            }`}>
+              <input
+                type="checkbox"
+                checked={form.isActive}
+                onChange={e => setForm({...form, isActive: e.target.checked})}
+                className="w-5 h-5 rounded-lg text-emerald-600 focus:ring-emerald-500"
+              />
+              <div>
+                <p className="font-bold text-xs text-gray-900">Active in Store</p>
+                <p className="text-[11px] text-gray-500">Publish immediately to buyers</p>
+              </div>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={form.isBestseller} onChange={e => setForm({...form, isBestseller: e.target.checked})} />
-              <span className="text-sm">Bestseller</span>
+
+            <label className={`flex items-center gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+              form.isBestseller ? 'border-amber-500 bg-amber-50/40' : 'border-gray-200 bg-gray-50/50'
+            }`}>
+              <input
+                type="checkbox"
+                checked={form.isBestseller}
+                onChange={e => setForm({...form, isBestseller: e.target.checked})}
+                className="w-5 h-5 rounded-lg text-amber-600 focus:ring-amber-500"
+              />
+              <div>
+                <p className="font-bold text-xs text-gray-900 flex items-center gap-1">
+                  <span>Bestseller</span>
+                  <Flame className="w-3.5 h-3.5 text-amber-500" />
+                </p>
+                <p className="text-[11px] text-gray-500">Highlight in top recommendations</p>
+              </div>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={form.isFeatured} onChange={e => setForm({...form, isFeatured: e.target.checked})} />
-              <span className="text-sm">Featured</span>
+
+            <label className={`flex items-center gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+              form.isFeatured ? 'border-purple-500 bg-purple-50/40' : 'border-gray-200 bg-gray-50/50'
+            }`}>
+              <input
+                type="checkbox"
+                checked={form.isFeatured}
+                onChange={e => setForm({...form, isFeatured: e.target.checked})}
+                className="w-5 h-5 rounded-lg text-purple-600 focus:ring-purple-500"
+              />
+              <div>
+                <p className="font-bold text-xs text-gray-900 flex items-center gap-1">
+                  <span>Featured</span>
+                  <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+                </p>
+                <p className="text-[11px] text-gray-500">Spotlight on category banner</p>
+              </div>
             </label>
           </div>
         </div>
 
-        <div className="flex gap-3 mt-8 pb-32">
-          <button type="button" onClick={() => router.back()} className="px-6 py-3 border-2 border-gray-300 text-gray-700 font-bold rounded-xl w-1/3">
-            Cancel
-          </button>
-          <button type="submit" disabled={loading} className="px-6 py-3 bg-pink-600 text-white font-bold rounded-xl w-2/3 shadow-lg hover:bg-pink-700">
-            {loading ? 'Creating...' : 'CREATE PRODUCT'}
-          </button>
+        {/* Floating Action Bar */}
+        <div className="fixed bottom-4 left-0 right-0 lg:left-64 z-40 px-4 pointer-events-none">
+          <div className="pointer-events-auto max-w-4xl mx-auto p-3.5 bg-white/95 backdrop-blur-2xl border border-white/80 rounded-3xl shadow-2xl shadow-purple-950/20 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="px-6 py-2.5 border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 font-bold rounded-2xl text-xs sm:text-sm transition-all"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-8 py-2.5 saree-gradient text-white font-bold rounded-2xl text-xs sm:text-sm shadow-lg shadow-fuchsia-600/30 hover:shadow-xl hover:shadow-fuchsia-600/40 transition-all hover:scale-105 active:scale-95 flex items-center gap-2 disabled:opacity-50"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Publishing Product...</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4" />
+                  <span>PUBLISH PRODUCT</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </form>
     </div>

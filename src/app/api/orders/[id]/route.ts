@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { sendWhatsAppText, buildShippedMessage, buildOutForDeliveryMessage, buildDeliveredMessage } from '@/lib/whatsapp'
 import { getDeliveryEstimate } from '@/lib/utils'
+import { verifyAdmin, isOwnerEmail } from '@/lib/adminAuth'
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions)
@@ -15,7 +16,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   })
   if (!order) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const isAdmin = (session.user as any)?.role === 'admin'
+  const isAdmin = (session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email)
   const isOwner = order.customerEmail === session.user?.email || (Boolean((session.user as any)?.phone) && (session.user as any)?.phone === order.customerPhone)
 
   if (!isAdmin && !isOwner) {
@@ -26,8 +27,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions)
-  if (!session || (session.user as any)?.role !== 'admin') {
+  if (!await verifyAdmin(req)) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 
@@ -107,4 +107,28 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   }
 
   return NextResponse.json({ order: updatedOrder })
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+  if (!await verifyAdmin(req)) {
+    return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
+  }
+
+  try {
+    const order = await prisma.order.findUnique({ where: { id: params.id } })
+    if (!order) {
+      return NextResponse.json({ success: true, message: 'Order already deleted' })
+    }
+
+    // Clean up dependent tables before deleting order
+    await prisma.orderStatusHistory.deleteMany({ where: { orderId: params.id } })
+    await prisma.whatsAppLog.deleteMany({ where: { orderId: params.id } })
+    await prisma.orderItem.deleteMany({ where: { orderId: params.id } })
+    await prisma.order.delete({ where: { id: params.id } })
+
+    return NextResponse.json({ success: true, message: 'Order deleted successfully' })
+  } catch (error: any) {
+    console.error('Error deleting order:', error)
+    return NextResponse.json({ error: error?.message || 'Failed to delete order' }, { status: 500 })
+  }
 }

@@ -1,9 +1,26 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Loader2, MessageCircle } from 'lucide-react'
+import { 
+  Loader2, 
+  MessageCircle, 
+  Truck, 
+  CheckCircle2, 
+  Clock, 
+  Package, 
+  Send, 
+  AlertCircle,
+  History
+} from 'lucide-react'
 
-const STATUSES = ['placed', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'cancelled']
+const STATUSES = [
+  { value: 'placed', label: 'Placed / Received' },
+  { value: 'packed', label: 'Packed & Ready' },
+  { value: 'shipped', label: 'Shipped with Courier' },
+  { value: 'out_for_delivery', label: 'Out for Delivery' },
+  { value: 'delivered', label: 'Delivered to Customer' },
+  { value: 'cancelled', label: 'Cancelled' },
+]
 
 interface Props {
   orderId: string
@@ -23,65 +40,184 @@ export default function OrderStatusUpdater({ orderId, currentStatus, statusHisto
 
   const updateStatus = async () => {
     setLoading(true)
-    await fetch(`/api/orders/${orderId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status, note, courierName: courier, trackingNumber: tracking, sendWhatsApp: sendWA }),
-    })
-    router.refresh()
-    setLoading(false)
+    try {
+      await fetch(`/api/orders/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          status, 
+          note, 
+          courierName: courier, 
+          trackingNumber: tracking, 
+          sendWhatsApp: sendWA 
+        }),
+      })
+      router.refresh()
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <div className="space-y-4">
-      <div className="card p-4">
-        <h3 className="font-semibold mb-3">Update Order Status</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <select value={status} onChange={e => setStatus(e.target.value)} className="input-field">
-            {STATUSES.map(s => <option key={s} value={s}>{s.replace(/_/g, ' ').toUpperCase()}</option>)}
-          </select>
-          <input placeholder="Note (optional)" value={note} onChange={e => setNote(e.target.value)} className="input-field" />
-        </div>
-        {(status === 'shipped' || status === 'out_for_delivery') && (
-          <div className="grid grid-cols-2 gap-3 mb-3">
-            <input placeholder="Courier Name" value={courier} onChange={e => setCourier(e.target.value)} className="input-field" />
-            <input placeholder="Tracking Number" value={tracking} onChange={e => setTracking(e.target.value)} className="input-field" />
+    <div className="space-y-6">
+      {/* Update Card */}
+      <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 shadow-sm shadow-purple-950/5 space-y-4">
+        <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+          <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center flex-shrink-0">
+            <Truck className="w-5 h-5" />
           </div>
-        )}
-        <div className="flex items-center gap-3 mb-3">
-          <label className="flex items-center gap-2 text-sm cursor-pointer">
-            <input type="checkbox" checked={sendWA} onChange={e => setSendWA(e.target.checked)} />
-            <MessageCircle className="w-4 h-4 text-green-500" /> Send WhatsApp notification to customer
-          </label>
+          <div>
+            <h3 className="font-display font-bold text-base text-gray-900">Fulfillment Lifecycle</h3>
+            <p className="text-xs text-gray-400">Update order milestone & notify buyer</p>
+          </div>
         </div>
-        <button onClick={updateStatus} disabled={loading} className="btn-primary flex items-center gap-2">
-          {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Updating...</> : 'Update Status'}
-        </button>
-      </div>
 
-      <div className="card p-4">
-        <h3 className="font-semibold mb-3">Status History</h3>
-        {statusHistory.map((h: any, i: number) => (
-          <div key={h.id} className="flex gap-3 mb-3">
-            <div className="w-2 h-2 rounded-full bg-brand-400 mt-1.5 flex-shrink-0" />
-            <div>
-              <p className="text-sm font-medium capitalize">{h.status.replace(/_/g, ' ')}</p>
-              <p className="text-xs text-gray-500">{new Date(h.createdAt).toLocaleString('en-IN')}</p>
-              {h.note && <p className="text-xs text-gray-600">{h.note}</p>}
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-bold text-gray-700 mb-1.5 block">Target Milestone Status</label>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm font-semibold transition-all bg-white"
+            >
+              {STATUSES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-gray-700 mb-1.5 block">Milestone Note (Optional)</label>
+            <input
+              placeholder="e.g. Handed over to Delhivery Salem Hub"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm transition-all bg-white"
+            />
+          </div>
+
+          {(status === 'shipped' || status === 'out_for_delivery') && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Courier Partner</label>
+                <input
+                  placeholder="e.g. Delhivery, DTDC, India Post"
+                  value={courier}
+                  onChange={(e) => setCourier(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm transition-all bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">AWB / Tracking Number</label>
+                <input
+                  placeholder="e.g. 59311179446762"
+                  value={tracking}
+                  onChange={(e) => setTracking(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm font-mono transition-all bg-white"
+                />
+              </div>
             </div>
+          )}
+
+          <div className="pt-2">
+            <label className="flex items-center gap-2.5 text-xs font-semibold text-gray-700 cursor-pointer p-2.5 rounded-2xl bg-emerald-50/60 border border-emerald-100 hover:bg-emerald-50 transition-colors">
+              <input
+                type="checkbox"
+                checked={sendWA}
+                onChange={(e) => setSendWA(e.target.checked)}
+                className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
+              />
+              <MessageCircle className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+              <span>Send automatic WhatsApp alert to buyer phone</span>
+            </label>
           </div>
-        ))}
+
+          <button
+            onClick={updateStatus}
+            disabled={loading}
+            className="w-full mt-2 flex items-center justify-center gap-2 py-3 rounded-2xl saree-gradient text-white font-bold text-sm shadow-md shadow-fuchsia-600/20 hover:shadow-lg hover:shadow-fuchsia-600/30 transition-all hover:-translate-y-0.5"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Updating Order...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Apply Milestone Update</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
-      {whatsappLogs.length > 0 && (
-        <div className="card p-4">
-          <h3 className="font-semibold mb-3">WhatsApp Logs</h3>
-          {whatsappLogs.map((log: any) => (
-            <div key={log.id} className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm">
-              <span className="capitalize">{log.type} · {log.template}</span>
-              <span className={`px-2 py-0.5 rounded-full text-xs ${ log.status === 'sent' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }`}>{log.status}</span>
+      {/* Status History Timeline */}
+      <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 shadow-sm shadow-purple-950/5 space-y-4">
+        <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
+          <History className="w-4 h-4 text-purple-700" />
+          <h3 className="font-display font-bold text-base text-gray-900">Journey History</h3>
+        </div>
+
+        <div className="space-y-4 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-purple-100">
+          {statusHistory.map((h: any) => (
+            <div key={h.id} className="relative flex items-start gap-4">
+              <div className="w-7 h-7 rounded-full bg-white border-2 border-purple-600 flex items-center justify-center flex-shrink-0 z-10 shadow-sm">
+                <div className="w-2 h-2 rounded-full bg-purple-600" />
+              </div>
+              <div className="min-w-0 flex-1 bg-gray-50/70 rounded-2xl p-3 border border-gray-100">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-gray-900 capitalize">
+                    {h.status.replace(/_/g, ' ')}
+                  </p>
+                  <p className="text-[10px] text-gray-400">
+                    {new Date(h.createdAt).toLocaleDateString('en-IN', {
+                      day: 'numeric',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </p>
+                </div>
+                {h.note && (
+                  <p className="text-xs text-gray-600 mt-1 leading-relaxed">{h.note}</p>
+                )}
+              </div>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* WhatsApp Logs for this order */}
+      {whatsappLogs.length > 0 && (
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 shadow-sm shadow-purple-950/5 space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
+            <MessageCircle className="w-4 h-4 text-emerald-600" />
+            <h3 className="font-display font-bold text-base text-gray-900">WhatsApp Dispatch Logs</h3>
+          </div>
+
+          <div className="divide-y divide-gray-100">
+            {whatsappLogs.map((log: any) => (
+              <div key={log.id} className="py-2.5 flex items-center justify-between text-xs">
+                <div>
+                  <span className="font-semibold text-gray-800 capitalize">{log.type}</span>
+                  <span className="text-gray-400 font-mono ml-1.5">({log.template})</span>
+                </div>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${
+                  log.status === 'sent'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-rose-100 text-rose-800'
+                }`}>
+                  {log.status}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

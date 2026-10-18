@@ -2,6 +2,7 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import HeroSection from '@/components/home/HeroSection'
+import CategoryGrid from '@/components/home/CategoryGrid'
 import BestsellerCarousel from '@/components/home/BestsellerCarousel'
 import TrustBlock from '@/components/home/TrustBlock'
 import { prisma } from '@/lib/prisma'
@@ -81,6 +82,10 @@ export default async function HomePage() {
       <main className="overflow-x-hidden">
         <HeroSection banners={banners.map(b => ({ ...b, createdAt: b.createdAt.toISOString(), updatedAt: b.updatedAt.toISOString() }))} />
         
+        <FadeIn delay={0.1}>
+          <CategoryGrid />
+        </FadeIn>
+
         <FadeIn delay={0.1}>
           <BestsellerCarousel title="Bestseller Clothes" products={sarees as any} theme="saree" />
         </FadeIn>

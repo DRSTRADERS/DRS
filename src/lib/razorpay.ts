@@ -6,6 +6,14 @@ export const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET || '',
 })
 
+export function isRazorpayConfigured(): boolean {
+  return Boolean(
+    process.env.RAZORPAY_KEY_ID && 
+    process.env.RAZORPAY_KEY_SECRET &&
+    process.env.RAZORPAY_KEY_ID !== 'rzp_test_xxxxxxxxxxxxxx'
+  )
+}
+
 export function verifyRazorpaySignature(
   orderId: string,
   paymentId: string,
@@ -19,11 +27,12 @@ export function verifyRazorpaySignature(
   return expectedSignature === signature
 }
 
-export async function createRazorpayOrder(amount: number, orderId: string) {
+export async function createRazorpayOrder(amountInRupees: number, orderId: string) {
+  const amountInPaise = Math.round(amountInRupees * 100)
   return razorpay.orders.create({
-    amount: Math.round(amount * 100), // paise
+    amount: amountInPaise, // strictly in paise: ₹1 = 100 paise
     currency: 'INR',
-    receipt: orderId,
+    receipt: orderId.slice(0, 40),
     notes: { brand: 'DRS TRADERS' },
   })
 }

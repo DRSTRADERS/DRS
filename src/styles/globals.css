@@ -13,6 +13,9 @@
   --color-cocopeat-primary: #16A34A;
   --color-cocopeat-accent: #65A30D;
 
+  /* Form & Interactive elements */
+  accent-color: var(--color-brand-primary);
+
   /* Glassmorphism */
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-border: rgba(255, 255, 255, 0.18);
@@ -111,47 +114,47 @@
 /* Custom Components */
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-brand-600 text-white font-semibold rounded-2xl hover:bg-brand-700 transition-all duration-300 shadow-[0_8px_20px_-6px_rgba(192,38,211,0.5)] hover:shadow-[0_12px_25px_-6px_rgba(192,38,211,0.6)] hover:-translate-y-1 active:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gray-950 text-white font-medium rounded-full hover:bg-brand-900 transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99];
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-brand-200 bg-white/50 backdrop-blur-sm text-brand-700 font-semibold rounded-2xl hover:bg-brand-50 hover:border-brand-300 transition-all duration-300;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-stone-300 bg-white/80 backdrop-blur-sm text-stone-800 font-medium rounded-full hover:bg-stone-50 hover:border-stone-400 transition-all duration-300;
   }
 
   .btn-saree {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 saree-gradient text-white font-semibold rounded-2xl transition-all duration-300 shadow-saree hover:-translate-y-1;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 saree-gradient text-white font-medium rounded-full transition-all duration-300 shadow-saree hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.99];
   }
 
   .btn-cocopeat {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 cocopeat-gradient text-white font-semibold rounded-2xl transition-all duration-300 shadow-cocopeat hover:-translate-y-1;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 cocopeat-gradient text-white font-medium rounded-full transition-all duration-300 shadow-cocopeat hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.99];
   }
 
   .btn-whatsapp {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-green-500 text-white font-semibold rounded-2xl hover:bg-green-600 transition-all duration-300 shadow-[0_8px_20px_-6px_rgba(34,197,94,0.5)] hover:shadow-[0_12px_25px_-6px_rgba(34,197,94,0.6)] hover:-translate-y-1;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-600 text-white font-medium rounded-full hover:bg-emerald-700 transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5;
   }
 
   .input-field {
-    @apply w-full px-5 py-3.5 border-2 border-gray-100 bg-gray-50/50 rounded-2xl focus:outline-none focus:ring-4 focus:ring-brand-500/20 focus:border-brand-400 focus:bg-white transition-all duration-300;
+    @apply w-full px-5 py-3.5 border border-stone-200 bg-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all duration-200;
   }
 
   .card {
-    @apply bg-white/80 backdrop-blur-lg border border-white/40 rounded-3xl shadow-product hover:shadow-product-hover transition-all duration-300;
+    @apply bg-white border border-stone-200/70 rounded-2xl shadow-product hover:shadow-product-hover transition-all duration-300;
   }
 
   .section-title {
-    @apply text-2xl md:text-3xl font-display font-bold text-gray-900;
+    @apply text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-gray-900 tracking-tight;
   }
 
   .badge-discount {
-    @apply inline-flex items-center px-2 py-0.5 bg-green-500 text-white text-xs font-bold rounded-full;
+    @apply inline-flex items-center px-2.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-[11px] font-semibold rounded-full tracking-wide;
   }
 
   .badge-bestseller {
-    @apply inline-flex items-center px-2 py-0.5 bg-amber-500 text-white text-xs font-bold rounded-full;
+    @apply inline-flex items-center px-2.5 py-0.5 bg-amber-50 text-amber-900 border border-amber-300/80 text-[11px] font-semibold rounded-full tracking-wide;
   }
 
   .badge-new {
-    @apply inline-flex items-center px-2 py-0.5 bg-blue-500 text-white text-xs font-bold rounded-full;
+    @apply inline-flex items-center px-2.5 py-0.5 bg-indigo-50 text-indigo-800 border border-indigo-200/80 text-[11px] font-semibold rounded-full tracking-wide;
   }
 }
 
@@ -270,4 +273,134 @@
 .animate-grid-move {
   animation: gridMove 3s linear infinite;
 }
+
+@keyframes auroraFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseGlowSoft {
+  0%, 100% {
+    opacity: 0.7;
+    filter: drop-shadow(0 0 15px rgba(217, 70, 239, 0.4));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 25px rgba(245, 158, 11, 0.6));
+  }
+}
+
+.animate-aurora {
+  background-size: 200% 200%;
+  animation: auroraFlow 12s ease infinite;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 25s linear infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulseGlowSoft 4s ease-in-out infinite;
+}
+
+/* Modern Border Beam & Conic Rotation */
+@keyframes rotateConic {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-border-beam {
+  animation: rotateConic 8s linear infinite;
+}
+
+/* 3D Satellite Badge Levitations */
+@keyframes badgeFloat1 {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(1.5deg);
+  }
+}
+
+@keyframes badgeFloat2 {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-15px) rotate(-1.5deg);
+  }
+}
+
+@keyframes badgeFloat3 {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.03);
+  }
+}
+
+.animate-badge-float-1 {
+  animation: badgeFloat1 5.5s ease-in-out infinite;
+}
+
+.animate-badge-float-2 {
+  animation: badgeFloat2 6.5s ease-in-out infinite 0.7s;
+}
+
+.animate-badge-float-3 {
+  animation: badgeFloat3 4.8s ease-in-out infinite 1.2s;
+}
+
+/* Button Shimmer Sheen */
+@keyframes buttonSheen {
+  0% {
+    transform: translateX(-150%) skewX(-25deg);
+  }
+  20%, 100% {
+    transform: translateX(250%) skewX(-25deg);
+  }
+}
+
+.animate-button-sheen {
+  animation: buttonSheen 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Modern Error Shake */
+@keyframes shakeError {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-6px);
+  }
+  40%, 80% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-shake {
+  animation: shakeError 0.4s ease-in-out;
+}
+
 

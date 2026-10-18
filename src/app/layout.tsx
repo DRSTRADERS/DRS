@@ -54,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
       </head>
-      <body className={`${inter.className} antialiased text-gray-900 overflow-x-hidden bg-mesh-light min-h-screen bg-fixed`}>
+      <body className={`${inter.className} antialiased text-stone-900 overflow-x-hidden bg-[#FAF9F6] min-h-screen selection:bg-purple-100 selection:text-purple-900`}>
         <SessionProvider>
           <CartProvider>
             {children}

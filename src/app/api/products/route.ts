@@ -1,46 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getToken } from 'next-auth/jwt'
-
-const authSecret = process.env.NEXTAUTH_SECRET || 'drs-traders-auth-secret-key-prod-2026-secure-32chars'
+import { verifyAdmin } from '@/lib/adminAuth'
 
 async function requireAdmin(req: NextRequest): Promise<boolean> {
-  const adminEmails = ['admin@drstraders.com', 'rameshganesan338@gmail.com']
-  if (process.env.ADMIN_EMAIL) adminEmails.push(process.env.ADMIN_EMAIL.toLowerCase())
-
-  const tokensToCheck = []
-
-  try {
-    const t = await getToken({ req, secret: authSecret })
-    if (t) tokensToCheck.push(t)
-  } catch {}
-
-  try {
-    const t = await getToken({ req, secret: authSecret, cookieName: '__Secure-next-auth.session-token' })
-    if (t) tokensToCheck.push(t)
-  } catch {}
-
-  try {
-    const t = await getToken({ req, secret: authSecret, cookieName: 'next-auth.session-token' })
-    if (t) tokensToCheck.push(t)
-  } catch {}
-
-  for (const token of tokensToCheck) {
-    if (token.role === 'admin') return true
-    if (token.email && adminEmails.includes((token.email as string).toLowerCase())) return true
-  }
-
-  // Also check database for token email
-  for (const token of tokensToCheck) {
-    if (token.email) {
-      try {
-        const u = await prisma.user.findUnique({ where: { email: token.email as string } })
-        if (u?.role === 'admin') return true
-      } catch {}
-    }
-  }
-
-  return false
+  return verifyAdmin(req)
 }
 
 export async function GET(req: NextRequest) {

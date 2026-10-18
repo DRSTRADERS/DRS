@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { verifyAdmin } from '@/lib/adminAuth'
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   return handleUpdate(req, params.id)
@@ -13,8 +12,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
 async function handleUpdate(req: Request, id: string) {
   try {
-    const session = await getServerSession(authOptions)
-    if (!session || (session.user as any)?.role !== 'admin') {
+    if (!await verifyAdmin(req)) {
       return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
     }
 
@@ -41,8 +39,7 @@ async function handleUpdate(req: Request, id: string) {
 
 export async function DELETE(req: Request, { params }: { params: { id: string } }) {
   try {
-    const session = await getServerSession(authOptions)
-    if (!session || (session.user as any)?.role !== 'admin') {
+    if (!await verifyAdmin(req)) {
       return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
     }
 

@@ -6,15 +6,27 @@ export async function GET(req: NextRequest) {
   const orderId = searchParams.get('orderId')
   const phone = searchParams.get('phone')
 
-  if (!orderId) return NextResponse.json({ error: 'Order ID required' }, { status: 400 })
+  if (!orderId || !orderId.trim()) {
+    return NextResponse.json({ error: 'Order ID is required' }, { status: 400 })
+  }
+
+  const cleanOrderId = orderId.trim()
+  const cleanPhone = phone ? phone.trim().replace(/[^0-9]/g, '') : null
 
   const order = await prisma.order.findFirst({
     where: {
       OR: [
-        { orderNumber: orderId },
-        { id: orderId },
+        { orderNumber: cleanOrderId },
+        { orderNumber: cleanOrderId.toUpperCase() },
+        { id: cleanOrderId },
       ],
-      ...(phone ? { customerPhone: phone } : {}),
+      ...(cleanPhone ? {
+        OR: [
+          { customerPhone: cleanPhone },
+          { customerPhone: cleanPhone.slice(-10) },
+          { customerPhone: `+91${cleanPhone.slice(-10)}` },
+        ]
+      } : {}),
     },
     include: {
       items: true,
@@ -22,7 +34,11 @@ export async function GET(req: NextRequest) {
     },
   })
 
-  if (!order) return NextResponse.json({ error: 'Order not found. Please check your Order ID.' }, { status: 404 })
+  if (!order) {
+    return NextResponse.json({ 
+      error: 'Order not found. Please double-check your Order ID or contact support on WhatsApp.' 
+    }, { status: 404 })
+  }
 
   return NextResponse.json({
     order: {

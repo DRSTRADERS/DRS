@@ -65,26 +65,62 @@ export default function CheckoutPage() {
 
       if (paymentMode === 'cod') { clearCart(); router.push(`/order-success?orderId=${order.orderNumber}`); return }
 
-      await loadRazorpay()
+      const loaded = await loadRazorpay()
+      if (!loaded) {
+        alert('Could not load secure payment gateway. Please choose Cash on Delivery (COD) or reach out via WhatsApp.')
+        setLoading(false)
+        return
+      }
+
       const payRes = await fetch('/api/payment/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: order.id }) })
-      const { razorpayOrder } = await payRes.json()
+      const payData = await payRes.json().catch(() => ({}))
+
+      if (!payRes.ok || !payData.razorpayOrder) {
+        alert(payData.error || 'Payment gateway could not be initialized. Please choose Cash on Delivery or contact us.')
+        setLoading(false)
+        return
+      }
+
+      const { razorpayOrder } = payData
 
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: razorpayOrder.amount, currency: 'INR',
-        name: 'DRS TRADERS', description: `Order ${order.orderNumber}`,
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_placeholder',
+        amount: razorpayOrder.amount, 
+        currency: 'INR',
+        name: 'DRS TRADERS', 
+        description: `Order ${order.orderNumber}`,
         order_id: razorpayOrder.id,
         prefill: { name: contact.name, email: contact.email, contact: contact.phone },
-        theme: { color: '#C026D3' },
+        theme: { color: '#701a75' },
         handler: async (response: any) => {
-          const verifyRes = await fetch('/api/payment/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...response, orderId: order.id }) })
-          const verifyData = await verifyRes.json()
-          if (verifyData.success) { clearCart(); router.push(`/order-success?orderId=${order.orderNumber}`) }
+          try {
+            const verifyRes = await fetch('/api/payment/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...response, orderId: order.id }) })
+            const verifyData = await verifyRes.json()
+            if (verifyData.success) { 
+              clearCart()
+              router.push(`/order-success?orderId=${order.orderNumber}`) 
+            } else {
+              alert(verifyData.error || 'Payment verification failed. Please contact support.')
+            }
+          } catch (vErr) {
+            alert('Error verifying payment. If amount was debited, please contact us with your order ID.')
+          }
         },
+        modal: {
+          ondismiss: () => {
+            setLoading(false)
+          }
+        }
       }
       const rzp = new window.Razorpay(options)
+      rzp.on('payment.failed', (resp: any) => {
+        alert(resp?.error?.description || 'Payment was declined or failed. Please retry.')
+        setLoading(false)
+      })
       rzp.open()
-    } catch (err) { alert('Something went wrong. Please try again.') }
+    } catch (err: any) { 
+      alert(err?.message || 'Something went wrong processing your order. Please try again.') 
+    }
     setLoading(false)
   }
 

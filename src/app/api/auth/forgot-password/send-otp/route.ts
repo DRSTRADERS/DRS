@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { sendOtpEmail, isEmailConfigured } from '@/lib/email'
+import { sendOtpSms } from '@/lib/sms'
 import { sendWhatsAppText } from '@/lib/whatsapp'
 import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
@@ -24,7 +26,13 @@ export async function POST(req: NextRequest) {
       where: {
         OR: [
           { email: cleanIdentifier },
-          ...(cleanPhone ? [{ phone: cleanPhone }, { email: cleanPhone }] : [])
+          ...(cleanPhone ? [
+            { phone: cleanPhone },
+            { phone: cleanPhone.slice(-10) },
+            { email: cleanPhone },
+            { email: `phone_${cleanPhone}@drstraders.local` },
+            { email: `phone_${cleanPhone.slice(-10)}@drstraders.local` },
+          ] : [])
         ]
       }
     })
@@ -45,41 +53,86 @@ export async function POST(req: NextRequest) {
 
     // Mask identifier for user display
     let masked = ''
-    if (isEmail) {
-      const [name, domain] = user.email.split('@')
-      masked = `${name.slice(0, 2)}***@${domain}`
+    const userHasRealEmail = user.email && !user.email.endsWith('@drstraders.local')
+    const userPhone = user.phone || (cleanPhone ? cleanPhone.slice(-10) : null)
+
+    if (isEmail || userHasRealEmail) {
+      const emailToMask = userHasRealEmail ? user.email : cleanIdentifier
+      const [name, domain] = emailToMask.split('@')
+      masked = `${name.slice(0, 2)}***@${domain || 'mail.com'}`
     } else {
-      const phone = user.phone || user.email
-      masked = `+91 ${phone.slice(0, 2)}******${phone.slice(-2)}`
+      const p = userPhone || cleanPhone
+      masked = `+91 ${p.slice(0, 2)}******${p.slice(-2)}`
     }
 
-    // Attempt to send WhatsApp notification if mobile
-    let sentMethod = isEmail ? 'email' : 'mobile'
+    // =========================================================================
+    // Real Delivery Execution: Email, SMS, and WhatsApp
+    // =========================================================================
+    let emailDelivered = false
+    let smsDelivered = false
+    let waDelivered = false
     let deliveryNotice = ''
 
-    if (!isEmail) {
-      const targetPhone = user.phone || cleanPhone
-      const waResult = await sendWhatsAppText({
-        to: targetPhone,
-        body: `🔐 *DRS TRADERS Security Code*\n\nYour password reset OTP is: *${otp}*\n\nValid for 10 minutes. Do not share this code with anyone.\n\n_If you did not request this, please ignore this message._`
+    // 1. Send Email if user has a real email address
+    if (userHasRealEmail) {
+      const emailRes = await sendOtpEmail({
+        to: user.email,
+        otp,
+        customerName: user.name || undefined,
       })
-      if (waResult.success) {
-        deliveryNotice = `OTP sent to your WhatsApp number: ${masked}`
+      if (emailRes.success) {
+        emailDelivered = true
+        deliveryNotice = `Verification OTP sent to your email: ${masked}`
       } else {
-        deliveryNotice = `OTP generated for ${masked}`
+        console.warn('[Delivery] Email sending notice:', emailRes.error)
       }
-    } else {
-      deliveryNotice = `OTP sent to ${masked}`
+    }
+
+    // 2. Send SMS / WhatsApp if user has a phone number
+    if (userPhone) {
+      // Try SMS
+      const smsRes = await sendOtpSms({
+        phone: userPhone,
+        otp,
+      })
+      if (smsRes.success) {
+        smsDelivered = true
+        deliveryNotice = `Verification OTP sent via SMS to ${masked}`
+      }
+
+      // Try WhatsApp Cloud API
+      const waRes = await sendWhatsAppText({
+        to: userPhone,
+        body: `🔐 *DRS TRADERS Security Verification*\n\nYour password reset OTP code is: *${otp}*\n\n⏳ Valid for 10 minutes. Please do not share this code with anyone.\n\n_DRS TRADERS | Salem, Tamil Nadu_`,
+      })
+      if (waRes.success) {
+        waDelivered = true
+        if (!deliveryNotice) {
+          deliveryNotice = `Verification OTP sent to your WhatsApp at ${masked}`
+        }
+      }
+    }
+
+    // Fallback notice if neither live gateway was active
+    const isLiveDelivered = emailDelivered || smsDelivered || waDelivered
+
+    if (!deliveryNotice) {
+      deliveryNotice = `OTP generated for ${masked}.`
     }
 
     return NextResponse.json({
       success: true,
       resetToken,
       maskedIdentifier: masked,
-      sentMethod,
+      sentMethod: isEmail ? 'email' : 'mobile',
       message: deliveryNotice,
-      // For immediate verification if email service or WhatsApp is not connected to live Meta tier
-      previewOtp: otp,
+      isLiveDelivered,
+      emailDelivered,
+      smsDelivered,
+      waDelivered,
+      // Provide preview fallback only when live gateways are not configured in environment
+      previewOtp: !isLiveDelivered ? otp : null,
+      whatsappSupportUrl: `https://wa.me/916374966736?text=Hi%20DRS%20TRADERS%2C%20please%20verify%20my%20password%20reset%20for%20account%20${encodeURIComponent(masked)}`,
     })
   } catch (error: any) {
     console.error('send-otp error:', error)

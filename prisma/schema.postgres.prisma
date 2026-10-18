@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_TEST_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  phone     String?  @unique
+  password  String
+  name      String?
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Product {
+  id             String    @id @default(cuid())
+  title          String
+  slug           String    @unique
+  category       String    // "saree" | "cocopeat"
+  subcategory    String?
+  description    String?
+  specs          String?   // JSON string
+  careUsage      String?
+  price          Float
+  mrp            Float?
+  cost           Float?
+  sku            String?   @unique
+  stock          Int       @default(0)
+  images         String    // JSON array of image URLs
+  variants       String?   // JSON array of variants
+  tags           String?   // JSON array
+  seoTitle       String?
+  seoDesc        String?
+  rating         Float     @default(0)
+  reviewCount    Int       @default(0)
+  isBestseller   Boolean   @default(false)
+  isFeatured     Boolean   @default(false)
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  orderItems     OrderItem[]
+  reviews        Review[]
+
+  @@map("products")
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  orderNumber    String        @unique
+  customerName   String
+  customerPhone  String
+  customerEmail  String?
+  shippingAddr   String        // JSON
+  items          OrderItem[]
+  subtotal       Float
+  shippingFee    Float         @default(0)
+  discount       Float         @default(0)
+  gstAmount      Float         @default(0)
+  total          Float
+  couponCode     String?
+  paymentMode    String        // "razorpay" | "cod"
+  paymentStatus  String        @default("pending") // "pending" | "paid" | "failed"
+  razorpayOrderId String?
+  razorpayPaymentId String?
+  status         String        @default("placed") // placed|packed|shipped|out_for_delivery|delivered|cancelled
+  courierName    String?
+  trackingNumber String?
+  gstInvoice     Boolean       @default(false)
+  gstNumber      String?
+  statusHistory  OrderStatusHistory[]
+  whatsappLogs   WhatsAppLog[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id])
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  title      String
+  image      String?
+  variant    String?
+  price      Float
+  quantity   Int
+  total      Float
+
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@map("order_status_history")
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  rating     Int
+  comment    String?
+  verified   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@map("reviews")
+}
+
+model Banner {
+  id        String   @id @default(cuid())
+  type      String   // "hero" | "category"
+  title     String?
+  subtitle  String?
+  image     String
+  link      String?
+  ctaText   String?
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("banners")
+}
+
+model SiteSettings {
+  id                     String   @id @default(cuid())
+  key                    String   @unique
+  value                  String
+  updatedAt              DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+model WhatsAppTemplate {
+  id        String   @id @default(cuid())
+  name      String   @unique // order_confirmation | order_shipped | out_for_delivery | delivered
+  title     String
+  body      String
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@map("whatsapp_templates")
+}
+
+model WhatsAppLog {
+  id        String   @id @default(cuid())
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id])
+  type      String   // customer | owner
+  template  String
+  phone     String
+  status    String   // sent | failed | pending
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@map("whatsapp_logs")
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String   // percentage | fixed
+  value       Float
+  minOrder    Float    @default(0)
+  maxUses     Int?
+  usedCount   Int      @default(0)
+  isActive    Boolean  @default(true)
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+
+  @@map("coupons")
+}
