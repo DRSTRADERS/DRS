@@ -77,9 +77,12 @@ export default function AdminLoginPage() {
               <div className="relative">
                 <input 
                   type="text" 
-                  placeholder="admin@drstraders.com" 
+                  placeholder="admin@drstraders.com or 6374966736" 
                   value={email} 
                   onChange={e => setEmail(e.target.value)} 
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck="false"
                   required 
                   className="w-full pl-10 pr-4 py-3 bg-stone-950/70 border border-stone-800 rounded-xl text-white placeholder-stone-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all" 
                 />

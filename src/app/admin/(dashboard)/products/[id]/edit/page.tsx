@@ -44,11 +44,20 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
       const formData = new FormData()
       formData.append('file', file)
       try {
-        const res = await fetch('/api/upload', { method: 'POST', body: formData })
+        const res = await fetch('/api/upload', { 
+          method: 'POST', 
+          credentials: 'include',
+          body: formData 
+        })
         const data = await res.json()
-        if (data.url) newImages.push(data.url)
-      } catch (err) {
+        if (res.ok && data.url) {
+          newImages.push(data.url)
+        } else {
+          alert(`Image upload error: ${data?.error || 'Failed to upload image'}`)
+        }
+      } catch (err: any) {
         console.error('Upload error', err)
+        alert(`Image upload failed: ${err.message || 'Network error'}`)
       }
     }
     setForm({...form, images: newImages})
@@ -72,11 +81,20 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
       const formData = new FormData()
       formData.append('file', file)
       try {
-        const res = await fetch('/api/upload', { method: 'POST', body: formData })
+        const res = await fetch('/api/upload', { 
+          method: 'POST', 
+          credentials: 'include',
+          body: formData 
+        })
         const data = await res.json()
-        if (data.url) newV[index].images.push(data.url)
-      } catch (err) {
+        if (res.ok && data.url) {
+          newV[index].images.push(data.url)
+        } else {
+          alert(`Variant image error: ${data?.error || 'Failed to upload image'}`)
+        }
+      } catch (err: any) {
         console.error('Upload error', err)
+        alert(`Variant image upload failed: ${err.message || 'Network error'}`)
       }
     }
     setForm({...form, variants: newV})

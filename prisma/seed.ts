@@ -18,7 +18,19 @@ async function main() {
       role: 'admin',
     },
   })
-  console.log('✅ Admin user created')
+
+  await prisma.user.upsert({
+    where: { email: 'rameshganesan338@gmail.com' },
+    update: { phone: '6374966736', role: 'admin' },
+    create: {
+      email: 'rameshganesan338@gmail.com',
+      phone: '6374966736',
+      password: hashedPassword,
+      name: 'Ramesh Ganesan',
+      role: 'admin',
+    },
+  })
+  console.log('✅ Admin users created')
 
   // Create saree products
   const sarees = [
@@ -444,14 +456,14 @@ DRS TRADERS | +91 6374966736
   // Seed banners
   await prisma.banner.upsert({
     where: { id: 'banner-hero-1' },
-    update: {},
+    update: { link: '/clothes' },
     create: {
       id: 'banner-hero-1',
       type: 'hero',
       title: 'Festival Saree Edit 2025',
       subtitle: 'Discover exquisite sarees for every occasion',
       image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1200&q=80',
-      link: '/sarees',
+      link: '/clothes',
       ctaText: 'Shop Sarees',
       order: 1,
     },
@@ -459,14 +471,14 @@ DRS TRADERS | +91 6374966736
 
   await prisma.banner.upsert({
     where: { id: 'banner-hero-2' },
-    update: {},
+    update: { link: '/coconut-products' },
     create: {
       id: 'banner-hero-2',
       type: 'hero',
       title: 'Premium Cocopeat for Gardens & Farms',
       subtitle: 'Sourced from Tamil Nadu — Delivered Pan-India',
       image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200&q=80',
-      link: '/cocopeat',
+      link: '/coconut-products',
       ctaText: 'Shop Cocopeat',
       order: 2,
     },

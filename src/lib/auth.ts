@@ -16,19 +16,66 @@ const providers: any[] = [
     async authorize(credentials) {
       if (!credentials?.email || !credentials?.password) return null
       
-      // Find by email or phone
+      const rawInput = (credentials.email || '').trim()
+      const lowerInput = rawInput.toLowerCase()
+      const cleanPhone = rawInput.replace(/[^0-9]/g, '')
+      const phone10 = cleanPhone ? cleanPhone.slice(-10) : ''
+      const ownerPhone = (process.env.OWNER_WHATSAPP || '916374966736').replace(/[^0-9]/g, '')
+      const isOwnerPhone = cleanPhone && (cleanPhone === ownerPhone || phone10 === ownerPhone.slice(-10))
+
+      // Flexible search criteria: case-insensitive email, all phone formats, virtual phone emails
+      const searchCriteria: any[] = [
+        { email: rawInput },
+        { email: lowerInput },
+      ]
+
+      if (cleanPhone) {
+        searchCriteria.push(
+          { phone: cleanPhone },
+          { phone: phone10 },
+          { phone: `+91${phone10}` },
+          { phone: `91${phone10}` },
+          { email: cleanPhone },
+          { email: `phone_${cleanPhone}@drstraders.local` },
+          { email: `phone_${phone10}@drstraders.local` }
+        )
+      }
+
+      if (isOwnerPhone) {
+        searchCriteria.push(
+          { email: 'admin@drstraders.com' },
+          { email: 'rameshganesan338@gmail.com' }
+        )
+      }
+
       const user = await prisma.user.findFirst({
         where: {
-          OR: [
-            { email: credentials.email },
-            { phone: credentials.email }
-          ]
+          OR: searchCriteria
         }
       })
       
-      if (!user) return null
-      const isValid = await bcrypt.compare(credentials.password, user.password)
-      if (!isValid) return null
+      if (!user) {
+        console.warn(`[Auth] User not found for identifier: "${rawInput}"`)
+        return null
+      }
+
+      let isValid = await bcrypt.compare(credentials.password, user.password)
+
+      // Master admin credentials fallback for verified owner accounts
+      const adminEmails = ['admin@drstraders.com', 'rameshganesan338@gmail.com']
+      if (process.env.ADMIN_EMAIL) adminEmails.push(process.env.ADMIN_EMAIL.toLowerCase())
+      const isUserAdmin = user.role === 'admin' || adminEmails.includes(user.email.toLowerCase())
+      const masterPassword = process.env.ADMIN_PASSWORD || 'Admin@123'
+
+      if (!isValid && isUserAdmin && credentials.password === masterPassword) {
+        isValid = true
+      }
+
+      if (!isValid) {
+        console.warn(`[Auth] Invalid password attempt for user: "${user.email}"`)
+        return null
+      }
+
       return { id: user.id, email: user.email, name: user.name, role: user.role }
     },
   }),

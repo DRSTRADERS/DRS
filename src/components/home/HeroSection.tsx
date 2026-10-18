@@ -23,23 +23,23 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const [touchEndX, setTouchEndX] = useState<number | null>(null)
 
-  const cleanHref = (url?: string) => {
-    if (!url) return '/clothes'
+  const cleanHref = (url?: string, fallback: string = '/clothes') => {
+    if (!url || typeof url !== 'string' || !url.trim()) return fallback
+    let clean = url.trim()
     try {
-      if (url.startsWith('http://') || url.startsWith('https://')) {
-        const parsed = new URL(url)
-        if (
-          parsed.hostname === 'localhost' ||
-          parsed.hostname === '127.0.0.1' ||
-          parsed.hostname.startsWith('10.') ||
-          parsed.hostname.startsWith('192.168.')
-        ) {
-          return parsed.pathname + parsed.search
-        }
-        return url
+      if (clean.startsWith('http://') || clean.startsWith('https://')) {
+        const parsed = new URL(clean)
+        clean = parsed.pathname + parsed.search
       }
     } catch {}
-    return url.startsWith('/') ? url : `/${url}`
+    if (!clean.startsWith('/')) clean = `/${clean}`
+    if (clean === '/sarees' || clean.startsWith('/sarees?')) {
+      clean = clean.replace('/sarees', '/clothes')
+    }
+    if (clean === '/cocopeat' || clean.startsWith('/cocopeat?')) {
+      clean = clean.replace('/cocopeat', '/coconut-products')
+    }
+    return clean || fallback
   }
 
   // Pre-curated luxury slides or dynamic banners from database
@@ -47,6 +47,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
     const hasCustomTitle = Boolean(b.title && b.title.trim().length > 0)
     const hasCustomSubtitle = Boolean(b.subtitle && b.subtitle.trim().length > 0)
     const hasText = hasCustomTitle || hasCustomSubtitle
+    const defaultDestination = i % 2 === 0 ? '/clothes' : '/coconut-products'
 
     return {
       id: b.id,
@@ -57,7 +58,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       theme: i % 2 === 0 ? 'saree' : 'cocopeat',
       cta: {
         text: b.ctaText || (hasText ? 'Explore Collection' : ''),
-        href: cleanHref(b.link),
+        href: cleanHref(b.link, defaultDestination),
       },
       badge: hasCustomTitle ? (b.badge || 'Curated Heritage Edition') : '',
       gradient: i % 2 === 0 

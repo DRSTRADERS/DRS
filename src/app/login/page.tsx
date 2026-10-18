@@ -158,14 +158,15 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
 
+    const cleanIdentifier = email.trim()
     const res = await signIn('credentials', {
       redirect: false,
-      email,
+      email: cleanIdentifier,
       password,
     })
 
     if (res?.error) {
-      setError('Invalid email/mobile or password. Please try again.')
+      setError('Invalid email/mobile or password. Please verify your credentials.')
       setLoading(false)
     } else {
       router.push(callbackUrl)
@@ -520,6 +521,9 @@ export default function LoginPage() {
                             required
                             value={email}
                             onChange={e => setEmail(e.target.value)}
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck="false"
                             placeholder="you@example.com or 9876543210"
                             className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
                           />

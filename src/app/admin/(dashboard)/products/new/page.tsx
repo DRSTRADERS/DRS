@@ -41,11 +41,20 @@ export default function NewProductPage() {
       const formData = new FormData()
       formData.append('file', file)
       try {
-        const res = await fetch('/api/upload', { method: 'POST', body: formData })
+        const res = await fetch('/api/upload', { 
+          method: 'POST', 
+          credentials: 'include',
+          body: formData 
+        })
         const data = await res.json()
-        if (data.url) newImages.push(data.url)
-      } catch (err) {
+        if (res.ok && data.url) {
+          newImages.push(data.url)
+        } else {
+          alert(`Image upload error: ${data?.error || 'Failed to upload image'}`)
+        }
+      } catch (err: any) {
         console.error('Upload error', err)
+        alert(`Image upload failed: ${err.message || 'Network error'}`)
       }
     }
     setForm({...form, images: newImages})
@@ -69,11 +78,20 @@ export default function NewProductPage() {
       const formData = new FormData()
       formData.append('file', file)
       try {
-        const res = await fetch('/api/upload', { method: 'POST', body: formData })
+        const res = await fetch('/api/upload', { 
+          method: 'POST', 
+          credentials: 'include',
+          body: formData 
+        })
         const data = await res.json()
-        if (data.url) newV[index].images.push(data.url)
-      } catch (err) {
+        if (res.ok && data.url) {
+          newV[index].images.push(data.url)
+        } else {
+          alert(`Variant image error: ${data?.error || 'Failed to upload image'}`)
+        }
+      } catch (err: any) {
         console.error('Upload error', err)
+        alert(`Variant image upload failed: ${err.message || 'Network error'}`)
       }
     }
     setForm({...form, variants: newV})
@@ -83,14 +101,34 @@ export default function NewProductPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+
+    const cleanPrice = parseFloat(form.price)
+    if (isNaN(cleanPrice) || cleanPrice < 0) {
+      alert('Please enter a valid price for the product.')
+      setLoading(false)
+      return
+    }
+
+    const cleanSku = form.sku && form.sku.trim() ? form.sku.trim() : undefined
+
     try {
       const payload = {
-        ...form,
+        title: form.title.trim(),
+        category: form.category,
+        subcategory: form.subcategory?.trim() || undefined,
+        description: form.description?.trim() || undefined,
+        careUsage: form.careUsage?.trim() || undefined,
         slug: slugify(form.title),
-        price: parseFloat(form.price),
-        mrp: form.mrp ? parseFloat(form.mrp) : undefined,
-        cost: form.cost ? parseFloat(form.cost) : undefined,
-        stock: parseInt(form.stock),
+        price: cleanPrice,
+        mrp: form.mrp && !isNaN(parseFloat(form.mrp)) ? parseFloat(form.mrp) : undefined,
+        cost: form.cost && !isNaN(parseFloat(form.cost)) ? parseFloat(form.cost) : undefined,
+        stock: !isNaN(parseInt(form.stock)) ? parseInt(form.stock) : 0,
+        sku: cleanSku,
+        seoTitle: form.seoTitle?.trim() || undefined,
+        seoDesc: form.seoDesc?.trim() || undefined,
+        isBestseller: Boolean(form.isBestseller),
+        isFeatured: Boolean(form.isFeatured),
+        isActive: Boolean(form.isActive),
         images: form.images.filter(Boolean),
         variants: form.variants.filter(v => Object.values(v).some(Boolean)),
         specs: Object.fromEntries(form.specs.filter(s => s.key && s.value).map(s => [s.key, s.value])),
@@ -103,14 +141,15 @@ export default function NewProductPage() {
       })
       if (!res.ok) {
         const errData = await res.json()
-        throw new Error(errData.error || 'Unknown error')
+        throw new Error(errData.error || 'Server error occurred while saving product')
       }
       window.location.href = '/admin/products'
     } catch (err: any) {
       console.error(err)
       alert(`Failed to create product: ${err.message}`)
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   return (

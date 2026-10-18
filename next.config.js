@@ -45,6 +45,30 @@ const nextConfig = {
       },
     ]
   },
+  async redirects() {
+    return [
+      {
+        source: '/sarees',
+        destination: '/clothes',
+        permanent: true,
+      },
+      {
+        source: '/sarees/:path*',
+        destination: '/clothes/:path*',
+        permanent: true,
+      },
+      {
+        source: '/cocopeat',
+        destination: '/coconut-products',
+        permanent: true,
+      },
+      {
+        source: '/cocopeat/:path*',
+        destination: '/coconut-products/:path*',
+        permanent: true,
+      },
+    ]
+  },
 }
 
 module.exports = nextConfig

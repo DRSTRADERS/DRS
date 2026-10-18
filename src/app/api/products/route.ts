@@ -41,25 +41,66 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 
-  const body = await req.json()
-  const { images, variants, tags, specs, ...rest } = body
-
   try {
-    let slug = body.slug
+    const body = await req.json()
+    const { images, variants, tags, specs } = body
+
+    if (!body.title || typeof body.title !== 'string' || !body.title.trim()) {
+      return NextResponse.json({ error: 'Product title is required' }, { status: 400 })
+    }
+
+    const { slugify } = await import('@/lib/utils')
+    let baseSlug = slugify(body.slug || body.title)
+    if (!baseSlug) baseSlug = `product-${Date.now()}`
+
+    let slug = baseSlug
     let counter = 1
     while (await prisma.product.findUnique({ where: { slug } })) {
-      slug = `${body.slug}-${counter}`
+      slug = `${baseSlug}-${counter}`
       counter++
     }
 
+    // Sanitize SKU: empty string MUST be converted to null so SQLite @unique allows it
+    const cleanSku = (body.sku && typeof body.sku === 'string' && body.sku.trim().length > 0)
+      ? body.sku.trim()
+      : null
+
+    // Normalize category
+    let category = (body.category || 'clothes').toString().trim().toLowerCase()
+    if (category === 'saree') category = 'clothes'
+    if (category === 'cocopeat') category = 'coconut_products'
+
+    const price = parseFloat(body.price) || 0
+    const mrp = (body.mrp !== undefined && body.mrp !== null && body.mrp !== '' && !isNaN(Number(body.mrp)))
+      ? parseFloat(body.mrp)
+      : null
+    const cost = (body.cost !== undefined && body.cost !== null && body.cost !== '' && !isNaN(Number(body.cost)))
+      ? parseFloat(body.cost)
+      : null
+    const stock = !isNaN(parseInt(body.stock)) ? parseInt(body.stock) : 0
+
     const product = await prisma.product.create({
       data: {
-        ...rest,
+        title: body.title.trim(),
         slug,
-        images: JSON.stringify(images || []),
-        variants: JSON.stringify(variants || []),
-        tags: JSON.stringify(tags || []),
-        specs: JSON.stringify(specs || {}),
+        category,
+        subcategory: (body.subcategory || '').trim() || null,
+        description: (body.description || '').trim() || null,
+        careUsage: (body.careUsage || '').trim() || null,
+        price,
+        mrp,
+        cost,
+        sku: cleanSku,
+        stock,
+        seoTitle: (body.seoTitle || '').trim() || null,
+        seoDesc: (body.seoDesc || '').trim() || null,
+        isActive: body.isActive !== false,
+        isBestseller: Boolean(body.isBestseller),
+        isFeatured: Boolean(body.isFeatured),
+        images: JSON.stringify(Array.isArray(images) ? images.filter(Boolean) : []),
+        variants: JSON.stringify(Array.isArray(variants) ? variants : []),
+        tags: JSON.stringify(Array.isArray(tags) ? tags : []),
+        specs: JSON.stringify(specs && typeof specs === 'object' ? specs : {}),
       },
     })
 
@@ -77,7 +118,7 @@ export async function POST(req: NextRequest) {
       console.warn('Revalidation warning:', e)
     }
 
-    return NextResponse.json({ product }, { status: 201 })
+    return NextResponse.json({ success: true, product }, { status: 201 })
   } catch (error: any) {
     console.error("Failed to create product:", error)
     return NextResponse.json({ error: error.message || 'Failed to create product' }, { status: 500 })
