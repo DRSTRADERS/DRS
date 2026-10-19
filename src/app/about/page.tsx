@@ -38,17 +38,27 @@ export default function AboutPage() {
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
           <div className="rounded-3xl overflow-hidden bg-gradient-to-br from-[#1a0826] via-[#2c0e3e] to-[#12051b] text-white p-6 sm:p-10 shadow-2xl border border-amber-400/40 relative">
             <div className="absolute top-0 right-0 -mt-10 -mr-10 w-60 h-60 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-              {/* Monogram Badge */}
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 p-1 flex-shrink-0 shadow-xl">
-                <div className="w-full h-full rounded-xl bg-stone-950 flex flex-col items-center justify-center text-amber-300 font-serif font-black text-2xl sm:text-3xl">
-                  DM
+            <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-8 text-center md:text-left">
+              {/* Founder Portrait Frame */}
+              <div className="flex-shrink-0 flex flex-col items-center">
+                <div className="w-44 h-56 sm:w-52 sm:h-64 rounded-2xl bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 p-1 shadow-2xl">
+                  <div className="w-full h-full rounded-xl overflow-hidden bg-stone-900 relative">
+                    <img
+                      src="/founder.jpg"
+                      alt="FOUNDER OF DRS TRADERS-DHIINESH MARITHOPAI"
+                      decoding="async"
+                      className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                </div>
+                <div className="mt-3 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-amber-400/30 text-[11px] font-semibold text-amber-300 uppercase tracking-wider">
+                  Founder & Proprietor
                 </div>
               </div>
 
               {/* Founder Details */}
               <div className="flex-1">
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-3">
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/30">
                     <Award className="w-3.5 h-3.5" /> Founder & Visionary
                   </span>
@@ -61,17 +71,21 @@ export default function AboutPage() {
                   FOUNDER OF DRS TRADERS-DHIINESH MARITHOPAI
                 </h2>
 
-                <p className="text-amber-300 font-semibold text-sm mb-3">
+                <p className="text-amber-300 font-semibold text-sm mb-4">
                   Founder & Proprietor · DRS TRADERS, Salem, Tamil Nadu
                 </p>
 
-                <p className="text-stone-300 text-sm leading-relaxed mb-4">
-                  Founded by <strong>DHIINESH MARITHOPAI</strong>, DRS TRADERS is built upon the proud handloom legacy of Salem and the agricultural fertility of Tamil Nadu. Under his personal leadership, DRS TRADERS bridges the gap between traditional weavers, local farmers, and customers across India — ensuring 100% genuine products, honest manufacturer pricing, and reliable pan-India doorstep delivery.
+                <blockquote className="border-l-2 border-amber-400/60 pl-4 italic text-stone-200 text-sm mb-4 bg-white/5 py-2 pr-3 rounded-r-xl">
+                  “Our mission is simple: directly connect Salem’s master weavers and Tamil Nadu’s natural coconut farms with customers all across India — delivering uncompromising authenticity, honest pricing, and transparent service.”
+                </blockquote>
+
+                <p className="text-stone-300 text-sm leading-relaxed mb-5">
+                  Under the personal vision and leadership of <strong>DHIINESH MARITHOPAI</strong>, DRS TRADERS has grown into a trusted destination for pure handloom textiles (Sarees, Shirts, Pants, Vestis) and premium eco-friendly coconut products (Cocopeat Bricks, Cocopeat Powder, Coconut, Pure Coconut Oil, and Coconut Scrubbers).
                 </p>
 
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-amber-200/90 font-medium pt-2 border-t border-white/10">
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-amber-200/90 font-medium pt-3 border-t border-white/10">
                   <span>📍 Based in Salem, Tamil Nadu</span>
-                  <span>📦 Pan-India Shipping</span>
+                  <span>📦 Pan-India Doorstep Shipping</span>
                   <span>📞 Direct Support: +91 6374966736</span>
                 </div>
               </div>
