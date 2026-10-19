@@ -80,12 +80,12 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Product Image Frame */}
       <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-stone-50/90 flex-shrink-0 border-b border-stone-100">
-        <div className="relative w-full aspect-square flex items-center justify-center p-2.5 sm:p-3">
+        <div className="relative w-full h-48 sm:h-56 max-h-60 flex items-center justify-center p-2.5 sm:p-3">
           <img
             src={getImageUrl(images[0] || '')}
             alt={product.title}
             decoding="async"
-            className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+            className="max-h-full max-w-full w-auto h-auto object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
             loading="lazy"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = isSaree
