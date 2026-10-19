@@ -115,11 +115,12 @@ export default function ProductDetail({ product, related }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Image Gallery */}
         <div>
-          <div className={`relative ${isSaree ? 'aspect-[3/4]' : 'aspect-square'} rounded-2xl overflow-hidden bg-gray-100 mb-3`}>
+          <div className="relative aspect-square rounded-2xl overflow-hidden bg-stone-50 border border-stone-200/80 mb-3 flex items-center justify-center p-3 sm:p-4">
             <img
               src={getImageUrl(currentImage)}
               alt={product.title}
-              className="w-full h-full object-cover"
+              decoding="async"
+              className="w-full h-full object-contain object-center transition-all duration-300"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src = isSaree
                   ? 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
@@ -127,19 +128,19 @@ export default function ProductDetail({ product, related }: Props) {
               }}
             />
             {discount > 0 && (
-              <div className="absolute top-4 left-4 px-3 py-1 bg-green-500 text-white text-sm font-bold rounded-full">
+              <div className="absolute top-4 left-4 px-3 py-1 bg-emerald-600 text-white text-xs sm:text-sm font-bold rounded-full shadow-sm">
                 {discount}% OFF
               </div>
             )}
           </div>
           {displayImages.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto">
+            <div className="flex gap-2 overflow-x-auto pb-1">
               {displayImages.map((img: string, i: number) => (
                 <button key={i} onClick={() => setSelectedImage(i)}
-                  className={`relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-colors ${
-                    i === selectedImage ? (isSaree ? 'border-saree-primary' : 'border-cocopeat-primary') : 'border-transparent'
+                  className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 bg-stone-50 p-1 flex items-center justify-center transition-all ${
+                    i === selectedImage ? (isSaree ? 'border-brand-600 shadow-sm ring-2 ring-brand-100' : 'border-emerald-600 shadow-sm ring-2 ring-emerald-100') : 'border-stone-200 hover:border-stone-400'
                   }`}>
-                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} className="w-full h-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
+                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} decoding="async" className="w-full h-full object-contain object-center" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                 </button>
               ))}
             </div>
@@ -217,8 +218,8 @@ export default function ProductDetail({ product, related }: Props) {
                       style={{ minWidth: '76px', maxWidth: '84px' }}>
                       {imgThumb ? (
                         <>
-                          <div className={`w-full ${isSaree ? 'h-24' : 'h-20'} bg-gray-50 overflow-hidden`}>
-                            <img src={getImageUrl(imgThumb)} alt={label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
+                          <div className={`w-full ${isSaree ? 'h-24' : 'h-20'} bg-stone-50 overflow-hidden flex items-center justify-center p-1`}>
+                            <img src={getImageUrl(imgThumb)} alt={label} decoding="async" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                           </div>
                           <div className="w-full h-[1px] bg-gray-200" />
                           <div className="px-1.5 py-1.5 flex flex-col items-start w-full bg-white">

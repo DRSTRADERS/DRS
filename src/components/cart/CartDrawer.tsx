@@ -78,12 +78,12 @@ export default function CartDrawer() {
                 key={index} 
                 className="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-stone-200/80 shadow-xs hover:border-stone-300 transition-all"
               >
-                <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-stone-100 border border-stone-100">
+                <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-stone-50 border border-stone-200/80 p-1 flex items-center justify-center">
                   <Image
                     src={item.image || '/images/placeholder.jpg'}
                     alt={item.title}
                     fill
-                    className="object-cover"
+                    className="object-contain p-1"
                   />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">

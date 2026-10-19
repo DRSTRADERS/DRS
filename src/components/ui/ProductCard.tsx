@@ -79,12 +79,13 @@ export default function ProductCard({ product }: ProductCardProps) {
       </button>
 
       {/* Product Image Frame */}
-      <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-stone-100 flex-shrink-0">
-        <div className={`relative w-full ${isSaree ? 'aspect-[3/4]' : 'aspect-square'}`}>
+      <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-stone-50/90 flex-shrink-0 border-b border-stone-100">
+        <div className="relative w-full aspect-square flex items-center justify-center p-2.5 sm:p-3">
           <img
             src={getImageUrl(images[0] || '')}
             alt={product.title}
-            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+            decoding="async"
+            className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
             loading="lazy"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = isSaree
@@ -92,11 +93,9 @@ export default function ProductCard({ product }: ProductCardProps) {
                 : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80'
             }}
           />
-          {/* Subtle Bottom Vignette */}
-          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity" />
           
           {/* Category Tag */}
-          <div className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-white bg-black/55 backdrop-blur-md uppercase tracking-wider">
+          <div className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-stone-700 bg-white/90 backdrop-blur-md border border-stone-200/80 shadow-xs uppercase tracking-wider">
             {product.subcategory || (isSaree ? 'Clothes' : 'Coconut')}
           </div>
         </div>
