@@ -119,8 +119,8 @@ export default function Footer() {
 
           {/* Clothes Subcategories */}
           <div>
-            <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide flex items-center gap-1.5">
-              <span>👗 Clothes</span>
+            <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide">
+              <span>Clothes</span>
             </h3>
             <ul className="space-y-2.5 text-sm text-stone-400">
               <li>
@@ -130,9 +130,8 @@ export default function Footer() {
               </li>
               {CLOTHES_SUBCATEGORIES.map((sub) => (
                 <li key={sub.id}>
-                  <Link href={`/clothes?subcategory=${sub.slug}`} className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                    <span>{sub.icon}</span>
-                    <span>{sub.name}</span>
+                  <Link href={`/clothes?subcategory=${sub.slug}`} className="hover:text-amber-300 transition-colors">
+                    {sub.name}
                   </Link>
                 </li>
               ))}
@@ -141,8 +140,8 @@ export default function Footer() {
 
           {/* Coconut Products Subcategories */}
           <div>
-            <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide flex items-center gap-1.5">
-              <span>🥥 Coconut Products</span>
+            <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide">
+              <span>Coconut Products</span>
             </h3>
             <ul className="space-y-2.5 text-sm text-stone-400">
               <li>
@@ -152,9 +151,8 @@ export default function Footer() {
               </li>
               {COCONUT_SUBCATEGORIES.map((sub) => (
                 <li key={sub.id}>
-                  <Link href={`/coconut-products?subcategory=${sub.slug}`} className="hover:text-emerald-300 transition-colors flex items-center gap-1.5">
-                    <span>{sub.icon}</span>
-                    <span>{sub.name}</span>
+                  <Link href={`/coconut-products?subcategory=${sub.slug}`} className="hover:text-emerald-300 transition-colors">
+                    {sub.name}
                   </Link>
                 </li>
               ))}

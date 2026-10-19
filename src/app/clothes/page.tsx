@@ -15,7 +15,13 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export default async function ClothesPage({ searchParams }: { searchParams: Record<string, string> }) {
-  const where: any = { category: { in: ['clothes', 'saree'] }, isActive: true }
+  const where: any = {
+    OR: [
+      { category: { in: ['clothes', 'saree', 'Clothes', 'Saree'] } },
+      { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti'] } }
+    ],
+    isActive: true
+  }
   if (searchParams.subcategory) {
     const sub = searchParams.subcategory.toLowerCase()
     if (sub === 'saree') {
@@ -50,7 +56,7 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
     }
   }
 
-  let orderBy: any = { isBestseller: 'desc' }
+  let orderBy: any = [{ createdAt: 'desc' }, { isBestseller: 'desc' }]
   if (searchParams.sort === 'price_asc') orderBy = { price: 'asc' }
   if (searchParams.sort === 'price_desc') orderBy = { price: 'desc' }
   if (searchParams.sort === 'newest') orderBy = { createdAt: 'desc' }
@@ -121,11 +127,11 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
   })))
 
   const filters = [
-    { label: 'All Clothes', value: '', icon: '👗' },
-    { label: 'Shirt', value: 'shirt', icon: '👔' },
-    { label: 'Saree', value: 'saree', icon: '✨' },
-    { label: 'Pant', value: 'pant', icon: '👖' },
-    { label: 'Vesti', value: 'vesti', icon: '🥻' },
+    { label: 'All Clothes', value: '' },
+    { label: 'Shirt', value: 'shirt' },
+    { label: 'Saree', value: 'saree' },
+    { label: 'Pant', value: 'pant' },
+    { label: 'Vesti', value: 'vesti' },
   ]
 
   return (

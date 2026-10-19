@@ -47,8 +47,8 @@ export default function CartPage() {
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
           <p className="text-gray-500 mb-6">Add some amazing products to get started!</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/clothes" className="btn-saree">👗 Shop Clothes</Link>
-            <Link href="/coconut-products" className="btn-cocopeat">🥥 Shop Coconut Products</Link>
+            <Link href="/clothes" className="btn-saree">Shop Clothes</Link>
+            <Link href="/coconut-products" className="btn-cocopeat">Shop Coconut Products</Link>
           </div>
         </div>
       </main>

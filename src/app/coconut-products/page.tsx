@@ -15,7 +15,13 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export default async function CoconutProductsPage({ searchParams }: { searchParams: Record<string, string> }) {
-  const where: any = { category: { in: ['coconut_products', 'cocopeat'] }, isActive: true }
+  const where: any = {
+    OR: [
+      { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat'] } },
+      { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
+    ],
+    isActive: true
+  }
   
   if (searchParams.subcategory) {
     const sub = searchParams.subcategory.toLowerCase()
@@ -60,7 +66,7 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
     }
   }
 
-  let orderBy: any = { isBestseller: 'desc' }
+  let orderBy: any = [{ createdAt: 'desc' }, { isBestseller: 'desc' }]
   if (searchParams.sort === 'price_asc') orderBy = { price: 'asc' }
   if (searchParams.sort === 'price_desc') orderBy = { price: 'desc' }
   if (searchParams.sort === 'newest') orderBy = { createdAt: 'desc' }
@@ -130,12 +136,12 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
   })))
 
   const filters = [
-    { label: 'All Coconut Products', value: '', icon: '🥥' },
-    { label: 'Cocopeat Bricks', value: 'cocopeat-bricks', icon: '🧱' },
-    { label: 'Cocopeat Powder', value: 'cocopeat-powder', icon: '🌱' },
-    { label: 'Coconut', value: 'coconut', icon: '🥥' },
-    { label: 'Coconut Oil', value: 'coconut-oil', icon: '🪔' },
-    { label: 'Coconut Scrubber', value: 'coconut-scrubber', icon: '🧽' },
+    { label: 'All Coconut Products', value: '' },
+    { label: 'Cocopeat Bricks', value: 'cocopeat-bricks' },
+    { label: 'Cocopeat Powder', value: 'cocopeat-powder' },
+    { label: 'Coconut', value: 'coconut' },
+    { label: 'Coconut Oil', value: 'coconut-oil' },
+    { label: 'Coconut Scrubber', value: 'coconut-scrubber' },
   ]
 
   return (
@@ -182,13 +188,12 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
                   <a 
                     key={f.value} 
                     href={f.value ? `/coconut-products?subcategory=${f.value}` : '/coconut-products'}
-                    className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+                    className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                       isSelected 
                         ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/25 scale-[1.02]' 
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
                     }`}
                   >
-                    <span>{f.icon}</span>
                     <span>{f.label}</span>
                   </a>
                 )

@@ -4,10 +4,15 @@ import { prisma } from '@/lib/prisma'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.com'
 
-  const products = await prisma.product.findMany({
-    where: { isActive: true },
-    select: { slug: true, updatedAt: true },
-  })
+  let products: any[] = []
+  try {
+    products = await prisma.product.findMany({
+      where: { isActive: true },
+      select: { slug: true, updatedAt: true },
+    })
+  } catch (err) {
+    console.warn('Sitemap: Failed to query products from DB during prerendering, skipping dynamic routes', err)
+  }
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: appUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },

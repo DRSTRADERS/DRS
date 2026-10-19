@@ -16,14 +16,24 @@ export const revalidate = 0
 export default async function HomePage() {
   const [sareeBestsellers, cocopeatProducts, banners] = await Promise.all([
     prisma.product.findMany({
-      where: { category: { in: ['clothes', 'saree'] }, isActive: true },
-      take: 8,
-      orderBy: [{ isBestseller: 'desc' }, { createdAt: 'desc' }],
+      where: {
+        OR: [
+          { category: { in: ['clothes', 'saree', 'Clothes', 'Saree'] } },
+          { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti'] } }
+        ],
+        isActive: true
+      },
+      orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
     }),
     prisma.product.findMany({
-      where: { category: { in: ['coconut_products', 'cocopeat'] }, isActive: true },
-      take: 8,
-      orderBy: [{ isBestseller: 'desc' }, { createdAt: 'desc' }],
+      where: {
+        OR: [
+          { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat'] } },
+          { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
+        ],
+        isActive: true
+      },
+      orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
     }),
     prisma.banner.findMany({
       where: { isActive: true, type: 'hero' },

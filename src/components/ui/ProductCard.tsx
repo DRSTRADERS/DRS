@@ -107,10 +107,15 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div>
           {/* Product Title */}
           <Link href={`/products/${product.slug}`}>
-            <h3 className="font-serif font-semibold text-stone-900 text-sm sm:text-base line-clamp-2 hover:text-brand-800 transition-colors mb-2 leading-snug">
+            <h3 className="font-serif font-semibold text-stone-900 text-sm sm:text-base hover:text-brand-800 transition-colors mb-1.5 leading-snug">
               {product.title}
             </h3>
           </Link>
+          {product.description && (
+            <p className="text-xs text-stone-500 line-clamp-2 mb-2 leading-relaxed">
+              {product.description}
+            </p>
+          )}
 
           {/* Ratings & Reviews */}
           <div className="flex items-center gap-1.5 mb-2.5">
