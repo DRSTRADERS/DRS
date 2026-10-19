@@ -15,9 +15,8 @@ import {
   ShieldCheck,
   LogOut,
   ChevronDown,
-  Shirt,
-  Palmtree,
   ArrowRight,
+  Sparkles,
 } from 'lucide-react'
 import { useCartStore } from '@/store/cart'
 import CartDrawer from '@/components/cart/CartDrawer'
@@ -81,18 +80,22 @@ export default function Header() {
 
   return (
     <>
-      {/* ─── Announcement Bar ─── */}
-      <div className="bg-stone-950 text-stone-300 text-[11px] sm:text-xs font-medium tracking-wide">
+      {/* ─── Top Announcement Bar (Luxury Deep Wine / Gold Gradient) ─── */}
+      <div className="bg-gradient-to-r from-[#12031a] via-[#240632] to-[#12031a] text-amber-200 text-[11px] sm:text-xs font-medium tracking-wide border-b border-amber-400/20 relative z-50">
         <div className="max-w-7xl mx-auto px-4 py-1.5 flex items-center justify-between">
           <div className="flex items-center gap-2 truncate">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-            <span className="truncate">Free shipping on orders above ₹999 · Pan-India Delivery</span>
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold text-[10px] tracking-wider uppercase border border-amber-400/30">
+              <Sparkles className="w-3 h-3 text-amber-300" /> Salem Direct
+            </span>
+            <span className="truncate text-stone-200">
+              Free shipping on orders above ₹999 · Pan-India Express Delivery · UPI & COD Available
+            </span>
           </div>
           <a
             href="https://wa.me/916374966736"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:flex items-center gap-1.5 text-stone-300 hover:text-white transition-colors flex-shrink-0"
+            className="hidden sm:flex items-center gap-1.5 text-amber-300 hover:text-white transition-colors flex-shrink-0 font-semibold"
           >
             <Phone className="w-3 h-3 text-emerald-400" />
             <span>+91 6374966736</span>
@@ -100,27 +103,28 @@ export default function Header() {
         </div>
       </div>
 
-      {/* ─── Main Header ─── */}
+      {/* ─── Main Header (Rich Royal Purple / Plum Theme) ─── */}
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
           isScrolled
-            ? 'bg-white/95 backdrop-blur-xl shadow-lg border-b border-stone-100'
-            : 'bg-white border-b border-stone-100'
+            ? 'bg-gradient-to-r from-[#160421]/98 via-[#260738]/98 to-[#160421]/98 backdrop-blur-xl shadow-2xl border-b border-purple-500/20'
+            : 'bg-gradient-to-r from-[#1a0528] via-[#2d0942] to-[#1a0528] border-b border-purple-500/20'
         }`}
       >
-        {/* Top Row: Logo · Search · Actions */}
+        {/* Top Row: Logo · Omnibar Search · Actions */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4 h-16">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0">
-              <div className="w-9 h-9 rounded-xl overflow-hidden shadow-sm group-hover:shadow-md transition-shadow bg-white border border-stone-200 p-0.5">
-                <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-lg" />
+          <div className="flex items-center justify-between gap-4 h-16 sm:h-18">
+            
+            {/* Brand Logo */}
+            <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl overflow-hidden shadow-lg group-hover:scale-105 transition-all bg-white border-2 border-amber-400/40 p-0.5">
+                <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-xl" />
               </div>
               <div>
-                <div className="font-serif font-bold text-lg sm:text-xl leading-none text-stone-900 tracking-tight group-hover:text-brand-800 transition-colors">
+                <div className="font-serif font-extrabold text-xl sm:text-2xl leading-none text-white tracking-tight group-hover:text-amber-300 transition-colors drop-shadow-sm">
                   DRS TRADERS
                 </div>
-                <div className="text-[9px] uppercase tracking-[0.18em] text-stone-500 font-semibold mt-0.5">
+                <div className="text-[10px] uppercase tracking-[0.2em] text-amber-300/90 font-bold mt-1">
                   Salem, Tamil Nadu
                 </div>
               </div>
@@ -130,17 +134,17 @@ export default function Header() {
             <div className="hidden md:flex flex-1 max-w-lg relative">
               <form onSubmit={handleSearchSubmit} className="w-full">
                 <div className="relative">
-                  <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-purple-300 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search shirts, sarees, cocopeat, coconut oil..."
-                    className="w-full pl-10 pr-20 py-2.5 rounded-full bg-stone-50 border border-stone-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-sm text-stone-800 placeholder:text-stone-400 transition-all"
+                    placeholder="Search shirts, sarees, pants, cocopeat, coconut oil..."
+                    className="w-full pl-11 pr-24 py-2.5 rounded-full bg-white/10 hover:bg-white/15 focus:bg-white border border-white/20 focus:border-amber-400 text-sm text-white focus:text-stone-900 placeholder:text-purple-200/70 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all shadow-inner"
                   />
                   <button
                     type="submit"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition-colors"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 text-xs font-bold transition-all shadow-md active:scale-95"
                   >
                     Search
                   </button>
@@ -149,11 +153,11 @@ export default function Header() {
             </div>
 
             {/* Action Icons */}
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              {/* Mobile Search */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              {/* Mobile Search Trigger */}
               <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="md:hidden p-2 rounded-full hover:bg-stone-100 text-stone-600 transition-colors"
+                className="md:hidden p-2 rounded-xl bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 transition-colors border border-white/10"
                 aria-label="Search"
               >
                 <Search className="w-5 h-5" />
@@ -162,34 +166,38 @@ export default function Header() {
               {/* Track Order */}
               <Link
                 href="/track-order"
-                className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-50 text-xs font-medium transition-colors"
+                className="hidden lg:flex items-center gap-1.5 px-3.5 py-2 rounded-full text-stone-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition-all shadow-sm"
               >
-                <Package className="w-4 h-4" />
+                <Package className="w-4 h-4 text-amber-300" />
                 <span>Track Order</span>
               </Link>
 
-              {/* Account */}
+              {/* Account Dropdown */}
               <div ref={accountRef} className="relative">
                 {session ? (
                   <button
                     onClick={() => setIsAccountOpen(!isAccountOpen)}
-                    className="flex items-center gap-1.5 p-2 rounded-full hover:bg-stone-50 text-stone-600 transition-colors"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-all"
                   >
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-brand-600 to-amber-500 text-white text-[11px] font-bold flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-pink-500 text-stone-950 text-xs font-extrabold flex items-center justify-center shadow">
                       {(session.user as any)?.name?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
-                    <ChevronDown className={`w-3.5 h-3.5 text-stone-400 transition-transform ${isAccountOpen ? 'rotate-180' : ''}`} />
+                    <span className="hidden sm:inline text-xs font-semibold truncate max-w-[80px]">
+                      {(session.user as any)?.name?.split(' ')[0] || 'Account'}
+                    </span>
+                    <ChevronDown className={`w-3.5 h-3.5 text-stone-300 transition-transform ${isAccountOpen ? 'rotate-180' : ''}`} />
                   </button>
                 ) : (
                   <Link
                     href="/login"
-                    className="hidden sm:flex items-center gap-1.5 p-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-50 transition-colors"
+                    className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full text-stone-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition-all"
                   >
-                    <User className="w-5 h-5" />
+                    <User className="w-4 h-4 text-amber-300" />
+                    <span>Sign In</span>
                   </Link>
                 )}
 
-                {/* Account Dropdown */}
+                {/* Account Menu Popup */}
                 <AnimatePresence>
                   {isAccountOpen && session && (
                     <motion.div
@@ -197,15 +205,15 @@ export default function Header() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.96 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl border border-stone-200 shadow-xl p-1.5 z-50"
+                      className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl border border-stone-200 shadow-2xl p-2 z-50 text-stone-900"
                     >
                       <div className="px-3 py-2.5 border-b border-stone-100">
-                        <p className="text-sm font-semibold text-stone-900 truncate">
+                        <p className="text-xs font-bold text-stone-900 truncate">
                           {(session.user as any)?.name || 'Valued Customer'}
                         </p>
-                        <p className="text-xs text-stone-500 truncate">{(session.user as any)?.email}</p>
+                        <p className="text-[11px] text-stone-500 truncate">{(session.user as any)?.email}</p>
                         {(session.user as any)?.role === 'admin' && (
-                          <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
+                          <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
                             Admin
                           </span>
                         )}
@@ -215,16 +223,16 @@ export default function Header() {
                           <Link
                             href="/admin"
                             onClick={() => setIsAccountOpen(false)}
-                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-brand-50 text-stone-700 text-sm transition-colors"
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-50 text-purple-900 text-xs font-semibold transition-colors"
                           >
-                            <ShieldCheck className="w-4 h-4 text-brand-600" />
-                            Admin Panel
+                            <ShieldCheck className="w-4 h-4 text-purple-600" />
+                            Admin Console
                           </Link>
                         )}
                         <Link
                           href="/track-order"
                           onClick={() => setIsAccountOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-stone-50 text-stone-700 text-sm transition-colors"
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-stone-50 text-stone-700 text-xs font-medium transition-colors"
                         >
                           <Package className="w-4 h-4" />
                           Track Order
@@ -233,7 +241,7 @@ export default function Header() {
                       <div className="pt-1 border-t border-stone-100">
                         <button
                           onClick={() => signOut({ callbackUrl: '/' })}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-600 text-sm transition-colors"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-600 text-xs font-semibold transition-colors"
                         >
                           <LogOut className="w-4 h-4" />
                           Sign Out
@@ -244,29 +252,33 @@ export default function Header() {
                 </AnimatePresence>
               </div>
 
-              {/* Cart */}
+              {/* Shopping Bag Button (Vibrant Golden Badge) */}
               <button
                 onClick={openCart}
-                className="relative flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white transition-all"
+                className="relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold transition-all shadow-lg hover:shadow-amber-500/30 hover:scale-105 active:scale-95"
                 aria-label="Shopping Bag"
               >
-                <ShoppingBag className="w-4.5 h-4.5 sm:w-4 sm:h-4" />
-                {isClient && itemCount > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute -top-1 -right-1 w-5 h-5 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-md"
-                  >
-                    {itemCount > 9 ? '9+' : itemCount}
-                  </motion.span>
-                )}
-                <span className="hidden sm:inline text-xs font-semibold">Bag</span>
+                <div className="relative">
+                  <ShoppingBag className="w-4.5 h-4.5" />
+                  {isClient && itemCount > 0 && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="absolute -top-2 -right-2.5 w-5 h-5 bg-rose-600 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center shadow-md border-2 border-white"
+                    >
+                      {itemCount > 9 ? '9+' : itemCount}
+                    </motion.span>
+                  )}
+                </div>
+                <span className="text-xs font-extrabold tracking-wide hidden sm:inline">
+                  Bag {isClient && itemCount > 0 ? `(${itemCount})` : ''}
+                </span>
               </button>
 
-              {/* Mobile Menu Toggle */}
+              {/* Mobile Menu Toggle Button */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden p-2 rounded-full hover:bg-stone-100 text-stone-700 transition-colors"
+                className="md:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15"
                 aria-label="Menu"
               >
                 {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -274,7 +286,7 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Mobile Search Tray */}
+          {/* Mobile Search Expandable Tray */}
           <AnimatePresence>
             {isSearchOpen && (
               <motion.div
@@ -282,21 +294,21 @@ export default function Header() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="md:hidden overflow-hidden"
+                className="md:hidden overflow-hidden pb-3"
               >
-                <form onSubmit={handleSearchSubmit} className="pb-3 relative">
-                  <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <form onSubmit={handleSearchSubmit} className="relative">
+                  <Search className="w-4 h-4 text-purple-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search products..."
-                    className="w-full pl-9 pr-16 py-2.5 bg-stone-50 border border-stone-200 rounded-full focus:outline-none focus:ring-2 focus:ring-brand-500/20 text-sm"
+                    placeholder="Search clothes, cocopeat, oils..."
+                    className="w-full pl-10 pr-20 py-2.5 bg-white/15 border border-white/25 rounded-full text-white placeholder:text-purple-200/70 focus:bg-white focus:text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium"
                     autoFocus
                   />
                   <button
                     type="submit"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 rounded-full bg-stone-900 text-white text-xs font-semibold"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1 rounded-full bg-amber-400 text-stone-950 text-xs font-bold"
                   >
                     Go
                   </button>
@@ -306,12 +318,22 @@ export default function Header() {
           </AnimatePresence>
         </div>
 
-        {/* ─── Desktop Category Navigation ─── */}
-        <nav className="hidden md:block border-t border-stone-100">
+        {/* ─── Navigation Bar: Home · Clothes · Coconut Products · About Us ─── */}
+        <nav className="hidden md:block bg-[#110217]/95 border-t border-purple-500/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-10">
-              <div className="flex items-center gap-1">
-                {/* Clothes Dropdown */}
+            <div className="flex items-center justify-between h-11">
+              
+              <div className="flex items-center gap-1 lg:gap-2">
+                
+                {/* 1. HOME LINK */}
+                <Link
+                  href="/"
+                  className="px-4 py-1.5 rounded-lg text-xs font-bold text-stone-200 hover:text-amber-300 hover:bg-white/10 transition-colors tracking-wide uppercase"
+                >
+                  Home
+                </Link>
+
+                {/* 2. CLOTHES DROPDOWN (No shirt icon) */}
                 <div
                   ref={clothesRef}
                   className="relative"
@@ -320,11 +342,10 @@ export default function Header() {
                 >
                   <Link
                     href="/clothes"
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                      clothesOpen ? 'bg-brand-50 text-brand-800' : 'text-stone-700 hover:text-stone-900 hover:bg-stone-50'
+                    className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors tracking-wide uppercase ${
+                      clothesOpen ? 'bg-amber-400 text-stone-950' : 'text-stone-200 hover:text-amber-300 hover:bg-white/10'
                     }`}
                   >
-                    <Shirt className="w-4 h-4" />
                     <span>Clothes</span>
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen ? 'rotate-180' : ''}`} />
                   </Link>
@@ -336,12 +357,15 @@ export default function Header() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 6 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute left-0 top-full pt-1 w-60 z-50"
+                        className="absolute left-0 top-full pt-1 w-64 z-50"
                       >
-                        <div className="bg-white rounded-xl border border-stone-200 shadow-xl p-2">
-                          <div className="px-3 py-1.5 border-b border-stone-100 mb-1">
-                            <Link href="/clothes" className="text-xs font-semibold text-stone-500 hover:text-brand-700 flex items-center justify-between">
-                              <span>All Clothes</span>
+                        <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl p-2.5 text-stone-900">
+                          <div className="px-3 py-2 border-b border-stone-100 mb-1 flex items-center justify-between">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
+                              Clothes Collection
+                            </span>
+                            <Link href="/clothes" className="text-xs font-bold text-stone-500 hover:text-purple-900 flex items-center gap-1">
+                              <span>All</span>
                               <ArrowRight className="w-3 h-3" />
                             </Link>
                           </div>
@@ -350,11 +374,11 @@ export default function Header() {
                               key={sub.id}
                               href={`/clothes?subcategory=${sub.slug}`}
                               onClick={() => setClothesOpen(false)}
-                              className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-brand-50 text-stone-700 hover:text-brand-800 transition-colors"
+                              className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-purple-50 text-stone-800 hover:text-purple-900 transition-colors"
                             >
-                              <span className="text-lg">{sub.icon}</span>
+                              <span className="text-base">{sub.icon}</span>
                               <div>
-                                <p className="text-sm font-medium">{sub.name}</p>
+                                <p className="text-xs font-bold">{sub.name}</p>
                                 <p className="text-[11px] text-stone-400 leading-tight">{sub.desc}</p>
                               </div>
                             </Link>
@@ -365,7 +389,7 @@ export default function Header() {
                   </AnimatePresence>
                 </div>
 
-                {/* Coconut Products Dropdown */}
+                {/* 3. COCONUT PRODUCTS DROPDOWN */}
                 <div
                   ref={coconutRef}
                   className="relative"
@@ -374,11 +398,10 @@ export default function Header() {
                 >
                   <Link
                     href="/coconut-products"
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                      coconutOpen ? 'bg-emerald-50 text-emerald-800' : 'text-stone-700 hover:text-stone-900 hover:bg-stone-50'
+                    className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors tracking-wide uppercase ${
+                      coconutOpen ? 'bg-emerald-400 text-stone-950' : 'text-stone-200 hover:text-emerald-300 hover:bg-white/10'
                     }`}
                   >
-                    <Palmtree className="w-4 h-4" />
                     <span>Coconut Products</span>
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${coconutOpen ? 'rotate-180' : ''}`} />
                   </Link>
@@ -390,12 +413,15 @@ export default function Header() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 6 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute left-0 top-full pt-1 w-64 z-50"
+                        className="absolute left-0 top-full pt-1 w-72 z-50"
                       >
-                        <div className="bg-white rounded-xl border border-stone-200 shadow-xl p-2">
-                          <div className="px-3 py-1.5 border-b border-stone-100 mb-1">
-                            <Link href="/coconut-products" className="text-xs font-semibold text-stone-500 hover:text-emerald-700 flex items-center justify-between">
-                              <span>All Coconut Products</span>
+                        <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl p-2.5 text-stone-900">
+                          <div className="px-3 py-2 border-b border-stone-100 mb-1 flex items-center justify-between">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                              Natural Farm Products
+                            </span>
+                            <Link href="/coconut-products" className="text-xs font-bold text-stone-500 hover:text-emerald-900 flex items-center gap-1">
+                              <span>All</span>
                               <ArrowRight className="w-3 h-3" />
                             </Link>
                           </div>
@@ -404,11 +430,11 @@ export default function Header() {
                               key={sub.id}
                               href={`/coconut-products?subcategory=${sub.slug}`}
                               onClick={() => setCoconutOpen(false)}
-                              className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-emerald-50 text-stone-700 hover:text-emerald-800 transition-colors"
+                              className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-emerald-50 text-stone-800 hover:text-emerald-900 transition-colors"
                             >
-                              <span className="text-lg">{sub.icon}</span>
+                              <span className="text-base">{sub.icon}</span>
                               <div>
-                                <p className="text-sm font-medium">{sub.name}</p>
+                                <p className="text-xs font-bold">{sub.name}</p>
                                 <p className="text-[11px] text-stone-400 leading-tight">{sub.desc}</p>
                               </div>
                             </Link>
@@ -418,23 +444,35 @@ export default function Header() {
                     )}
                   </AnimatePresence>
                 </div>
+
+                {/* 4. ABOUT US LINK */}
+                <Link
+                  href="/about"
+                  className="px-4 py-1.5 rounded-lg text-xs font-bold text-stone-200 hover:text-amber-300 hover:bg-white/10 transition-colors tracking-wide uppercase"
+                >
+                  About Us
+                </Link>
+
               </div>
 
-              {/* Right side: WhatsApp */}
-              <a
-                href="https://wa.me/916374966736"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-emerald-700 hover:bg-emerald-50 transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>WhatsApp Help</span>
-              </a>
+              {/* Right side: WhatsApp & Contact */}
+              <div className="flex items-center gap-3">
+                <a
+                  href="https://wa.me/916374966736"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition-colors"
+                >
+                  <Phone className="w-3 h-3 text-emerald-400" />
+                  <span>WhatsApp Help</span>
+                </a>
+              </div>
+
             </div>
           </div>
         </nav>
 
-        {/* ─── Mobile Navigation Drawer ─── */}
+        {/* ─── Mobile Drawer (Full Navigation) ─── */}
         <AnimatePresence>
           {isMobileMenuOpen && (
             <>
@@ -443,139 +481,160 @@ export default function Header() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black/30 z-40 md:hidden"
+                className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 md:hidden"
                 onClick={() => setIsMobileMenuOpen(false)}
               />
 
-              {/* Drawer */}
+              {/* Slide Drawer */}
               <motion.div
                 initial={{ x: '100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                className="fixed top-0 right-0 bottom-0 w-[85%] max-w-sm bg-white z-50 md:hidden overflow-y-auto shadow-2xl"
+                className="fixed top-0 right-0 bottom-0 w-[85%] max-w-sm bg-white z-50 md:hidden overflow-y-auto shadow-2xl flex flex-col justify-between"
               >
-                {/* Drawer Header */}
-                <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100">
-                  <span className="font-serif font-bold text-lg text-stone-900">Menu</span>
-                  <button
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="p-2 rounded-full hover:bg-stone-100 text-stone-600"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="px-5 py-4 space-y-5">
-                  {/* Clothes */}
-                  <div>
-                    <Link
-                      href="/clothes"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between text-sm font-semibold text-stone-900 mb-2.5"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Shirt className="w-4 h-4 text-brand-600" /> Clothes
-                      </span>
-                      <span className="text-xs text-brand-600">View All →</span>
-                    </Link>
-                    <div className="grid grid-cols-2 gap-2">
-                      {CLOTHES_SUBCATEGORIES.map((sub) => (
-                        <Link
-                          key={sub.id}
-                          href={`/clothes?subcategory=${sub.slug}`}
-                          onClick={() => setIsMobileMenuOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 text-stone-700 text-xs font-medium hover:bg-brand-50 hover:text-brand-800 transition-colors"
-                        >
-                          <span>{sub.icon}</span>
-                          <span>{sub.name}</span>
-                        </Link>
-                      ))}
+                <div>
+                  {/* Drawer Header */}
+                  <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-[#1a0528] to-[#2d0942] text-white">
+                    <div className="flex items-center gap-2.5">
+                      <img src="/logo.jpg" alt="DRS TRADERS" className="w-8 h-8 rounded-lg bg-white p-0.5" />
+                      <div>
+                        <span className="font-serif font-bold text-base">DRS TRADERS</span>
+                        <p className="text-[9px] uppercase tracking-wider text-amber-300">Salem, Tamil Nadu</p>
+                      </div>
                     </div>
+                    <button
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white"
+                      aria-label="Close menu"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
                   </div>
 
-                  {/* Coconut Products */}
-                  <div>
+                  <div className="px-5 py-4 space-y-4">
+                    {/* Home Link */}
                     <Link
-                      href="/coconut-products"
+                      href="/"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between text-sm font-semibold text-stone-900 mb-2.5"
+                      className="block px-3 py-2 rounded-xl text-stone-900 font-bold text-sm hover:bg-stone-50 transition-colors"
                     >
-                      <span className="flex items-center gap-2">
-                        <Palmtree className="w-4 h-4 text-emerald-600" /> Coconut Products
-                      </span>
-                      <span className="text-xs text-emerald-600">View All →</span>
+                      🏠 Home
                     </Link>
-                    <div className="grid grid-cols-1 gap-2">
-                      {COCONUT_SUBCATEGORIES.map((sub) => (
-                        <Link
-                          key={sub.id}
-                          href={`/coconut-products?subcategory=${sub.slug}`}
-                          onClick={() => setIsMobileMenuOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 text-stone-700 text-xs font-medium hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
-                        >
-                          <span>{sub.icon}</span>
-                          <span>{sub.name}</span>
-                        </Link>
-                      ))}
+
+                    {/* Clothes Section */}
+                    <div className="rounded-2xl bg-purple-50/70 p-3.5 border border-purple-100">
+                      <Link
+                        href="/clothes"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center justify-between font-bold text-sm text-purple-950 mb-2.5"
+                      >
+                        <span>Clothes</span>
+                        <span className="text-xs text-purple-700 font-semibold">View All →</span>
+                      </Link>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {CLOTHES_SUBCATEGORIES.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            href={`/clothes?subcategory=${sub.slug}`}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="flex items-center gap-2 p-2 rounded-xl bg-white text-stone-800 text-xs font-semibold shadow-2xs border border-purple-100 hover:bg-purple-100 transition-colors"
+                          >
+                            <span>{sub.icon}</span>
+                            <span>{sub.name}</span>
+                          </Link>
+                        ))}
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Divider */}
-                  <hr className="border-stone-100" />
+                    {/* Coconut Products Section */}
+                    <div className="rounded-2xl bg-emerald-50/70 p-3.5 border border-emerald-100">
+                      <Link
+                        href="/coconut-products"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center justify-between font-bold text-sm text-emerald-950 mb-2.5"
+                      >
+                        <span>Coconut Products</span>
+                        <span className="text-xs text-emerald-700 font-semibold">View All →</span>
+                      </Link>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {COCONUT_SUBCATEGORIES.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            href={`/coconut-products?subcategory=${sub.slug}`}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="flex items-center gap-2 p-2 rounded-xl bg-white text-stone-800 text-xs font-semibold shadow-2xs border border-emerald-100 hover:bg-emerald-100 transition-colors"
+                          >
+                            <span>{sub.icon}</span>
+                            <span>{sub.name}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
 
-                  {/* Links */}
-                  <div className="space-y-1">
+                    {/* About Us Link */}
+                    <Link
+                      href="/about"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="block px-3 py-2 rounded-xl text-stone-900 font-bold text-sm hover:bg-stone-50 transition-colors"
+                    >
+                      📖 About Us
+                    </Link>
+
+                    {/* Track Order */}
                     <Link
                       href="/track-order"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-stone-700 text-sm font-medium hover:bg-stone-50 transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-700 text-sm font-medium hover:bg-stone-50 transition-colors"
                     >
-                      <Package className="w-4 h-4 text-stone-500" />
-                      Track Order
+                      <Package className="w-4 h-4 text-purple-600" />
+                      <span>Track Order</span>
                     </Link>
 
+                    {/* Auth */}
                     {session ? (
                       <>
                         {(session.user as any)?.role === 'admin' && (
                           <Link
                             href="/admin"
                             onClick={() => setIsMobileMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-brand-50 text-brand-800 text-sm font-semibold"
+                            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold"
                           >
                             <ShieldCheck className="w-4 h-4" />
-                            Admin Panel
+                            <span>Admin Management Console</span>
                           </Link>
                         )}
                         <button
                           onClick={() => { setIsMobileMenuOpen(false); signOut({ callbackUrl: '/' }) }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-rose-600 text-sm font-medium hover:bg-rose-50 transition-colors text-left"
+                          className="w-full flex items-center gap-2 px-3 py-2 text-rose-600 text-sm font-semibold hover:bg-rose-50 rounded-xl transition-colors text-left"
                         >
                           <LogOut className="w-4 h-4" />
-                          Sign Out
+                          <span>Sign Out</span>
                         </button>
                       </>
                     ) : (
                       <Link
                         href="/login"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-stone-700 text-sm font-medium hover:bg-stone-50 transition-colors"
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-stone-800 text-sm font-bold hover:bg-stone-50 transition-colors"
                       >
                         <User className="w-4 h-4 text-stone-500" />
-                        Sign In / Register
+                        <span>Sign In / Register</span>
                       </Link>
                     )}
                   </div>
+                </div>
 
-                  {/* WhatsApp CTA */}
+                {/* Mobile WhatsApp CTA */}
+                <div className="p-4 border-t border-stone-100">
                   <a
                     href="https://wa.me/916374966736"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold shadow-md"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-md"
                   >
                     <Phone className="w-4 h-4" />
-                    WhatsApp: +91 6374966736
+                    <span>WhatsApp: +91 6374966736</span>
                   </a>
                 </div>
               </motion.div>

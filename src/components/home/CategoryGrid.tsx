@@ -92,29 +92,9 @@ const subcategoryCards = [
 
 export default function CategoryGrid() {
   return (
-    <section className="py-12 sm:py-16 bg-white/70 border-y border-stone-200/50">
+    <section className="py-8 sm:py-12 bg-white/70 border-y border-stone-200/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
-                DRS TRADERS Catalog
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                2 Core Categories
-              </span>
-            </div>
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-stone-900">
-              Shop by Category & Subcategory
-            </h2>
-          </div>
-          <p className="text-stone-500 text-sm max-w-md">
-            Explore authentic Clothes handwoven in Salem, and 100% natural, farm-sourced Coconut agricultural products.
-          </p>
-        </div>
-
         {/* The Two Main Category Hero Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
           
@@ -123,7 +103,7 @@ export default function CategoryGrid() {
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-3">
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/30 backdrop-blur-md">
-                  👗 Primary Category 1
+                  Salem Textiles
                 </span>
                 <span className="text-xs text-fuchsia-300 font-medium">4 Subcategories</span>
               </div>
@@ -164,7 +144,7 @@ export default function CategoryGrid() {
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-3">
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 backdrop-blur-md">
-                  🥥 Primary Category 2
+                  Farm-Fresh Harvest
                 </span>
                 <span className="text-xs text-emerald-300 font-medium">5 Subcategories</span>
               </div>
