@@ -130,9 +130,7 @@ export async function POST(req: NextRequest) {
       emailDelivered,
       smsDelivered,
       waDelivered,
-      // Provide preview fallback only when live gateways are not configured in environment
-      previewOtp: !isLiveDelivered ? otp : null,
-      whatsappSupportUrl: `https://wa.me/916374966736?text=Hi%20DRS%20TRADERS%2C%20please%20verify%20my%20password%20reset%20for%20account%20${encodeURIComponent(masked)}`,
+      whatsappSupportUrl: `https://wa.me/916374966736?text=Hi%20DRS%20TRADERS%2C%20please%20send%20my%20password%20reset%20code%20for%20account%20${encodeURIComponent(user.email || cleanIdentifier)}`,
     })
   } catch (error: any) {
     console.error('send-otp error:', error)

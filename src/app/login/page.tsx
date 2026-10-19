@@ -28,7 +28,8 @@ import {
   Zap,
   Shield,
   Truck,
-  Check
+  Check,
+  MessageCircle
 } from 'lucide-react'
 
 // Fluid spring physics configurations for Apple/Linear-grade motion
@@ -781,56 +782,39 @@ export default function LoginPage() {
                         <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                         <span>
                           {deliveryInfo.emailDelivered
-                            ? `✓ Real OTP sent to your email inbox: ${maskedTarget}. Check spam folder if not visible immediately.`
+                            ? `✓ Verification OTP sent to your email: ${maskedTarget}. Please check your inbox and spam folder.`
                             : deliveryInfo.smsDelivered
-                            ? `✓ Real OTP dispatched via SMS to: ${maskedTarget}.`
-                            : `✓ OTP dispatched to WhatsApp at: ${maskedTarget}.`}
+                            ? `✓ Verification OTP dispatched via SMS to: ${maskedTarget}.`
+                            : `✓ Verification OTP dispatched to WhatsApp at: ${maskedTarget}.`}
                         </span>
                       </motion.div>
-                    ) : previewOtp ? (
+                    ) : (
                       <motion.div 
                         initial={{ opacity: 0, scale: 0.96 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="p-3 mb-4 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-200 text-xs flex flex-col gap-2 shadow-inner"
+                        className="p-3.5 mb-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-200 text-xs flex flex-col gap-2.5 shadow-inner"
                       >
-                        <div className="flex items-start gap-2">
-                          <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2.5">
+                          <MessageCircle className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
                           <div className="flex-1">
-                            <span className="font-semibold text-white">Gateway Note:</span>
-                            <p className="text-[11px] text-amber-200/90 mt-0.5">
-                              Live Email/SMS requires SMTP or SMS API keys configured in server settings. Your verification code is provided below to proceed immediately:
+                            <span className="font-semibold text-white">Instant WhatsApp Verification</span>
+                            <p className="text-[11px] text-emerald-200/80 mt-0.5 leading-relaxed">
+                              Get your verification code directly on WhatsApp from DRS TRADERS official customer support (+91 6374966736).
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center justify-between bg-black/40 rounded-lg px-3 py-2 border border-amber-500/30">
-                          <span className="text-xs font-mono tracking-widest text-amber-300 font-bold">
-                            Code: {previewOtp}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const digits = previewOtp.split('')
-                              setOtpDigits(digits)
-                            }}
-                            className="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded text-[11px] transition-colors cursor-pointer"
+                        {deliveryInfo?.whatsappSupportUrl && (
+                          <a
+                            href={deliveryInfo.whatsappSupportUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition-colors shadow-md"
                           >
-                            Auto-fill
-                          </button>
-                        </div>
+                            <MessageCircle className="w-4 h-4" />
+                            <span>Verify via WhatsApp (+91 6374966736)</span>
+                          </a>
+                        )}
                       </motion.div>
-                    ) : null}
-
-                    {deliveryInfo?.whatsappSupportUrl && (
-                      <div className="text-center mb-3">
-                        <a
-                          href={deliveryInfo.whatsappSupportUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 hover:underline font-medium"
-                        >
-                          <span>💬 Verify instantly via DRS TRADERS WhatsApp (+91 6374966736)</span>
-                        </a>
-                      </div>
                     )}
 
                     {forgotError && (

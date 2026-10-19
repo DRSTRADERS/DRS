@@ -2,8 +2,10 @@
 
 import { Trash2, AlertTriangle, Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function DeleteProductBtn({ id }: { id: string }) {
+  const router = useRouter()
   const [showConfirm, setShowConfirm] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -24,6 +26,7 @@ export default function DeleteProductBtn({ id }: { id: string }) {
         throw new Error(data.error || 'Failed to delete product')
       }
       setShowConfirm(false)
+      router.refresh()
       window.location.reload()
     } catch (err: any) {
       console.error('Delete error:', err)

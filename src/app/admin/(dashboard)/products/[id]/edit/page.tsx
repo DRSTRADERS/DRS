@@ -15,10 +15,12 @@ import {
   Flame, 
   Eye, 
   Check, 
-  AlertTriangle 
+  AlertTriangle,
+  Link as LinkIcon
 } from 'lucide-react'
 import Link from 'next/link'
 import { parseJSON } from '@/lib/utils'
+import { compressImage } from '@/lib/imageCompressor'
 
 export default function EditProductPage({ params }: { params: { id: string } }) {
   const router = useRouter()
@@ -33,6 +35,15 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [form, setForm] = useState<any>(null)
   const [uploadingImage, setUploadingImage] = useState(false)
+  const [showUrlInput, setShowUrlInput] = useState(false)
+  const [customUrl, setCustomUrl] = useState('')
+
+  const handleAddCustomUrl = () => {
+    if (!customUrl.trim()) return
+    setForm({ ...form, images: [...(form.images || []), customUrl.trim()] })
+    setCustomUrl('')
+    setShowUrlInput(false)
+  }
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.length) return
@@ -41,9 +52,11 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
     
     for (let i = 0; i < e.target.files.length; i++) {
       const file = e.target.files[i]
-      const formData = new FormData()
-      formData.append('file', file)
       try {
+        const compressed = await compressImage(file)
+        const formData = new FormData()
+        formData.append('file', compressed)
+
         const res = await fetch('/api/upload', { 
           method: 'POST', 
           credentials: 'include',
@@ -78,9 +91,11 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
 
     for (let i = 0; i < e.target.files.length; i++) {
       const file = e.target.files[i]
-      const formData = new FormData()
-      formData.append('file', file)
       try {
+        const compressed = await compressImage(file)
+        const formData = new FormData()
+        formData.append('file', compressed)
+
         const res = await fetch('/api/upload', { 
           method: 'POST', 
           credentials: 'include',
@@ -442,12 +457,42 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
               </div>
             </div>
 
-            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl saree-gradient text-white text-xs font-bold shadow-md shadow-fuchsia-600/20 hover:shadow-lg cursor-pointer transition-all hover:scale-105 active:scale-95">
-              {uploadingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-              <span>{uploadingImage ? 'Uploading Photos...' : 'Upload Images'}</span>
-              <input type="file" multiple accept="image/*" onChange={handleFileUpload} disabled={uploadingImage} className="hidden" />
-            </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowUrlInput(!showUrlInput)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-50 shadow-sm transition-all"
+              >
+                <LinkIcon className="w-3.5 h-3.5 text-purple-600" />
+                <span>Paste Image URL</span>
+              </button>
+
+              <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl saree-gradient text-white text-xs font-bold shadow-md shadow-fuchsia-600/20 hover:shadow-lg cursor-pointer transition-all hover:scale-105 active:scale-95">
+                {uploadingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                <span>{uploadingImage ? 'Compressing & Uploading...' : 'Upload Photos'}</span>
+                <input type="file" multiple accept="image/*" onChange={handleFileUpload} disabled={uploadingImage} className="hidden" />
+              </label>
+            </div>
           </div>
+
+          {showUrlInput && (
+            <div className="flex items-center gap-2 p-3 bg-purple-50/50 rounded-2xl border border-purple-100 animate-fadeIn">
+              <input
+                type="url"
+                placeholder="https://example.com/image.jpg"
+                value={customUrl}
+                onChange={e => setCustomUrl(e.target.value)}
+                className="input-field text-xs py-2 bg-white flex-1"
+              />
+              <button
+                type="button"
+                onClick={handleAddCustomUrl}
+                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm"
+              >
+                Add URL
+              </button>
+            </div>
+          )}
 
           {(!form.images || form.images.length === 0 || (form.images.length === 1 && !form.images[0])) ? (
             <div className="border-2 border-dashed border-purple-200/80 rounded-3xl p-10 text-center bg-purple-50/20">

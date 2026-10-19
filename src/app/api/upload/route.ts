@@ -1,14 +1,14 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { writeFile } from 'fs/promises'
 import path from 'path'
 import fs from 'fs'
 import { verifyAdmin } from '@/lib/adminAuth'
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB limit
+const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB limit for modern mobile camera photos
 const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif']
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     // 1. Authentication & RBAC Check
     if (!await verifyAdmin(req)) {
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
 
     // 2. File Size Enforcement
     if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: 'File size exceeds maximum limit of 5MB' }, { status: 400 })
+      return NextResponse.json({ error: 'File size exceeds maximum limit of 10MB' }, { status: 400 })
     }
 
     // 3. Extension & MIME Type Whitelisting
