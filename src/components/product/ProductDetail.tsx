@@ -1,11 +1,13 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ShoppingCart, Zap, MessageCircle, Star, Share2, Package, Shield, RefreshCw, ChevronRight } from 'lucide-react'
 import { formatPrice, getDiscountPercent, getImageUrl } from '@/lib/utils'
 import { useCartStore } from '@/store/cart'
 import ProductCard from '@/components/ui/ProductCard'
+import ProductReviewSection from '@/components/product/ProductReviewSection'
+import { trackAddToCart, trackViewContent } from '@/lib/fpixel'
 import { Product } from '@/types'
 
 interface Review {
@@ -51,6 +53,15 @@ export default function ProductDetail({ product, related }: Props) {
   const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
   const isSaree = product.category === 'saree' || product.category === 'clothes'
 
+  useEffect(() => {
+    trackViewContent({
+      content_name: product.title,
+      content_ids: [product.id],
+      value: product.price,
+      currency: 'INR',
+    })
+  }, [product.id, product.title, product.price])
+
   const handleAddToCart = () => {
     const finalPrice = selectedVariant?.price || product.price
     const finalImage = (selectedVariant?.images && selectedVariant.images[0]) || selectedVariant?.image || images[0] || ''
@@ -64,6 +75,13 @@ export default function ProductDetail({ product, related }: Props) {
       quantity,
       slug: product.slug,
       category: product.category,
+    })
+
+    trackAddToCart({
+      content_name: product.title,
+      content_ids: [product.id],
+      value: finalPrice,
+      currency: 'INR',
     })
   }
 
@@ -321,22 +339,13 @@ export default function ProductDetail({ product, related }: Props) {
         )}
 
         {activeTab === 'reviews' && (
-          <div className="space-y-4">
-            {reviews.length === 0 ? (
-              <p className="text-gray-500">No reviews yet. Be the first to review!</p>
-            ) : (
-              reviews.map((r: Review) => (
-                <div key={r.id} className="p-4 border border-gray-100 rounded-xl">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="flex">{[1,2,3,4,5].map(s => <Star key={s} className={`w-4 h-4 ${ s <= r.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-200' }`} />)}</div>
-                    <span className="font-medium text-sm">{r.name}</span>
-                    {r.verified && <span className="text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">✓ Verified</span>}
-                  </div>
-                  {r.comment && <p className="text-gray-600 text-sm">{r.comment}</p>}
-                </div>
-              ))
-            )}
-          </div>
+          <ProductReviewSection
+            productId={product.id}
+            productSlug={product.slug}
+            initialReviews={reviews}
+            currentRating={product.rating}
+            totalReviewCount={product.reviewCount}
+          />
         )}
       </div>
 

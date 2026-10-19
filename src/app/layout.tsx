@@ -3,6 +3,7 @@ import { Inter, Playfair_Display } from 'next/font/google'
 import '../styles/globals.css'
 import { CartProvider } from '@/components/providers/CartProvider'
 import { SessionProvider } from '@/components/providers/SessionProvider'
+import FacebookPixel from '@/components/analytics/FacebookPixel'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' })
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
       </head>
       <body className={`${inter.className} antialiased text-stone-900 overflow-x-hidden bg-[#FAF9F6] min-h-screen selection:bg-purple-100 selection:text-purple-900`}>
+        <FacebookPixel />
         <SessionProvider>
           <CartProvider>
             {children}

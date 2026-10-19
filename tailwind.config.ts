@@ -120,6 +120,13 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    require('tailwindcss-animate'),
+    require('@tailwindcss/typography'),
+    require('@tailwindcss/forms')({
+      strategy: 'class', // avoid conflicts with custom form inputs
+    }),
+    require('@tailwindcss/aspect-ratio'),
+  ],
 }
 export default config

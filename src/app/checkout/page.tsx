@@ -5,6 +5,7 @@ import Footer from '@/components/layout/Footer'
 import { useCartStore } from '@/store/cart'
 import { useRouter } from 'next/navigation'
 import { formatPrice } from '@/lib/utils'
+import { trackInitiateCheckout, trackPurchase } from '@/lib/fpixel'
 import { Check, Loader2 } from 'lucide-react'
 
 const STEPS = ['Contact', 'Shipping', 'Payment']
@@ -32,7 +33,13 @@ export default function CheckoutPage() {
   useEffect(() => { 
     setIsClient(true)
     if (items.length === 0 && isClient) router.push('/cart') 
-  }, [items, router, isClient])
+    if (items.length > 0) {
+      trackInitiateCheckout({
+        value: finalTotal,
+        num_items: items.length,
+      })
+    }
+  }, [items, router, isClient, finalTotal])
 
   if (!isClient) return null
 
@@ -63,7 +70,17 @@ export default function CheckoutPage() {
       }
       const order = data.order
 
-      if (paymentMode === 'cod') { clearCart(); router.push(`/order-success?orderId=${order.orderNumber}`); return }
+      if (paymentMode === 'cod') {
+        trackPurchase({
+          value: finalTotal,
+          currency: 'INR',
+          order_id: order.orderNumber,
+          num_items: items.length,
+        })
+        clearCart()
+        router.push(`/order-success?orderId=${order.orderNumber}`)
+        return
+      }
 
       const loaded = await loadRazorpay()
       if (!loaded) {
@@ -97,6 +114,12 @@ export default function CheckoutPage() {
             const verifyRes = await fetch('/api/payment/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...response, orderId: order.id }) })
             const verifyData = await verifyRes.json()
             if (verifyData.success) { 
+              trackPurchase({
+                value: finalTotal,
+                currency: 'INR',
+                order_id: order.orderNumber,
+                num_items: items.length,
+              })
               clearCart()
               router.push(`/order-success?orderId=${order.orderNumber}`) 
             } else {

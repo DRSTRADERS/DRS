@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Star, ShoppingBag, Heart, Check, ArrowRight } from 'lucide-react'
 import { Product } from '@/types'
+import { trackAddToCart } from '@/lib/fpixel'
 import { formatPrice, getDiscountPercent, parseJSON, getImageUrl } from '@/lib/utils'
 import { useCartStore } from '@/store/cart'
 
@@ -32,6 +33,12 @@ export default function ProductCard({ product }: ProductCardProps) {
       quantity: 1,
       slug: product.slug,
       category: product.category,
+    })
+    trackAddToCart({
+      content_name: product.title,
+      content_ids: [product.id],
+      value: product.price,
+      currency: 'INR',
     })
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)

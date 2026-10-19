@@ -16,14 +16,14 @@ export const revalidate = 0
 export default async function HomePage() {
   const [sareeBestsellers, cocopeatProducts, banners] = await Promise.all([
     prisma.product.findMany({
-      where: { category: { in: ['clothes', 'saree'] }, isActive: true, isBestseller: true },
-      take: 6,
-      orderBy: { rating: 'desc' },
+      where: { category: { in: ['clothes', 'saree'] }, isActive: true },
+      take: 8,
+      orderBy: [{ isBestseller: 'desc' }, { createdAt: 'desc' }],
     }),
     prisma.product.findMany({
       where: { category: { in: ['coconut_products', 'cocopeat'] }, isActive: true },
-      take: 4,
-      orderBy: { isBestseller: 'desc' },
+      take: 8,
+      orderBy: [{ isBestseller: 'desc' }, { createdAt: 'desc' }],
     }),
     prisma.banner.findMany({
       where: { isActive: true, type: 'hero' },
