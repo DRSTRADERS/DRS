@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Phone, Mail, MapPin, Instagram, MessageCircle, Youtube, ShieldCheck, Truck, Clock, Sparkles } from 'lucide-react'
+import { CLOTHES_SUBCATEGORIES, COCONUT_SUBCATEGORIES } from '@/lib/constants'
 
 export default function Footer() {
   return (
@@ -18,8 +19,8 @@ export default function Footer() {
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Direct Salem Weaves</h4>
-                <p className="text-stone-400 text-xs mt-0.5">Authentic pure silk & artisan craft</p>
+                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Direct Salem Handloom</h4>
+                <p className="text-stone-400 text-xs mt-0.5">Authentic Clothes (Shirt, Saree, Pant, Vesti)</p>
               </div>
             </div>
 
@@ -28,8 +29,8 @@ export default function Footer() {
                 <Truck className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Pan-India Delivery</h4>
-                <p className="text-stone-400 text-xs mt-0.5">Insured courier dispatch</p>
+                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Natural Coconut Goods</h4>
+                <p className="text-stone-400 text-xs mt-0.5">Cocopeat, Cold-Pressed Oil & Scrubbers</p>
               </div>
             </div>
 
@@ -38,8 +39,8 @@ export default function Footer() {
                 <Clock className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">7-Day Easy Returns</h4>
-                <p className="text-stone-400 text-xs mt-0.5">Hassle-free replacement policy</p>
+                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Pan-India Delivery</h4>
+                <p className="text-stone-400 text-xs mt-0.5">Tracked, insured express shipment</p>
               </div>
             </div>
 
@@ -49,7 +50,7 @@ export default function Footer() {
               </div>
               <div>
                 <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Secure Payments</h4>
-                <p className="text-stone-400 text-xs mt-0.5">UPI, RuPay, Cards & COD</p>
+                <p className="text-stone-400 text-xs mt-0.5">UPI, RuPay, Net Banking & COD</p>
               </div>
             </div>
           </div>
@@ -62,13 +63,13 @@ export default function Footer() {
           {/* Brand Presentation */}
           <div className="lg:col-span-2">
             <Link href="/" className="inline-flex items-center gap-3 group mb-4">
-              <div className="w-11 h-11 rounded-xl overflow-hidden bg-black ring-1 ring-amber-500/30 flex items-center justify-center flex-shrink-0 group-hover:ring-amber-500/60 transition-all">
+              <div className="w-11 h-11 rounded-xl overflow-hidden bg-white ring-1 ring-amber-500/30 flex items-center justify-center flex-shrink-0 group-hover:ring-amber-500/60 transition-all p-0.5">
                 <Image 
                   src="/logo.jpg" 
                   alt="DRS TRADERS" 
                   width={44} 
                   height={44} 
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain rounded-lg"
                 />
               </div>
               <div>
@@ -82,7 +83,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm text-stone-400 leading-relaxed max-w-sm mb-6">
-              Salem’s trusted destination for authentic Kanchipuram & wedding silk sarees, designer ethnic fashion, and high-expansion premium cocopeat substrates.
+              Salem’s premier brand for authentic Clothes (Shirt, Saree, Pant, Vesti) and 100% natural, farm-sourced Coconut Products (Cocopeat Bricks, Powder, Fresh Coconut, Cold-Pressed Oil & Coir Scrubbers).
             </p>
 
             <div className="flex items-center gap-3">
@@ -116,78 +117,54 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Saree & Fashion Links */}
+          {/* Clothes Subcategories */}
           <div>
-            <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide">
-              Clothes & Sarees
+            <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide flex items-center gap-1.5">
+              <span>👗 Clothes</span>
             </h3>
             <ul className="space-y-2.5 text-sm text-stone-400">
               <li>
-                <Link href="/clothes" className="hover:text-amber-300 transition-colors">
-                  Pure Silk Sarees
+                <Link href="/clothes" className="text-stone-300 font-semibold hover:text-amber-300 transition-colors">
+                  All Clothes
                 </Link>
               </li>
-              <li>
-                <Link href="/clothes?subcategory=cotton" className="hover:text-amber-300 transition-colors">
-                  Salem Soft Cotton
-                </Link>
-              </li>
-              <li>
-                <Link href="/clothes?subcategory=designer" className="hover:text-amber-300 transition-colors">
-                  Designer Festive Wear
-                </Link>
-              </li>
-              <li>
-                <Link href="/clothes?occasion=wedding" className="hover:text-amber-300 transition-colors">
-                  Bridal & Pattu Edit
-                </Link>
-              </li>
-              <li>
-                <Link href="/clothes" className="hover:text-amber-300 transition-colors">
-                  New Arrivals
-                </Link>
-              </li>
+              {CLOTHES_SUBCATEGORIES.map((sub) => (
+                <li key={sub.id}>
+                  <Link href={`/clothes?subcategory=${sub.slug}`} className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
+                    <span>{sub.icon}</span>
+                    <span>{sub.name}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Cocopeat & Agriculture */}
+          {/* Coconut Products Subcategories */}
           <div>
-            <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide">
-              Coconut Products
+            <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide flex items-center gap-1.5">
+              <span>🥥 Coconut Products</span>
             </h3>
             <ul className="space-y-2.5 text-sm text-stone-400">
               <li>
-                <Link href="/coconut-products?subcategory=5kg" className="hover:text-emerald-300 transition-colors">
-                  Cocopeat 5kg Block
+                <Link href="/coconut-products" className="text-stone-300 font-semibold hover:text-emerald-300 transition-colors">
+                  All Coconut Products
                 </Link>
               </li>
-              <li>
-                <Link href="/coconut-products?subcategory=10kg" className="hover:text-emerald-300 transition-colors">
-                  Cocopeat 10kg Nursery
-                </Link>
-              </li>
-              <li>
-                <Link href="/coconut-products?subcategory=20kg" className="hover:text-emerald-300 transition-colors">
-                  Cocopeat 20kg Farm Grade
-                </Link>
-              </li>
-              <li>
-                <Link href="/coconut-products?subcategory=bulk" className="hover:text-emerald-300 transition-colors">
-                  Bulk 50kg & Commercial
-                </Link>
-              </li>
-              <li>
-                <Link href="/coconut-products" className="hover:text-emerald-300 transition-colors">
-                  Terrace Garden Bundles
-                </Link>
-              </li>
+              {COCONUT_SUBCATEGORIES.map((sub) => (
+                <li key={sub.id}>
+                  <Link href={`/coconut-products?subcategory=${sub.slug}`} className="hover:text-emerald-300 transition-colors flex items-center gap-1.5">
+                    <span>{sub.icon}</span>
+                    <span>{sub.name}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Customer Care & Contact */}
           <div>
             <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide">
-              Customer Concierge
+              Customer Support
             </h3>
             <ul className="space-y-3 text-sm text-stone-400">
               <li>
@@ -231,16 +208,12 @@ export default function Footer() {
                 Track Order
               </Link>
               <span className="text-stone-700">•</span>
-              <Link href="/faq" className="text-stone-400 hover:text-white transition-colors">
-                FAQ
-              </Link>
-              <span className="text-stone-700">•</span>
               <Link href="/about" className="text-stone-400 hover:text-white transition-colors">
-                About
+                About Us
               </Link>
               <span className="text-stone-700">•</span>
               <Link href="/policies/returns" className="text-stone-400 hover:text-white transition-colors">
-                Returns
+                Return Policy
               </Link>
             </div>
           </div>

@@ -41,7 +41,7 @@ export default async function ProductDetailPage({ params }: Props) {
       OR: [{ slug: params.slug }, { id: params.slug }],
       isActive: true,
     },
-    include: { reviews: { where: { verified: true }, orderBy: { createdAt: 'desc' }, take: 10 } },
+    include: { reviews: { orderBy: { createdAt: 'desc' } } },
   })
 
   if (!product) notFound()

@@ -152,12 +152,22 @@ export default function ProductDetail({ product, related }: Props) {
 
           {/* Rating */}
           <div className="flex items-center gap-3 mb-4">
-            <div className="flex">
-              {[1,2,3,4,5].map(s => (
-                <Star key={s} className={`w-4 h-4 ${ s <= Math.round(product.rating) ? 'fill-amber-400 text-amber-400' : 'text-gray-200' }`} />
-              ))}
-            </div>
-            <span className="text-sm text-gray-600">{product.rating} ({product.reviewCount} reviews)</span>
+            {product.reviewCount > 0 ? (
+              <>
+                <div className="flex">
+                  {[1,2,3,4,5].map(s => (
+                    <Star key={s} className={`w-4 h-4 ${ s <= Math.round(product.rating) ? 'fill-amber-400 text-amber-400' : 'text-gray-200' }`} />
+                  ))}
+                </div>
+                <span className="text-sm text-gray-600 font-medium">
+                  {product.rating.toFixed(1)} ({product.reviewCount} {product.reviewCount === 1 ? 'review' : 'reviews'})
+                </span>
+              </>
+            ) : (
+              <span className="text-xs text-amber-800 bg-amber-50 px-3 py-1 rounded-full font-semibold border border-amber-200">
+                ★ No customer reviews yet — Be the first to review!
+              </span>
+            )}
             {product.isBestseller && <span className="badge-bestseller">🔥 Bestseller</span>}
           </div>
 

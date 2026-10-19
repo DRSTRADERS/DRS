@@ -290,49 +290,45 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                   Category *
                 </label>
                 <select
-                  value={form.category}
-                  onChange={e => setForm({...form, category: e.target.value})}
+                  value={form.category === 'saree' ? 'clothes' : form.category === 'cocopeat' ? 'coconut_products' : form.category}
+                  onChange={e => {
+                    const newCat = e.target.value
+                    const defaultSub = newCat === 'clothes' ? 'Shirt' : 'Cocopeat Bricks'
+                    setForm({ ...form, category: newCat, subcategory: defaultSub })
+                  }}
                   className="input-field font-medium text-gray-900"
                 >
-                  <option value="clothes">👗 Clothes & Sarees</option>
+                  <option value="clothes">👗 Clothes</option>
                   <option value="coconut_products">🥥 Coconut Products</option>
-                  {form.category === 'saree' && <option value="saree">Saree (Legacy)</option>}
-                  {form.category === 'cocopeat' && <option value="cocopeat">Cocopeat (Legacy)</option>}
                 </select>
               </div>
 
               <div>
                 <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
-                  Subcategory
+                  Subcategory *
                 </label>
-                <input
-                  placeholder={form.category === 'clothes' ? "e.g. Saree, Silk, Cotton, Shirt" : "e.g. Cocopeat 5kg, Coconut Oil"}
+                <select
                   value={form.subcategory || ''}
-                  onChange={e => setForm({...form, subcategory: e.target.value})}
-                  list="subcategory-suggestions"
+                  onChange={e => setForm({ ...form, subcategory: e.target.value })}
                   className="input-field font-medium text-gray-900"
-                />
-                <datalist id="subcategory-suggestions">
-                  {form.category === 'clothes' ? (
+                >
+                  {(form.category === 'clothes' || form.category === 'saree') ? (
                     <>
-                      <option value="Saree" />
-                      <option value="Silk Saree" />
-                      <option value="Cotton Saree" />
-                      <option value="Designer Saree" />
-                      <option value="Shirt" />
-                      <option value="Pant" />
-                      <option value="Vesti" />
+                      <option value="Shirt">👔 Shirt</option>
+                      <option value="Saree">✨ Saree</option>
+                      <option value="Pant">👖 Pant</option>
+                      <option value="Vesti">🥻 Vesti</option>
                     </>
                   ) : (
                     <>
-                      <option value="Cocopeat" />
-                      <option value="5kg Block" />
-                      <option value="10kg Block" />
-                      <option value="Coconut Oil" />
-                      <option value="Coconut Coir Scrubber" />
+                      <option value="Cocopeat Bricks">🧱 Cocopeat Bricks</option>
+                      <option value="Cocopeat Powder">🌱 Cocopeat Powder</option>
+                      <option value="Coconut">🥥 Coconut</option>
+                      <option value="Coconut Oil">🪔 Coconut Oil</option>
+                      <option value="Coconut Scrubber">🧽 Coconut Scrubber</option>
                     </>
                   )}
-                </datalist>
+                </select>
               </div>
             </div>
 

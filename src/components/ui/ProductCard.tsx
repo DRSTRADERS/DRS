@@ -114,21 +114,29 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Ratings & Reviews */}
           <div className="flex items-center gap-1.5 mb-2.5">
-            <div className="flex text-amber-400">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  className={`w-3.5 h-3.5 ${
-                    star <= Math.round(product.rating || 5)
-                      ? 'fill-amber-400 text-amber-400'
-                      : 'text-stone-200'
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="text-[11px] font-medium text-stone-500">
-              ({product.reviewCount || 12})
-            </span>
+            {product.reviewCount > 0 ? (
+              <>
+                <div className="flex text-amber-400">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      className={`w-3.5 h-3.5 ${
+                        star <= Math.round(product.rating)
+                          ? 'fill-amber-400 text-amber-400'
+                          : 'text-stone-200'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-[11px] font-medium text-stone-500">
+                  ({product.reviewCount})
+                </span>
+              </>
+            ) : (
+              <span className="text-[11px] font-medium text-stone-400">
+                ★ Be first to review
+              </span>
+            )}
           </div>
 
           {/* Pricing Row */}

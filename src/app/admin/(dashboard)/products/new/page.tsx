@@ -24,7 +24,7 @@ export default function NewProductPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({
-    title: '', category: 'clothes', subcategory: '', description: '', careUsage: '',
+    title: '', category: 'clothes', subcategory: 'Shirt', description: '', careUsage: '',
     price: '', mrp: '', cost: '', sku: '', stock: '0',
     images: [] as string[], variants: [{ label: '' }] as any[],
     seoTitle: '', seoDesc: '',
@@ -134,10 +134,29 @@ export default function NewProductPage() {
     const cleanSku = form.sku && form.sku.trim() ? form.sku.trim() : undefined
 
     try {
+      const subImagesMap: Record<string, string> = {
+        'Shirt': 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&q=80',
+        'Saree': 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80',
+        'Pant': 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&q=80',
+        'Vesti': 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=800&q=80',
+        'Cocopeat Bricks': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80',
+        'Cocopeat Powder': 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=800&q=80',
+        'Coconut': 'https://images.unsplash.com/photo-1525607551316-4a8e16d1f9ba?w=800&q=80',
+        'Coconut Oil': 'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=800&q=80',
+        'Coconut Scrubber': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800&q=80',
+      }
+
+      let finalImages = form.images.filter(Boolean)
+      const validSub = form.subcategory?.trim() || (form.category === 'clothes' ? 'Shirt' : 'Cocopeat Bricks')
+      if (finalImages.length === 0) {
+        const fallback = subImagesMap[validSub] || (form.category === 'clothes' ? subImagesMap['Shirt'] : subImagesMap['Cocopeat Bricks'])
+        finalImages = [fallback]
+      }
+
       const payload = {
         title: form.title.trim(),
         category: form.category,
-        subcategory: form.subcategory?.trim() || undefined,
+        subcategory: validSub,
         description: form.description?.trim() || undefined,
         careUsage: form.careUsage?.trim() || undefined,
         slug: slugify(form.title),
@@ -151,7 +170,7 @@ export default function NewProductPage() {
         isBestseller: Boolean(form.isBestseller),
         isFeatured: Boolean(form.isFeatured),
         isActive: Boolean(form.isActive),
-        images: form.images.filter(Boolean),
+        images: finalImages,
         variants: form.variants.filter(v => Object.values(v).some(Boolean)),
         specs: Object.fromEntries(form.specs.filter(s => s.key && s.value).map(s => [s.key, s.value])),
       }
@@ -162,7 +181,7 @@ export default function NewProductPage() {
         body: JSON.stringify(payload) 
       })
       if (!res.ok) {
-        const errData = await res.json()
+        const errData = await res.json().catch(() => ({}))
         throw new Error(errData.error || 'Server error occurred while saving product')
       }
       window.location.href = '/admin/products'
@@ -224,46 +243,44 @@ export default function NewProductPage() {
                 </label>
                 <select
                   value={form.category}
-                  onChange={e => setForm({...form, category: e.target.value})}
+                  onChange={e => {
+                    const newCat = e.target.value
+                    const defaultSub = newCat === 'clothes' ? 'Shirt' : 'Cocopeat Bricks'
+                    setForm({ ...form, category: newCat, subcategory: defaultSub })
+                  }}
                   className="input-field font-medium text-gray-900"
                 >
-                  <option value="clothes">👗 Clothes & Sarees</option>
+                  <option value="clothes">👗 Clothes</option>
                   <option value="coconut_products">🥥 Coconut Products</option>
                 </select>
               </div>
 
               <div>
                 <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
-                  Subcategory
+                  Subcategory *
                 </label>
-                <input
-                  placeholder={form.category === 'clothes' ? "e.g. Saree, Silk, Cotton, Shirt" : "e.g. Cocopeat 5kg, Coconut Oil"}
+                <select
                   value={form.subcategory}
-                  onChange={e => setForm({...form, subcategory: e.target.value})}
-                  list="subcategory-suggestions"
+                  onChange={e => setForm({ ...form, subcategory: e.target.value })}
                   className="input-field font-medium text-gray-900"
-                />
-                <datalist id="subcategory-suggestions">
+                >
                   {form.category === 'clothes' ? (
                     <>
-                      <option value="Saree" />
-                      <option value="Silk Saree" />
-                      <option value="Cotton Saree" />
-                      <option value="Designer Saree" />
-                      <option value="Shirt" />
-                      <option value="Pant" />
-                      <option value="Vesti" />
+                      <option value="Shirt">👔 Shirt</option>
+                      <option value="Saree">✨ Saree</option>
+                      <option value="Pant">👖 Pant</option>
+                      <option value="Vesti">🥻 Vesti</option>
                     </>
                   ) : (
                     <>
-                      <option value="Cocopeat" />
-                      <option value="5kg Block" />
-                      <option value="10kg Block" />
-                      <option value="Coconut Oil" />
-                      <option value="Coconut Coir Scrubber" />
+                      <option value="Cocopeat Bricks">🧱 Cocopeat Bricks</option>
+                      <option value="Cocopeat Powder">🌱 Cocopeat Powder</option>
+                      <option value="Coconut">🥥 Coconut</option>
+                      <option value="Coconut Oil">🪔 Coconut Oil</option>
+                      <option value="Coconut Scrubber">🧽 Coconut Scrubber</option>
                     </>
                   )}
-                </datalist>
+                </select>
               </div>
             </div>
 

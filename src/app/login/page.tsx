@@ -170,8 +170,20 @@ export default function LoginPage() {
       setError('Invalid email/mobile or password. Please verify your credentials.')
       setLoading(false)
     } else {
-      router.push(callbackUrl)
-      router.refresh()
+      // Check session to determine admin vs customer destination
+      try {
+        const sessionRes = await fetch('/api/auth/session')
+        const sessionData = await sessionRes.json()
+        const isAdmin = sessionData?.user?.role === 'admin'
+        
+        // If owner/admin logged in and callbackUrl is default '/', direct to /admin
+        if (isAdmin && (callbackUrl === '/' || !callbackUrl || callbackUrl.includes('/login'))) {
+          window.location.href = '/admin'
+          return
+        }
+      } catch {}
+
+      window.location.href = callbackUrl
     }
   }
 
@@ -389,8 +401,8 @@ export default function LoginPage() {
                 👗
               </span>
               <div>
-                <p className="text-xs font-bold text-white leading-tight">Salem Silk Sarees</p>
-                <p className="text-[10px] text-fuchsia-300">Pure Zari & Handloom</p>
+                <p className="text-xs font-bold text-white leading-tight">Clothes & Handloom</p>
+                <p className="text-[10px] text-fuchsia-300">Shirt • Saree • Pant • Vesti</p>
               </div>
             </div>
           </div>
@@ -398,11 +410,11 @@ export default function LoginPage() {
           <div className="absolute top-28 right-6 animate-badge-float-2">
             <div className="px-4 py-2.5 rounded-2xl bg-[#0c1a16]/80 border border-emerald-500/30 text-white shadow-xl shadow-emerald-950/50 backdrop-blur-xl flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-xl cocopeat-gradient flex items-center justify-center text-white text-xs shadow-md">
-                🌿
+                🥥
               </span>
               <div>
-                <p className="text-xs font-bold text-white leading-tight">Organic Cocopeat</p>
-                <p className="text-[10px] text-emerald-300">RO Washed & Low EC</p>
+                <p className="text-xs font-bold text-white leading-tight">Coconut Products</p>
+                <p className="text-[10px] text-emerald-300">Cocopeat • Oil • Scrubbers</p>
               </div>
             </div>
           </div>
@@ -474,7 +486,7 @@ export default function LoginPage() {
                 <div className="flex items-center justify-center gap-2 mt-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   <p className="text-[11px] text-gray-400 uppercase tracking-widest font-semibold">
-                    {mode === 'login' ? 'Luxury Sarees & Pure Cocopeat' : 'Secure Account Verification'}
+                    {mode === 'login' ? 'Clothes & Coconut Products' : 'Secure Account Verification'}
                   </p>
                 </div>
               </motion.div>

@@ -19,19 +19,21 @@ import {
   TrendingUp,
   Tag,
   CheckCircle2,
-  Clock
+  Clock,
+  Layers
 } from 'lucide-react'
 import { useCartStore } from '@/store/cart'
 import CartDrawer from '@/components/cart/CartDrawer'
 import { useSession, signOut } from 'next-auth/react'
+import { STORE_CATEGORIES, CLOTHES_SUBCATEGORIES, COCONUT_SUBCATEGORIES } from '@/lib/constants'
 
 const trendingKeywords = [
-  { label: 'Silk Sarees', path: '/clothes?subcategory=silk', icon: '👗' },
-  { label: 'Kanchipuram Silk', path: '/clothes?search=kanchipuram', icon: '✨' },
-  { label: 'Cotton Daily Wear', path: '/clothes?subcategory=cotton', icon: '🌸' },
-  { label: 'Cocopeat 5kg Block', path: '/coconut-products?subcategory=5kg', icon: '🌱' },
-  { label: 'Cocopeat 10kg Nursery', path: '/coconut-products?subcategory=10kg', icon: '🌿' },
-  { label: 'Farm Grade Coir 20kg', path: '/coconut-products?subcategory=20kg', icon: '🚜' },
+  { label: 'Silk Sarees', path: '/clothes?subcategory=saree', icon: '✨' },
+  { label: 'Cotton Shirts', path: '/clothes?subcategory=shirt', icon: '👔' },
+  { label: 'Traditional Vestis / Dhotis', path: '/clothes?subcategory=vesti', icon: '🥻' },
+  { label: 'Cocopeat Bricks 5kg', path: '/coconut-products?subcategory=cocopeat-bricks', icon: '🧱' },
+  { label: 'Cold Pressed Coconut Oil', path: '/coconut-products?subcategory=coconut-oil', icon: '🪔' },
+  { label: 'Eco Coir Scrubbers', path: '/coconut-products?subcategory=coconut-scrubber', icon: '🧽' },
 ]
 
 export default function Header() {
@@ -44,9 +46,13 @@ export default function Header() {
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [isAccountOpen, setIsAccountOpen] = useState(false)
   const [isClient, setIsClient] = useState(false)
+  const [clothesDropdownOpen, setClothesDropdownOpen] = useState(false)
+  const [coconutDropdownOpen, setCoconutDropdownOpen] = useState(false)
   
   const searchContainerRef = useRef<HTMLDivElement>(null)
   const accountRef = useRef<HTMLDivElement>(null)
+  const clothesRef = useRef<HTMLDivElement>(null)
+  const coconutRef = useRef<HTMLDivElement>(null)
 
   const { getItemCount, openCart } = useCartStore()
   const itemCount = getItemCount()
@@ -67,6 +73,12 @@ export default function Header() {
       if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
         setIsAccountOpen(false)
       }
+      if (clothesRef.current && !clothesRef.current.contains(e.target as Node)) {
+        setClothesDropdownOpen(false)
+      }
+      if (coconutRef.current && !coconutRef.current.contains(e.target as Node)) {
+        setCoconutDropdownOpen(false)
+      }
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
@@ -79,9 +91,8 @@ export default function Header() {
     setShowSuggestions(false)
     setIsSearchOpen(false)
 
-    // Intelligently route based on keywords
     const lower = query.toLowerCase()
-    if (lower.includes('coco') || lower.includes('peat') || lower.includes('coir') || lower.includes('soil')) {
+    if (lower.includes('coco') || lower.includes('peat') || lower.includes('oil') || lower.includes('scrub') || lower.includes('brick')) {
       router.push(`/coconut-products?search=${encodeURIComponent(query)}`)
     } else {
       router.push(`/clothes?search=${encodeURIComponent(query)}`)
@@ -90,49 +101,49 @@ export default function Header() {
 
   return (
     <>
-      {/* 1. ULTRA-LUXURY TOP PROMO BAR */}
+      {/* 1. TOP ANNOUNCEMENT BAR */}
       <div className="bg-[#0c0817] text-stone-200 px-3 sm:px-4 py-2 text-xs font-medium tracking-wide border-b border-white/5 relative z-50">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
-            <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px] tracking-wider uppercase border border-amber-400/30 animate-pulse">
-              <Sparkles className="w-3 h-3" /> Special Offer
+            <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px] tracking-wider uppercase border border-amber-400/30">
+              <Sparkles className="w-3 h-3" /> Salem Direct
             </span>
             <span className="text-stone-300 text-xs truncate">
-              Use code <strong className="text-amber-300 font-mono tracking-wider">WELCOME10</strong> for 10% OFF • Free Pan-India Delivery on orders above ₹999
+              Clothes (Shirt, Saree, Pant, Vesti) & Natural Coconut Products — Pan-India Delivery
             </span>
           </div>
 
           <div className="hidden md:flex items-center gap-5 text-[11px] text-stone-400 flex-shrink-0">
             <span className="flex items-center gap-1 text-emerald-400 font-medium">
-              <CheckCircle2 className="w-3 h-3" /> 100% Genuine Handloom & RO Coir
+              <ShieldCheck className="w-3.5 h-3.5" /> 100% Genuine Guaranteed
             </span>
-            <span>•</span>
-            <a 
-              href="tel:6374966736" 
-              className="hover:text-amber-300 transition-colors flex items-center gap-1 font-semibold text-stone-300"
+            <a
+              href="https://wa.me/916374966736"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 text-stone-300 hover:text-white transition-colors"
             >
-              <Phone className="w-3 h-3 text-amber-400" /> Support: +91 6374966736
+              <Phone className="w-3 h-3 text-emerald-400" />
+              <span>+91 6374966736</span>
             </a>
-            <span>•</span>
-            <span className="text-stone-300">Salem, Tamil Nadu</span>
           </div>
         </div>
       </div>
 
-      {/* 2. MAIN STICKY E-COMMERCE HEADER */}
+      {/* 2. MAIN NAVIGATION HEADER */}
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 left-0 right-0 z-40 transition-all duration-300 ${
           isScrolled
-            ? 'bg-white/95 backdrop-blur-2xl border-b border-stone-200/90 shadow-[0_10px_35px_-10px_rgba(0,0,0,0.08)] py-2.5 sm:py-3'
-            : 'bg-white/90 backdrop-blur-xl border-b border-stone-200/60 py-3 sm:py-4'
+            ? 'bg-white/95 backdrop-blur-xl shadow-md py-2.5 border-b border-stone-200/80'
+            : 'bg-white/90 backdrop-blur-md py-3.5 border-b border-stone-100'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4 lg:gap-8">
             
-            {/* Brand Logo & Tagline */}
+            {/* Brand Logo */}
             <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden shadow-md group-hover:shadow-xl group-hover:scale-105 transition-all bg-white border border-stone-200/80 p-0.5 flex items-center justify-center">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl overflow-hidden shadow-md group-hover:shadow-xl group-hover:scale-105 transition-all bg-white border border-stone-200/80 p-0.5 flex items-center justify-center">
                 <img 
                   src="/logo.jpg" 
                   alt="DRS TRADERS" 
@@ -140,11 +151,11 @@ export default function Header() {
                 />
               </div>
               <div>
-                <div className="font-serif font-extrabold text-xl sm:text-2xl leading-none text-stone-900 tracking-tight flex items-center gap-1.5 group-hover:text-fuchsia-900 transition-colors">
-                  <span>DRS TRADERS</span>
+                <div className="font-serif font-extrabold text-xl sm:text-2xl leading-none text-stone-900 tracking-tight group-hover:text-fuchsia-900 transition-colors">
+                  DRS TRADERS
                 </div>
                 <div className="text-[10px] uppercase tracking-widest text-amber-700 font-bold leading-none mt-1">
-                  Salem Handloom & Cocopeat
+                  Clothes & Coconut Products
                 </div>
               </div>
             </Link>
@@ -164,7 +175,7 @@ export default function Header() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onFocus={() => setShowSuggestions(true)}
-                    placeholder="Search silk sarees, cotton daily wear, cocopeat blocks..."
+                    placeholder="Search Shirt, Saree, Pant, Vesti, Cocopeat Bricks, Coconut Oil..."
                     className="w-full pl-11 pr-24 py-2.5 rounded-full bg-stone-100/90 border border-stone-200/90 focus:bg-white focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20 focus:border-fuchsia-600 text-stone-900 placeholder-stone-400 text-xs sm:text-sm font-medium transition-all shadow-inner"
                   />
                   <Search className="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -184,7 +195,7 @@ export default function Header() {
                   <div className="p-4 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
                     <span className="text-xs font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
                       <TrendingUp className="w-3.5 h-3.5 text-fuchsia-600" />
-                      Popular & Trending Searches
+                      Popular Categories
                     </span>
                     <span className="text-[11px] text-stone-400">Direct From Salem</span>
                   </div>
@@ -204,14 +215,14 @@ export default function Header() {
                   </div>
 
                   <div className="p-3 border-t border-stone-100 bg-purple-50/30 flex items-center justify-between text-xs">
-                    <span className="text-stone-500">Need personal shopping help?</span>
+                    <span className="text-stone-500">Need order or custom quote assistance?</span>
                     <a
                       href="https://wa.me/916374966736"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-bold text-emerald-700 hover:underline flex items-center gap-1"
                     >
-                      <span>Chat on WhatsApp</span>
+                      <span>WhatsApp Us</span>
                       <ArrowRight className="w-3 h-3" />
                     </a>
                   </div>
@@ -230,7 +241,7 @@ export default function Header() {
                 <Search className="w-4 h-4" />
               </button>
 
-              {/* Track Order Pill */}
+              {/* Track Order */}
               <Link
                 href="/track-order"
                 className="hidden lg:flex items-center gap-1.5 px-4 py-2 rounded-2xl text-stone-700 hover:text-stone-900 bg-stone-50 hover:bg-stone-100 text-xs font-semibold transition-all border border-stone-200/80 shadow-xs"
@@ -239,14 +250,14 @@ export default function Header() {
                 <span>Track Order</span>
               </Link>
 
-              {/* Account Dropdown */}
+              {/* User Account / Admin */}
               <div ref={accountRef} className="relative">
                 {session ? (
                   <button
                     onClick={() => setIsAccountOpen(!isAccountOpen)}
                     className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-semibold border border-purple-200/60 transition-all"
                   >
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-purple-600 to-amber-500 text-white font-bold flex items-center justify-center text-[10px] shadow-xs">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-purple-600 to-amber-500 text-white font-bold flex items-center justify-center text-[10px]">
                       {(session.user as any)?.name?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
                     <span className="hidden sm:inline truncate max-w-[90px]">
@@ -264,12 +275,21 @@ export default function Header() {
                   </Link>
                 )}
 
-                {/* Account Popover Menu */}
+                {/* Account Menu */}
                 {isAccountOpen && session && (
                   <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-3xl border border-stone-200/80 shadow-2xl p-2 z-50 animate-scale-in">
                     <div className="p-3 border-b border-stone-100">
-                      <p className="text-xs font-bold text-stone-900 truncate">{(session.user as any)?.name}</p>
-                      <p className="text-[11px] text-stone-400 truncate">{(session.user as any)?.email}</p>
+                      <p className="text-xs font-bold text-stone-900 truncate">
+                        {(session.user as any)?.name || 'Valued Customer'}
+                      </p>
+                      <p className="text-[11px] text-stone-500 truncate">
+                        {(session.user as any)?.email}
+                      </p>
+                      {(session.user as any)?.role === 'admin' && (
+                        <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                          Store Admin
+                        </span>
+                      )}
                     </div>
 
                     <div className="py-1">
@@ -277,26 +297,19 @@ export default function Header() {
                         <Link
                           href="/admin"
                           onClick={() => setIsAccountOpen(false)}
-                          className="flex items-center gap-2.5 p-2.5 rounded-2xl hover:bg-purple-50 text-purple-900 text-xs font-bold transition-colors"
+                          className="flex items-center gap-2.5 p-2.5 rounded-2xl hover:bg-purple-50 text-purple-700 text-xs font-semibold transition-colors"
                         >
-                          <ShieldCheck className="w-4 h-4 text-purple-600" />
+                          <ShieldCheck className="w-4 h-4" />
                           <span>Admin Console</span>
                         </Link>
                       )}
-                      <Link
-                        href="/account"
-                        onClick={() => setIsAccountOpen(false)}
-                        className="flex items-center gap-2.5 p-2.5 rounded-2xl hover:bg-stone-50 text-stone-700 text-xs font-medium transition-colors"
-                      >
-                        <User className="w-4 h-4 text-stone-400" />
-                        <span>My Profile & Orders</span>
-                      </Link>
+
                       <Link
                         href="/track-order"
                         onClick={() => setIsAccountOpen(false)}
                         className="flex items-center gap-2.5 p-2.5 rounded-2xl hover:bg-stone-50 text-stone-700 text-xs font-medium transition-colors"
                       >
-                        <Package className="w-4 h-4 text-stone-400" />
+                        <Package className="w-4 h-4" />
                         <span>Track Ongoing Shipment</span>
                       </Link>
                     </div>
@@ -314,7 +327,7 @@ export default function Header() {
                 )}
               </div>
 
-              {/* Shopping Bag Button with Animated Jewel Badge */}
+              {/* Shopping Bag */}
               <button
                 onClick={openCart}
                 className="relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-2xl bg-stone-950 hover:bg-fuchsia-950 text-white transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0"
@@ -333,7 +346,7 @@ export default function Header() {
                 </span>
               </button>
 
-              {/* Mobile Hamburger Button */}
+              {/* Mobile Menu Toggle */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 className="md:hidden p-2 rounded-2xl hover:bg-stone-100 text-stone-800 transition-colors border border-stone-200"
@@ -352,7 +365,7 @@ export default function Header() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search sarees, cotton wear, cocopeat..."
+                  placeholder="Search Shirt, Saree, Pant, Vesti, Cocopeat..."
                   className="w-full pl-10 pr-20 py-2.5 bg-stone-50 border border-stone-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20 text-xs font-medium"
                   autoFocus
                 />
@@ -368,78 +381,155 @@ export default function Header() {
           )}
         </div>
 
-        {/* 3. SECONDARY CATEGORY STRIP (Desktop Navigation) */}
-        <div className="hidden md:block border-t border-stone-100/80 mt-2.5 pt-2">
+        {/* 3. DEDICATED CATEGORIES BAR (Desktop) */}
+        <div className="hidden md:block border-t border-stone-100/90 mt-2.5 pt-2">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav className="flex items-center justify-between text-xs font-semibold">
-              <div className="flex items-center gap-6">
-                <Link
-                  href="/clothes"
-                  className="flex items-center gap-1.5 text-stone-800 hover:text-fuchsia-900 transition-colors py-1 group"
+              <div className="flex items-center gap-8">
+                
+                {/* 1. CLOTHES MEGA MENU */}
+                <div 
+                  ref={clothesRef}
+                  className="relative group"
+                  onMouseEnter={() => setClothesDropdownOpen(true)}
+                  onMouseLeave={() => setClothesDropdownOpen(false)}
                 >
-                  <span>👗 All Clothes & Sarees</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-purple-100 text-purple-800 font-bold group-hover:bg-purple-200">
-                    Hot
-                  </span>
-                </Link>
+                  <Link
+                    href="/clothes"
+                    className="flex items-center gap-1.5 text-stone-800 hover:text-fuchsia-900 transition-colors py-1 group-hover:text-fuchsia-900"
+                  >
+                    <span>👗 Clothes</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-stone-400 group-hover:text-fuchsia-900 transition-transform group-hover:rotate-180" />
+                  </Link>
 
-                <Link
-                  href="/clothes?subcategory=silk"
-                  className="text-stone-600 hover:text-fuchsia-900 transition-colors py-1"
-                >
-                  ✨ Pure Silk Sarees
-                </Link>
+                  {/* Dropdown */}
+                  {clothesDropdownOpen && (
+                    <div className="absolute left-0 top-full pt-1.5 w-64 z-50">
+                      <div className="bg-white rounded-3xl border border-stone-200/90 shadow-2xl p-3 animate-scale-in">
+                        <div className="pb-2 mb-2 border-b border-stone-100 flex items-center justify-between">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
+                            Clothes Subcategories
+                          </span>
+                          <Link href="/clothes" className="text-[10px] font-bold text-stone-400 hover:text-stone-700">
+                            View All →
+                          </Link>
+                        </div>
+                        <div className="space-y-1">
+                          {CLOTHES_SUBCATEGORIES.map((sub) => (
+                            <Link
+                              key={sub.id}
+                              href={`/clothes?subcategory=${sub.slug}`}
+                              onClick={() => setClothesDropdownOpen(false)}
+                              className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-purple-50 text-stone-700 hover:text-purple-900 transition-colors"
+                            >
+                              <span className="text-base">{sub.icon}</span>
+                              <div>
+                                <p className="font-semibold text-xs text-stone-900">{sub.name}</p>
+                                <p className="text-[10px] text-stone-500 leading-tight">{sub.desc}</p>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
-                <Link
-                  href="/clothes?subcategory=cotton"
-                  className="text-stone-600 hover:text-fuchsia-900 transition-colors py-1"
-                >
-                  🌸 Soft Cotton Daily Wear
-                </Link>
+                {/* Subcategory Direct Shortcuts: Shirt, Saree, Pant, Vesti */}
+                <div className="flex items-center gap-4 text-stone-600">
+                  <Link href="/clothes?subcategory=shirt" className="hover:text-fuchsia-900 transition-colors">
+                    👔 Shirt
+                  </Link>
+                  <Link href="/clothes?subcategory=saree" className="hover:text-fuchsia-900 transition-colors">
+                    ✨ Saree
+                  </Link>
+                  <Link href="/clothes?subcategory=pant" className="hover:text-fuchsia-900 transition-colors">
+                    👖 Pant
+                  </Link>
+                  <Link href="/clothes?subcategory=vesti" className="hover:text-fuchsia-900 transition-colors">
+                    🥻 Vesti
+                  </Link>
+                </div>
 
-                <Link
-                  href="/coconut-products"
-                  className="flex items-center gap-1.5 text-stone-800 hover:text-emerald-800 transition-colors py-1 group"
-                >
-                  <span>🌿 Coconut Products</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-800 font-bold group-hover:bg-emerald-200">
-                    Organic
-                  </span>
-                </Link>
+                <div className="h-4 w-px bg-stone-200" />
 
-                <Link
-                  href="/coconut-products?subcategory=5kg"
-                  className="text-stone-600 hover:text-emerald-800 transition-colors py-1"
+                {/* 2. COCONUT PRODUCTS MEGA MENU */}
+                <div 
+                  ref={coconutRef}
+                  className="relative group"
+                  onMouseEnter={() => setCoconutDropdownOpen(true)}
+                  onMouseLeave={() => setCoconutDropdownOpen(false)}
                 >
-                  🧱 5kg & 10kg Blocks
-                </Link>
+                  <Link
+                    href="/coconut-products"
+                    className="flex items-center gap-1.5 text-stone-800 hover:text-emerald-800 transition-colors py-1 group-hover:text-emerald-800"
+                  >
+                    <span>🥥 Coconut Products</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-stone-400 group-hover:text-emerald-800 transition-transform group-hover:rotate-180" />
+                  </Link>
 
-                <Link
-                  href="/clothes?sort=bestseller"
-                  className="text-stone-600 hover:text-stone-900 transition-colors py-1 flex items-center gap-1"
-                >
-                  <Tag className="w-3 h-3 text-amber-500" />
-                  <span>Best Sellers</span>
-                </Link>
+                  {/* Dropdown */}
+                  {coconutDropdownOpen && (
+                    <div className="absolute left-0 top-full pt-1.5 w-72 z-50">
+                      <div className="bg-white rounded-3xl border border-stone-200/90 shadow-2xl p-3 animate-scale-in">
+                        <div className="pb-2 mb-2 border-b border-stone-100 flex items-center justify-between">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                            Coconut Subcategories
+                          </span>
+                          <Link href="/coconut-products" className="text-[10px] font-bold text-stone-400 hover:text-stone-700">
+                            View All →
+                          </Link>
+                        </div>
+                        <div className="space-y-1">
+                          {COCONUT_SUBCATEGORIES.map((sub) => (
+                            <Link
+                              key={sub.id}
+                              href={`/coconut-products?subcategory=${sub.slug}`}
+                              onClick={() => setCoconutDropdownOpen(false)}
+                              className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-emerald-50 text-stone-700 hover:text-emerald-900 transition-colors"
+                            >
+                              <span className="text-base">{sub.icon}</span>
+                              <div>
+                                <p className="font-semibold text-xs text-stone-900">{sub.name}</p>
+                                <p className="text-[10px] text-stone-500 leading-tight">{sub.desc}</p>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Subcategory Direct Shortcuts: Cocopeat Bricks, Powder, Coconut, Oil, Scrubber */}
+                <div className="hidden lg:flex items-center gap-4 text-stone-600">
+                  <Link href="/coconut-products?subcategory=cocopeat-bricks" className="hover:text-emerald-800 transition-colors">
+                    🧱 Cocopeat Bricks
+                  </Link>
+                  <Link href="/coconut-products?subcategory=cocopeat-powder" className="hover:text-emerald-800 transition-colors">
+                    🌱 Cocopeat Powder
+                  </Link>
+                  <Link href="/coconut-products?subcategory=coconut" className="hover:text-emerald-800 transition-colors">
+                    🥥 Coconut
+                  </Link>
+                  <Link href="/coconut-products?subcategory=coconut-oil" className="hover:text-emerald-800 transition-colors">
+                    🪔 Coconut Oil
+                  </Link>
+                  <Link href="/coconut-products?subcategory=coconut-scrubber" className="hover:text-emerald-800 transition-colors">
+                    🧽 Scrubber
+                  </Link>
+                </div>
               </div>
 
-              <div className="flex items-center gap-4 text-stone-500">
-                <Link href="/about" className="hover:text-stone-900 transition-colors">
-                  About DRS
-                </Link>
-                <span>•</span>
-                <Link href="/contact" className="hover:text-stone-900 transition-colors">
-                  Contact
-                </Link>
-                <span>•</span>
+              {/* Direct Support & Trust badge */}
+              <div className="flex items-center gap-3">
                 <a
                   href="https://wa.me/916374966736"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-emerald-600 font-bold hover:text-emerald-700"
+                  className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 hover:bg-emerald-100 transition-colors"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  WhatsApp Direct
+                  <span>💬 WhatsApp Help</span>
                 </a>
               </div>
             </nav>
@@ -448,82 +538,120 @@ export default function Header() {
 
         {/* 4. MOBILE DRAWER NAVIGATION */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-stone-200/80 bg-white/95 backdrop-blur-2xl px-5 py-5 shadow-2xl animate-slide-up">
-            <nav className="flex flex-col gap-2">
-              <Link
-                href="/"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 p-3 rounded-2xl hover:bg-stone-50 text-stone-900 font-semibold text-sm"
-              >
-                🏠 Home
-              </Link>
-              <Link
+          <div className="md:hidden border-t border-stone-200 bg-white/98 backdrop-blur-2xl px-4 py-5 space-y-4 animate-slide-up shadow-2xl max-h-[80vh] overflow-y-auto">
+            {/* Clothes Section */}
+            <div className="rounded-3xl bg-purple-50/50 p-4 border border-purple-100">
+              <Link 
                 href="/clothes"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-2xl bg-purple-50/60 text-purple-950 font-bold text-sm"
+                className="flex items-center justify-between font-bold text-sm text-purple-950 mb-3"
               >
-                <span>👗 Clothes & Silk Sarees</span>
-                <span className="text-[10px] px-2 py-0.5 bg-purple-200/60 rounded-full font-bold">Catalog</span>
+                <span className="flex items-center gap-2">👗 Clothes (All)</span>
+                <span className="text-xs text-purple-700 font-semibold">View All →</span>
               </Link>
-              <Link
+              <div className="grid grid-cols-2 gap-2">
+                {CLOTHES_SUBCATEGORIES.map((sub) => (
+                  <Link
+                    key={sub.id}
+                    href={`/clothes?subcategory=${sub.slug}`}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 p-2.5 rounded-2xl bg-white text-stone-800 text-xs font-semibold shadow-xs border border-purple-100/60 hover:bg-purple-100 transition-colors"
+                  >
+                    <span>{sub.icon}</span>
+                    <span>{sub.name}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Coconut Products Section */}
+            <div className="rounded-3xl bg-emerald-50/50 p-4 border border-emerald-100">
+              <Link 
                 href="/coconut-products"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/60 text-emerald-950 font-bold text-sm"
+                className="flex items-center justify-between font-bold text-sm text-emerald-950 mb-3"
               >
-                <span>🌿 Coconut & Cocopeat</span>
-                <span className="text-[10px] px-2 py-0.5 bg-emerald-200/60 rounded-full font-bold">Organic</span>
+                <span className="flex items-center gap-2">🥥 Coconut Products (All)</span>
+                <span className="text-xs text-emerald-700 font-semibold">View All →</span>
               </Link>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {COCONUT_SUBCATEGORIES.map((sub) => (
+                  <Link
+                    key={sub.id}
+                    href={`/coconut-products?subcategory=${sub.slug}`}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 p-2.5 rounded-2xl bg-white text-stone-800 text-xs font-semibold shadow-xs border border-emerald-100/60 hover:bg-emerald-100 transition-colors"
+                  >
+                    <span>{sub.icon}</span>
+                    <span>{sub.name}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* General Links */}
+            <div className="space-y-1 pt-2 border-t border-stone-100">
               <Link
                 href="/track-order"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 p-3 rounded-2xl hover:bg-stone-50 text-stone-800 font-medium text-sm"
+                className="flex items-center gap-2.5 p-3 rounded-2xl text-stone-800 font-medium text-xs hover:bg-stone-50 transition-colors"
               >
-                <Package className="w-4 h-4 text-stone-500" /> Track Ongoing Order
-              </Link>
-              <Link
-                href={session ? (session.user as any)?.role === 'admin' ? '/admin' : '/account' : '/login'}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 p-3 rounded-2xl hover:bg-stone-50 text-stone-800 font-medium text-sm"
-              >
-                <User className="w-4 h-4 text-stone-500" /> 
-                {session ? (session.user as any)?.name || 'My Account' : 'Sign In / Register'}
-              </Link>
-              <Link
-                href="/about"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 p-3 rounded-2xl hover:bg-stone-50 text-stone-800 font-medium text-sm"
-              >
-                About DRS TRADERS
-              </Link>
-              <Link
-                href="/contact"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 p-3 rounded-2xl hover:bg-stone-50 text-stone-800 font-medium text-sm"
-              >
-                Contact & Salem Location
+                <Package className="w-4 h-4 text-fuchsia-600" />
+                <span>Track Order</span>
               </Link>
 
-              <div className="pt-3 mt-2 border-t border-stone-100 flex flex-col gap-2">
-                <a
-                  href="tel:6374966736"
-                  className="flex items-center justify-center gap-2 p-3 rounded-2xl bg-stone-900 text-white font-bold text-xs shadow-sm"
+              {session ? (
+                <>
+                  {(session.user as any)?.role === 'admin' && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex items-center gap-2.5 p-3 rounded-2xl bg-purple-100/70 text-purple-900 font-bold text-xs"
+                    >
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>Admin Management Console</span>
+                    </Link>
+                  )}
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false)
+                      signOut({ callbackUrl: '/' })
+                    }}
+                    className="w-full flex items-center gap-2.5 p-3 rounded-2xl text-rose-600 font-semibold text-xs hover:bg-rose-50 transition-colors text-left"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out ({(session.user as any)?.email})</span>
+                  </button>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 p-3 rounded-2xl text-stone-800 font-bold text-xs hover:bg-stone-50 transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5 text-amber-400" /> Call Owner: +91 6374966736
-                </a>
-                <a
-                  href="https://wa.me/916374966736"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-sm"
-                >
-                  <span>Chat on WhatsApp (+91 6374966736)</span>
-                </a>
-              </div>
-            </nav>
+                  <User className="w-4 h-4 text-stone-500" />
+                  <span>Customer Login / Register</span>
+                </Link>
+              )}
+            </div>
+
+            {/* Direct Contact Footer */}
+            <div className="pt-3 border-t border-stone-100">
+              <a
+                href="https://wa.me/916374966736"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center justify-center gap-2 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-md"
+              >
+                <Phone className="w-4 h-4" />
+                <span>Chat on WhatsApp: +91 6374966736</span>
+              </a>
+            </div>
           </div>
         )}
       </header>
 
+      {/* Slide-out Cart Drawer */}
       <CartDrawer />
     </>
   )

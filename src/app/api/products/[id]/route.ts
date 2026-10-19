@@ -174,7 +174,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       })
     } catch (orderItemErr) {
       try {
-        await prisma.$executeRawUnsafe(`UPDATE "order_items" SET "productId" = NULL WHERE "productId" = ?`, productId)
+        await prisma.$executeRawUnsafe(`UPDATE "order_items" SET "productId" = NULL WHERE "productId" = $1`, productId)
       } catch {}
     }
 
@@ -183,7 +183,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       await prisma.review.deleteMany({ where: { productId } })
     } catch (reviewErr) {
       try {
-        await prisma.$executeRawUnsafe(`DELETE FROM "reviews" WHERE "productId" = ?`, productId)
+        await prisma.$executeRawUnsafe(`DELETE FROM "reviews" WHERE "productId" = $1`, productId)
       } catch {}
     }
 
@@ -192,7 +192,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       await prisma.product.delete({ where: { id: productId } })
     } catch (delErr: any) {
       console.warn('Prisma delete failed, executing direct SQL delete:', delErr)
-      await prisma.$executeRawUnsafe(`DELETE FROM "products" WHERE "id" = ?`, productId)
+      await prisma.$executeRawUnsafe(`DELETE FROM "products" WHERE "id" = $1`, productId)
     }
 
     triggerRevalidation(existing.slug)

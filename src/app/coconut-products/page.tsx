@@ -7,8 +7,8 @@ import { parseJSON } from '@/lib/utils'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Shop Coconut Products — Premium Cocopeat & Coconut Goods Online',
-  description: 'Buy high-quality coconut products & cocopeat blocks online — 5kg, 10kg, 20kg, bulk 50kg. Sourced from Salem, Tamil Nadu. Pan-India delivery, UPI & COD available.',
+  title: 'Shop Coconut Products — Cocopeat Bricks, Powder, Coconut, Oil & Scrubbers',
+  description: 'Buy 100% natural, farm-sourced coconut products from Salem, Tamil Nadu: Cocopeat Bricks, Cocopeat Powder, Fresh Coconuts, Pure Cold-Pressed Coconut Oil & Eco Scrubbers. Pan-India delivery.',
 }
 
 export const dynamic = 'force-dynamic'
@@ -16,31 +16,46 @@ export const revalidate = 0
 
 export default async function CoconutProductsPage({ searchParams }: { searchParams: Record<string, string> }) {
   const where: any = { category: { in: ['coconut_products', 'cocopeat'] }, isActive: true }
+  
   if (searchParams.subcategory) {
     const sub = searchParams.subcategory.toLowerCase()
-    if (sub === 'cocopeat') {
+    
+    if (sub.includes('brick') || sub === 'cocopeat-bricks') {
       where.OR = [
-        { subcategory: { contains: 'cocopeat' } },
-        { subcategory: { in: ['5kg', '10kg', '20kg', 'bulk'] } },
-        { title: { contains: 'cocopeat' } },
-        { category: 'cocopeat' }
+        { subcategory: { contains: 'brick' } },
+        { subcategory: { in: ['5kg', '10kg', '20kg', 'bulk', 'cocopeat-bricks'] } },
+        { title: { contains: 'brick' } },
+        { title: { contains: 'block' } },
       ]
-    } else if (sub === 'coconut_oil') {
+    } else if (sub.includes('powder') || sub === 'cocopeat-powder') {
+      where.OR = [
+        { subcategory: { contains: 'powder' } },
+        { title: { contains: 'powder' } },
+      ]
+    } else if (sub === 'coconut' || sub === 'raw-coconut') {
+      where.OR = [
+        { subcategory: { equals: 'coconut' } },
+        { subcategory: { equals: 'Coconut' } },
+        { title: { contains: 'fresh coconut' } },
+        { title: { contains: 'raw coconut' } },
+        { title: { contains: 'pooja coconut' } },
+      ]
+    } else if (sub.includes('oil') || sub === 'coconut-oil') {
       where.OR = [
         { subcategory: { contains: 'oil' } },
-        { title: { contains: 'oil' } }
+        { title: { contains: 'oil' } },
       ]
-    } else if (sub === 'coir_scrubber') {
+    } else if (sub.includes('scrub') || sub === 'coconut-scrubber') {
       where.OR = [
         { subcategory: { contains: 'scrubber' } },
         { subcategory: { contains: 'coir' } },
         { title: { contains: 'scrubber' } },
-        { title: { contains: 'coir' } }
+        { title: { contains: 'coir' } },
       ]
     } else {
       where.OR = [
         { subcategory: { contains: searchParams.subcategory } },
-        { title: { contains: searchParams.subcategory } }
+        { title: { contains: searchParams.subcategory } },
       ]
     }
   }
@@ -48,6 +63,8 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
   let orderBy: any = { isBestseller: 'desc' }
   if (searchParams.sort === 'price_asc') orderBy = { price: 'asc' }
   if (searchParams.sort === 'price_desc') orderBy = { price: 'desc' }
+  if (searchParams.sort === 'newest') orderBy = { createdAt: 'desc' }
+  if (searchParams.sort === 'rating') orderBy = { rating: 'desc' }
 
   if (searchParams.minPrice) where.price = { ...where.price, gte: parseFloat(searchParams.minPrice) }
   if (searchParams.maxPrice) where.price = { ...where.price, lte: parseFloat(searchParams.maxPrice) }
@@ -61,8 +78,8 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           { description: { contains: searchQuery } },
           { subcategory: { contains: searchQuery } },
           { tags: { contains: searchQuery } },
-        ]
-      }
+        ],
+      },
     ]
   }
 
@@ -74,7 +91,7 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
         OR: [
           { type: 'coconut_products' },
           { type: 'cocopeat' },
-        ]
+        ],
       },
       orderBy: { updatedAt: 'desc' },
     }),
@@ -113,10 +130,12 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
   })))
 
   const filters = [
-    { label: 'All Products', value: '' },
-    { label: 'Cocopeat', value: 'cocopeat' },
-    { label: 'Coconut Oil', value: 'coconut_oil' },
-    { label: 'Coconut Coir Scrubber', value: 'coir_scrubber' },
+    { label: 'All Coconut Products', value: '', icon: '🥥' },
+    { label: 'Cocopeat Bricks', value: 'cocopeat-bricks', icon: '🧱' },
+    { label: 'Cocopeat Powder', value: 'cocopeat-powder', icon: '🌱' },
+    { label: 'Coconut', value: 'coconut', icon: '🥥' },
+    { label: 'Coconut Oil', value: 'coconut-oil', icon: '🪔' },
+    { label: 'Coconut Scrubber', value: 'coconut-scrubber', icon: '🧽' },
   ]
 
   return (
@@ -138,34 +157,69 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
             </div>
           </div>
         ) : (
-          <div className="relative h-40 sm:h-56 overflow-hidden">
-            <div className="absolute inset-0 cocopeat-gradient opacity-90" />
+          <div className="relative h-44 sm:h-60 overflow-hidden bg-gradient-to-r from-emerald-950 via-green-900 to-stone-900">
             <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mb-2">Coconut Products</h1>
-              <p className="text-white/80 text-sm sm:text-base">Sourced from Salem, Tamil Nadu · {parsed.length} products · Pan-India Delivery</p>
+              <span className="text-xs font-bold uppercase tracking-widest text-emerald-300 bg-white/10 px-3 py-1 rounded-full border border-white/20 mb-2">
+                100% Farm Fresh & Organic
+              </span>
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white mb-2">
+                Coconut Products
+              </h1>
+              <p className="text-white/80 text-xs sm:text-sm max-w-xl">
+                Cocopeat Bricks, Cocopeat Powder, Fresh Coconuts, Pure Cold-Pressed Oil & Eco Coir Scrubbers
+              </p>
             </div>
           </div>
         )}
-        <div className="relative z-40 bg-white border-b border-gray-100 shadow-sm">
+
+        {/* Filter Navigation Bar */}
+        <div className="sticky top-[69px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex gap-2 overflow-x-auto py-3" style={{ scrollbarWidth: 'none' }}>
-              {filters.map(f => (
-                <a key={f.value} href={f.value ? `/coconut-products?subcategory=${f.value}` : '/coconut-products'}
-                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                    (searchParams.subcategory || '') === f.value ? 'bg-cocopeat-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}>{f.label}</a>
-              ))}
+              {filters.map(f => {
+                const isSelected = (searchParams.subcategory || '') === f.value
+                return (
+                  <a 
+                    key={f.value} 
+                    href={f.value ? `/coconut-products?subcategory=${f.value}` : '/coconut-products'}
+                    className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+                      isSelected 
+                        ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/25 scale-[1.02]' 
+                        : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                    }`}
+                  >
+                    <span>{f.icon}</span>
+                    <span>{f.label}</span>
+                  </a>
+                )
+              })}
             </div>
           </div>
         </div>
+
+        {/* Product Grid Area */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <ProductGrid products={parsed as any} theme="cocopeat" />
-          <div className="mt-12 rounded-2xl overflow-hidden">
-            <div className="cocopeat-gradient p-8 text-white text-center">
-              <h3 className="font-display text-2xl font-bold mb-2">Need Bulk Coconut Products?</h3>
-              <p className="text-white/90 mb-4">We supply cocopeat and coconut products in bulk for farms, nurseries, and businesses across India at competitive wholesale prices.</p>
-              <a href="https://wa.me/916374966736?text=Hi%2C%20I%20need%20bulk%20coconut%20products%20quote" className="inline-flex items-center gap-2 px-6 py-3 bg-white text-green-700 font-semibold rounded-xl hover:bg-green-50 transition-colors">
-                💬 WhatsApp for Bulk Quote
+
+          {/* Wholesale Bulk Order Banner */}
+          <div className="mt-14 rounded-3xl overflow-hidden shadow-xl border border-emerald-900/30">
+            <div className="bg-gradient-to-r from-emerald-950 via-green-900 to-stone-900 p-8 sm:p-10 text-white text-center">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-white/10 px-3 py-1 rounded-full border border-white/20 mb-3 inline-block">
+                Direct Mill Supply
+              </span>
+              <h3 className="font-serif text-2xl sm:text-3xl font-bold mb-3">
+                Need Bulk Cocopeat or Coconut Products?
+              </h3>
+              <p className="text-white/85 text-sm max-w-xl mx-auto mb-6">
+                We supply container and truckload quantities of cocopeat blocks, loose powder, cold-pressed oil, and scrubbers for commercial farms, nurseries, export, and retail across India.
+              </p>
+              <a 
+                href="https://wa.me/916374966736?text=Hi%20DRS%20TRADERS%2C%20I%20am%20interested%20in%20a%20bulk%20quote%20for%20Coconut%20Products." 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs uppercase tracking-wider rounded-full shadow-lg hover:shadow-xl transition-all"
+              >
+                <span>💬 WhatsApp for Wholesale Quote (+91 6374966736)</span>
               </a>
             </div>
           </div>

@@ -133,8 +133,8 @@ export default function RegisterPage() {
                 👗
               </span>
               <div>
-                <p className="text-xs font-bold text-white leading-tight">Authentic Salem Weaves</p>
-                <p className="text-[10px] text-fuchsia-300">Direct From Master Artisans</p>
+                <p className="text-xs font-bold text-white leading-tight">Clothes & Handloom</p>
+                <p className="text-[10px] text-fuchsia-300">Shirt • Saree • Pant • Vesti</p>
               </div>
             </div>
           </div>
@@ -142,11 +142,11 @@ export default function RegisterPage() {
           <div className="absolute top-32 right-6 animate-float" style={{ animationDelay: '1.5s' }}>
             <div className="px-4 py-2.5 rounded-2xl bg-[#0c1a16]/85 border border-emerald-500/30 text-white shadow-xl shadow-emerald-950/50 backdrop-blur-xl flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-xl cocopeat-gradient flex items-center justify-center text-white text-xs shadow-md">
-                🌿
+                🥥
               </span>
               <div>
-                <p className="text-xs font-bold text-white leading-tight">RO Washed Cocopeat</p>
-                <p className="text-[10px] text-emerald-300">100% Organic Farm Grade</p>
+                <p className="text-xs font-bold text-white leading-tight">Coconut Products</p>
+                <p className="text-[10px] text-emerald-300">Cocopeat • Oil • Scrubbers</p>
               </div>
             </div>
           </div>

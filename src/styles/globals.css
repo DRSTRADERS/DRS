@@ -121,11 +121,11 @@
     @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-stone-300 bg-white/80 backdrop-blur-sm text-stone-800 font-medium rounded-full hover:bg-stone-50 hover:border-stone-400 transition-all duration-300;
   }
 
-  .btn-saree {
+  .btn-saree, .btn-clothes {
     @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 saree-gradient text-white font-medium rounded-full transition-all duration-300 shadow-saree hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.99];
   }
 
-  .btn-cocopeat {
+  .btn-cocopeat, .btn-coconut {
     @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 cocopeat-gradient text-white font-medium rounded-full transition-all duration-300 shadow-cocopeat hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.99];
   }
 

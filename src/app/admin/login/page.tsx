@@ -27,8 +27,7 @@ export default function AdminLoginPage() {
       setError('Invalid admin credentials. Please verify your email/phone and password.')
       setLoading(false)
     } else {
-      router.push('/admin')
-      router.refresh()
+      window.location.href = '/admin'
     }
   }
 

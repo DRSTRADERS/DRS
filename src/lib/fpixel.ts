@@ -1,4 +1,4 @@
-export const FB_PIXEL_ID = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID || '2097969587749730'
+export const FB_PIXEL_ID = (process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID || '2097969587749730').replace(/[^0-9]/g, '')
 
 export const pageview = () => {
   if (typeof window !== 'undefined' && (window as any).fbq) {

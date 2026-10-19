@@ -121,11 +121,11 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
   })))
 
   const filters = [
-    { label: 'All Clothes', value: '' },
-    { label: 'Saree', value: 'saree' },
-    { label: 'Shirt', value: 'shirt' },
-    { label: 'Pant', value: 'pant' },
-    { label: 'Vesti', value: 'vesti' },
+    { label: 'All Clothes', value: '', icon: '👗' },
+    { label: 'Shirt', value: 'shirt', icon: '👔' },
+    { label: 'Saree', value: 'saree', icon: '✨' },
+    { label: 'Pant', value: 'pant', icon: '👖' },
+    { label: 'Vesti', value: 'vesti', icon: '🥻' },
   ]
 
   return (

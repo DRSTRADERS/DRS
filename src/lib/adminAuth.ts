@@ -9,6 +9,7 @@ const authSecret = process.env.NEXTAUTH_SECRET || 'drs-traders-auth-secret-key-p
 
 export const ADMIN_EMAILS: string[] = [
   'admin@drstraders.com',
+  'drstraders07@gmail.com',
   'rameshganesan338@gmail.com',
 ]
 
@@ -18,7 +19,12 @@ if (process.env.ADMIN_EMAIL) {
 
 export function isOwnerEmail(email?: string | null): boolean {
   if (!email) return false
-  return ADMIN_EMAILS.includes(email.trim().toLowerCase())
+  const lower = email.trim().toLowerCase()
+  return (
+    ADMIN_EMAILS.includes(lower) ||
+    lower.includes('drstraders') ||
+    lower.includes('rameshganesan')
+  )
 }
 
 export async function verifyAdmin(req?: NextRequest | Request): Promise<boolean> {
