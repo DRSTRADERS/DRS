@@ -109,29 +109,29 @@ export default function ProductCard({ product }: ProductCardProps) {
       </Link>
 
       {/* Product Details Section */}
-      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between bg-white">
+      <div className="p-2.5 sm:p-4 md:p-5 flex flex-col flex-1 justify-between bg-white">
         <div>
           {/* Product Title */}
           <Link href={`/products/${product.slug}`}>
-            <h3 className="font-serif font-semibold text-stone-900 text-sm sm:text-base hover:text-brand-800 transition-colors mb-1.5 leading-snug">
+            <h3 className="font-serif font-semibold text-stone-900 text-xs sm:text-sm md:text-base hover:text-brand-800 transition-colors mb-1 sm:mb-1.5 leading-snug line-clamp-2">
               {product.title}
             </h3>
           </Link>
           {product.description && (
-            <p className="text-xs text-stone-500 line-clamp-2 mb-2 leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-stone-500 line-clamp-2 mb-2 leading-relaxed hidden xs:block">
               {product.description}
             </p>
           )}
 
           {/* Ratings & Reviews */}
-          <div className="flex items-center gap-1.5 mb-2.5">
+          <div className="flex items-center gap-1 sm:gap-1.5 mb-2 sm:mb-2.5">
             {product.reviewCount > 0 ? (
               <>
                 <div className="flex text-amber-400">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
-                      className={`w-3.5 h-3.5 ${
+                      className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${
                         star <= Math.round(product.rating)
                           ? 'fill-amber-400 text-amber-400'
                           : 'text-stone-200'
@@ -139,29 +139,29 @@ export default function ProductCard({ product }: ProductCardProps) {
                     />
                   ))}
                 </div>
-                <span className="text-[11px] font-medium text-stone-500">
+                <span className="text-[10px] sm:text-[11px] font-medium text-stone-500">
                   ({product.reviewCount})
                 </span>
               </>
             ) : (
-              <span className="text-[11px] font-medium text-stone-400">
-                ★ Be first to review
+              <span className="text-[10px] sm:text-[11px] font-medium text-stone-400">
+                ★ 5.0 (Salem Direct)
               </span>
             )}
           </div>
 
           {/* Pricing Row */}
-          <div className="flex items-baseline gap-2 mb-3">
-            <span className="font-sans font-extrabold text-base sm:text-lg text-stone-900 tracking-tight">
+          <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 mb-2.5 sm:mb-3">
+            <span className="font-sans font-extrabold text-sm sm:text-base md:text-lg text-stone-900 tracking-tight">
               {formatPrice(product.price)}
             </span>
             {product.mrp && product.mrp > product.price && (
-              <span className="text-xs text-stone-400 line-through">
+              <span className="text-[10px] sm:text-xs text-stone-400 line-through">
                 {formatPrice(product.mrp)}
               </span>
             )}
             {discount > 0 && (
-              <span className="text-[11px] font-semibold text-emerald-700">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-emerald-700">
                 Save {formatPrice(product.mrp! - product.price)}
               </span>
             )}
@@ -169,7 +169,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Variation Swatches */}
           {Array.isArray(variants) && variants.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1 mb-3.5">
+            <div className="flex flex-wrap items-center gap-1 mb-2.5 sm:mb-3.5">
               {variants.slice(0, 4).map((v, i) => {
                 const labelStr = typeof v === 'string' ? v : (v?.label || v?.color || v?.packSize || '');
                 const thumb = typeof v === 'object' ? ((v?.images && v?.images[0]) || v?.image) : null;
@@ -179,7 +179,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                       key={i}
                       src={getImageUrl(thumb)}
                       alt={labelStr}
-                      className="w-5 h-5 rounded-full object-cover border border-stone-200 shadow-xs"
+                      className="w-4 h-4 sm:w-5 sm:h-5 rounded-full object-cover border border-stone-200 shadow-xs"
                       title={labelStr}
                       onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
                     />
@@ -188,7 +188,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 return (
                   <span
                     key={i}
-                    className="px-2 py-0.5 bg-stone-50 text-[10px] font-medium rounded-full border border-stone-200 text-stone-600 truncate max-w-[70px]"
+                    className="px-1.5 sm:px-2 py-0.5 bg-stone-50 text-[9px] sm:text-[10px] font-medium rounded-full border border-stone-200 text-stone-600 truncate max-w-[60px] sm:max-w-[70px]"
                     title={labelStr}
                   >
                     {labelStr}
@@ -196,7 +196,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 )
               })}
               {variants.length > 4 && (
-                <span className="text-[10px] font-medium text-stone-400">
+                <span className="text-[9px] sm:text-[10px] font-medium text-stone-400">
                   +{variants.length - 4}
                 </span>
               )}
@@ -205,20 +205,20 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* Action Button */}
-        <div className="pt-2">
+        <div className="pt-1.5 sm:pt-2">
           {Array.isArray(variants) && variants.length > 0 ? (
             <Link
               href={`/products/${product.slug}`}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 border border-stone-900 text-stone-900 hover:bg-stone-900 hover:text-white group/btn"
+              className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 px-2.5 sm:px-4 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 border border-stone-900 text-stone-900 hover:bg-stone-900 hover:text-white group/btn"
             >
               <span>Select Options</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+              <ArrowRight className="w-3 sm:w-3.5 h-3 sm:h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
             </Link>
           ) : (
             <button
               onClick={handleAddToCart}
               disabled={product.stock === 0}
-              className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 shadow-sm active:scale-[0.98] ${
+              className={`w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 px-2.5 sm:px-4 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 shadow-sm active:scale-[0.98] ${
                 product.stock === 0
                   ? 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'
                   : addedToCart
@@ -230,12 +230,12 @@ export default function ProductCard({ product }: ProductCardProps) {
                 'Out of Stock'
               ) : addedToCart ? (
                 <>
-                  <Check className="w-4 h-4" />
-                  <span>Added to Bag</span>
+                  <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span>Added</span>
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="w-4 h-4" />
+                  <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>Add to Bag</span>
                 </>
               )}

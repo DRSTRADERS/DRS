@@ -18,8 +18,8 @@ export default async function HomePage() {
     prisma.product.findMany({
       where: {
         OR: [
-          { category: { in: ['clothes', 'saree', 'Clothes', 'Saree'] } },
-          { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti'] } }
+          { category: { in: ['clothes', 'saree', 'Clothes', 'Saree', 'CLOTHES', 'SAREE'] } },
+          { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti', 'silk', 'cotton', 'designer', 'linen', 'pattu', 'dhoti', 'veshti', 'trouser', 'chinos'] } }
         ],
         isActive: true
       },
@@ -28,7 +28,7 @@ export default async function HomePage() {
     prisma.product.findMany({
       where: {
         OR: [
-          { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat'] } },
+          { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat', 'coconut', 'Coconut', 'COCONUT'] } },
           { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
         ],
         isActive: true

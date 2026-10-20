@@ -17,8 +17,18 @@ export async function GET(req: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1')
 
   const where: any = {}
-  if (category) where.category = category
-  if (subcategory) where.subcategory = subcategory
+  if (category) {
+    let catLower = category.toLowerCase()
+    if (catLower === 'saree') catLower = 'clothes'
+    if (catLower === 'cocopeat') catLower = 'coconut_products'
+    where.OR = [
+      { category: { equals: catLower, mode: 'insensitive' } },
+      { category: { equals: category, mode: 'insensitive' } },
+    ]
+  }
+  if (subcategory) {
+    where.subcategory = { contains: subcategory, mode: 'insensitive' }
+  }
   if (featured === 'true') where.isFeatured = true
   if (bestseller === 'true') where.isBestseller = true
   if (active !== 'false') where.isActive = true

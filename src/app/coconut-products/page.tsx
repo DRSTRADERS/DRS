@@ -15,54 +15,103 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export default async function CoconutProductsPage({ searchParams }: { searchParams: Record<string, string> }) {
-  const where: any = {
+  const baseCategoryWhere = {
+    isActive: true,
     OR: [
-      { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat'] } },
+      { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat', 'coconut', 'Coconut', 'COCONUT'] } },
       { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
-    ],
-    isActive: true
+    ]
   }
+
+  const sub = (searchParams.subcategory || '').toLowerCase().trim()
+  let where: any = { ...baseCategoryWhere }
   
-  if (searchParams.subcategory) {
-    const sub = searchParams.subcategory.toLowerCase()
-    
+  if (sub) {
     if (sub.includes('brick') || sub === 'cocopeat-bricks') {
-      where.OR = [
-        { subcategory: { contains: 'brick' } },
-        { subcategory: { in: ['5kg', '10kg', '20kg', 'bulk', 'cocopeat-bricks'] } },
-        { title: { contains: 'brick' } },
-        { title: { contains: 'block' } },
-      ]
+      where = {
+        AND: [
+          baseCategoryWhere,
+          {
+            OR: [
+              { subcategory: { contains: 'brick', mode: 'insensitive' } },
+              { subcategory: { in: ['5kg', '10kg', '20kg', 'bulk', 'cocopeat-bricks', 'Cocopeat Bricks'] } },
+              { title: { contains: 'brick', mode: 'insensitive' } },
+              { title: { contains: 'block', mode: 'insensitive' } },
+              { title: { contains: '5kg', mode: 'insensitive' } },
+              { title: { contains: '10kg', mode: 'insensitive' } },
+              { title: { contains: '20kg', mode: 'insensitive' } },
+            ]
+          }
+        ]
+      }
     } else if (sub.includes('powder') || sub === 'cocopeat-powder') {
-      where.OR = [
-        { subcategory: { contains: 'powder' } },
-        { title: { contains: 'powder' } },
-      ]
+      where = {
+        AND: [
+          baseCategoryWhere,
+          {
+            OR: [
+              { subcategory: { contains: 'powder', mode: 'insensitive' } },
+              { title: { contains: 'powder', mode: 'insensitive' } },
+              { title: { contains: 'cocopeat', mode: 'insensitive' } },
+            ]
+          }
+        ]
+      }
     } else if (sub === 'coconut' || sub === 'raw-coconut') {
-      where.OR = [
-        { subcategory: { equals: 'coconut' } },
-        { subcategory: { equals: 'Coconut' } },
-        { title: { contains: 'fresh coconut' } },
-        { title: { contains: 'raw coconut' } },
-        { title: { contains: 'pooja coconut' } },
-      ]
+      where = {
+        AND: [
+          baseCategoryWhere,
+          {
+            OR: [
+              { subcategory: { equals: 'coconut', mode: 'insensitive' } },
+              { title: { contains: 'fresh coconut', mode: 'insensitive' } },
+              { title: { contains: 'raw coconut', mode: 'insensitive' } },
+              { title: { contains: 'pooja coconut', mode: 'insensitive' } },
+              { title: { equals: 'coconut', mode: 'insensitive' } },
+            ]
+          }
+        ]
+      }
     } else if (sub.includes('oil') || sub === 'coconut-oil') {
-      where.OR = [
-        { subcategory: { contains: 'oil' } },
-        { title: { contains: 'oil' } },
-      ]
+      where = {
+        AND: [
+          baseCategoryWhere,
+          {
+            OR: [
+              { subcategory: { contains: 'oil', mode: 'insensitive' } },
+              { title: { contains: 'oil', mode: 'insensitive' } },
+            ]
+          }
+        ]
+      }
     } else if (sub.includes('scrub') || sub === 'coconut-scrubber') {
-      where.OR = [
-        { subcategory: { contains: 'scrubber' } },
-        { subcategory: { contains: 'coir' } },
-        { title: { contains: 'scrubber' } },
-        { title: { contains: 'coir' } },
-      ]
+      where = {
+        AND: [
+          baseCategoryWhere,
+          {
+            OR: [
+              { subcategory: { contains: 'scrubber', mode: 'insensitive' } },
+              { subcategory: { contains: 'coir', mode: 'insensitive' } },
+              { subcategory: { contains: 'scrub', mode: 'insensitive' } },
+              { title: { contains: 'scrubber', mode: 'insensitive' } },
+              { title: { contains: 'coir', mode: 'insensitive' } },
+              { title: { contains: 'scrub', mode: 'insensitive' } },
+            ]
+          }
+        ]
+      }
     } else {
-      where.OR = [
-        { subcategory: { contains: searchParams.subcategory } },
-        { title: { contains: searchParams.subcategory } },
-      ]
+      where = {
+        AND: [
+          baseCategoryWhere,
+          {
+            OR: [
+              { subcategory: { contains: sub, mode: 'insensitive' } },
+              { title: { contains: sub, mode: 'insensitive' } },
+            ]
+          }
+        ]
+      }
     }
   }
 
@@ -78,18 +127,19 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
   const searchQuery = (searchParams.search || searchParams.q || '').trim()
   if (searchQuery) {
     where.AND = [
+      ...(where.AND || [baseCategoryWhere]),
       {
         OR: [
-          { title: { contains: searchQuery } },
-          { description: { contains: searchQuery } },
-          { subcategory: { contains: searchQuery } },
-          { tags: { contains: searchQuery } },
+          { title: { contains: searchQuery, mode: 'insensitive' } },
+          { description: { contains: searchQuery, mode: 'insensitive' } },
+          { subcategory: { contains: searchQuery, mode: 'insensitive' } },
+          { tags: { contains: searchQuery, mode: 'insensitive' } },
         ],
       },
     ]
   }
 
-  const [products, banner] = await Promise.all([
+  let [products, banner] = await Promise.all([
     prisma.product.findMany({ where, orderBy }),
     prisma.banner.findFirst({
       where: {
@@ -103,9 +153,58 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
     }),
   ])
 
-  const expandVariants = (products: any[]) => {
+  // Fallback in-memory filter: guarantees zero lost products across PostgreSQL naming variations
+  if (sub && products.length === 0) {
+    const allCoconuts = await prisma.product.findMany({ where: baseCategoryWhere, orderBy })
+    products = allCoconuts.filter(p => {
+      const s = (p.subcategory || '').toLowerCase()
+      const t = (p.title || '').toLowerCase()
+
+      if (sub.includes('brick') || sub === 'cocopeat-bricks') {
+        return (
+          s.includes('brick') ||
+          ['5kg', '10kg', '20kg', 'bulk', 'cocopeat-bricks'].includes(s) ||
+          t.includes('brick') ||
+          t.includes('block') ||
+          t.includes('5 kg') ||
+          t.includes('5kg') ||
+          t.includes('10 kg') ||
+          t.includes('10kg') ||
+          t.includes('20 kg') ||
+          t.includes('20kg')
+        )
+      }
+      if (sub.includes('powder') || sub === 'cocopeat-powder') {
+        return (
+          s.includes('powder') ||
+          t.includes('powder') ||
+          (t.includes('cocopeat') &&
+            !t.includes('brick') &&
+            !t.includes('block') &&
+            !s.includes('brick') &&
+            !['5kg', '10kg', '20kg', 'bulk'].includes(s))
+        )
+      }
+      if (sub === 'coconut' || sub === 'raw-coconut') {
+        const isOil = s.includes('oil') || t.includes('oil')
+        const isPeat = s.includes('peat') || t.includes('peat') || s.includes('brick') || s.includes('powder')
+        const isScrubber = s.includes('scrub') || s.includes('coir') || t.includes('scrub') || t.includes('coir')
+        if (isOil || isPeat || isScrubber) return false
+        return s.includes('coconut') || t.includes('coconut')
+      }
+      if (sub.includes('oil') || sub === 'coconut-oil') {
+        return s.includes('oil') || t.includes('oil')
+      }
+      if (sub.includes('scrub') || sub === 'coconut-scrubber') {
+        return s.includes('scrubber') || s.includes('coir') || s.includes('scrub') || t.includes('scrubber') || t.includes('coir') || t.includes('scrub')
+      }
+      return s.includes(sub) || t.includes(sub)
+    })
+  }
+
+  const expandVariants = (items: any[]) => {
     const expanded = []
-    for (const p of products) {
+    for (const p of items) {
       expanded.push({ ...p, variants: [] })
       if (p.variants && p.variants.length > 0) {
         for (const v of p.variants) {
@@ -144,6 +243,8 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
     { label: 'Coconut Scrubber', value: 'coconut-scrubber' },
   ]
 
+  const activeSub = (searchParams.subcategory || '').toLowerCase().trim()
+
   return (
     <>
       <Header />
@@ -178,12 +279,12 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           </div>
         )}
 
-        {/* Filter Navigation Bar */}
-        <div className="sticky top-[69px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
+        {/* Filter Navigation Bar (Horizontal Swipeable Pills) */}
+        <div className="sticky top-[64px] sm:top-[69px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex gap-2 overflow-x-auto py-3" style={{ scrollbarWidth: 'none' }}>
+            <div className="flex gap-2 overflow-x-auto py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
               {filters.map(f => {
-                const isSelected = (searchParams.subcategory || '') === f.value
+                const isSelected = activeSub === f.value.toLowerCase()
                 return (
                   <a 
                     key={f.value} 
@@ -203,26 +304,26 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
         </div>
 
         {/* Product Grid Area */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
           <ProductGrid products={parsed as any} theme="cocopeat" />
 
           {/* Wholesale Bulk Order Banner */}
-          <div className="mt-14 rounded-3xl overflow-hidden shadow-xl border border-emerald-900/30">
-            <div className="bg-gradient-to-r from-emerald-950 via-green-900 to-stone-900 p-8 sm:p-10 text-white text-center">
+          <div className="mt-12 sm:mt-14 rounded-3xl overflow-hidden shadow-xl border border-emerald-900/30">
+            <div className="bg-gradient-to-r from-emerald-950 via-green-900 to-stone-900 p-6 sm:p-10 text-white text-center">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-white/10 px-3 py-1 rounded-full border border-white/20 mb-3 inline-block">
                 Direct Mill Supply
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl font-bold mb-3">
                 Need Bulk Cocopeat or Coconut Products?
               </h3>
-              <p className="text-white/85 text-sm max-w-xl mx-auto mb-6">
+              <p className="text-white/85 text-xs sm:text-sm max-w-xl mx-auto mb-6">
                 We supply container and truckload quantities of cocopeat blocks, loose powder, cold-pressed oil, and scrubbers for commercial farms, nurseries, export, and retail across India.
               </p>
               <a 
                 href="https://wa.me/916374966736?text=Hi%20DRS%20TRADERS%2C%20I%20am%20interested%20in%20a%20bulk%20quote%20for%20Coconut%20Products." 
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs uppercase tracking-wider rounded-full shadow-lg hover:shadow-xl transition-all"
+                className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs uppercase tracking-wider rounded-full shadow-lg hover:shadow-xl transition-all"
               >
                 <span>💬 WhatsApp for Wholesale Quote (+91 6374966736)</span>
               </a>

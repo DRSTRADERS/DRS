@@ -376,6 +376,50 @@ export default function ProductDetail({ product, related }: Props) {
           </div>
         </div>
       )}
+
+      {/* Mobile Sticky Purchase Action Bar */}
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md px-4 py-2.5 border-t border-stone-200 shadow-2xl flex items-center justify-between gap-3 pb-[max(10px,env(safe-area-inset-bottom))]">
+        <div className="flex flex-col min-w-0">
+          <span className="text-[10px] text-stone-500 uppercase tracking-wider font-semibold">Total Price</span>
+          <span className="font-sans font-extrabold text-base text-stone-900 leading-tight">
+            {formatPrice((selectedVariant?.price || product.price) * quantity)}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 flex-1 max-w-[240px]">
+          <button
+            onClick={handleAddToCart}
+            disabled={(selectedVariant?.stock ?? product.stock) === 0}
+            className={`flex-1 py-2 px-2.5 rounded-full text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-1 ${
+              (selectedVariant?.stock ?? product.stock) === 0
+                ? 'bg-stone-200 text-stone-400'
+                : 'bg-stone-900 text-white active:scale-95'
+            }`}
+          >
+            <ShoppingCart className="w-3.5 h-3.5" />
+            <span>{(selectedVariant?.stock ?? product.stock) === 0 ? 'Out of Stock' : 'Add to Bag'}</span>
+          </button>
+          <Link
+            href={(selectedVariant?.stock ?? product.stock) === 0 ? '#' : "/checkout"}
+            onClick={(e) => {
+              if ((selectedVariant?.stock ?? product.stock) === 0) {
+                e.preventDefault();
+                return;
+              }
+              handleAddToCart();
+            }}
+            className={`flex-1 py-2 px-2.5 rounded-full text-xs font-bold text-center transition-all shadow-sm flex items-center justify-center gap-1 ${
+              (selectedVariant?.stock ?? product.stock) === 0
+                ? 'bg-stone-100 text-stone-300 pointer-events-none'
+                : isSaree
+                ? 'saree-gradient text-white active:scale-95'
+                : 'cocopeat-gradient text-white active:scale-95'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span>Buy Now</span>
+          </Link>
+        </div>
+      </div>
     </div>
   )
 }
