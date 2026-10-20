@@ -14,6 +14,8 @@ import {
 import { prisma } from '@/lib/prisma'
 import { isOwnerEmail } from '@/lib/adminAuth'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(req: NextRequest) {
   try {
     // 1. Authorization: Admin session OR internal API Secret header

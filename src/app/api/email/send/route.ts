@@ -14,6 +14,8 @@ import {
 import { prisma } from '@/lib/prisma'
 import { isOwnerEmail } from '@/lib/adminAuth'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions)

@@ -12,6 +12,8 @@ import {
 } from '@/lib/sms'
 import { isOwnerEmail } from '@/lib/adminAuth'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(req: NextRequest) {
   try {
     // Authorization: Admin session OR internal API Secret
