@@ -215,25 +215,16 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
     <>
       <Header />
       <main className="pt-16 min-h-screen">
-        {/* Full-width Immersive Clothes Hero Banner */}
-        <div className="relative w-full h-[240px] xs:h-[300px] sm:h-[380px] md:h-[440px] lg:h-[480px] overflow-hidden bg-[#1a0528]">
+        {/* Clothes Hero Banner */}
+        <div className="relative w-full h-[180px] xs:h-[220px] sm:h-[280px] md:h-[340px] lg:h-[380px] overflow-hidden bg-[#2a060b]">
           <img 
             src={clothesBanner?.image || '/saree-banner.jpg'} 
             alt={clothesBanner?.title || 'DRS Traders Clothes Collection'} 
-            className="w-full h-full object-cover object-center block transform scale-105 transition-transform duration-1000" 
+            className="w-full h-full object-cover object-center block" 
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20 pointer-events-none" />
-          <div className="absolute inset-0 flex flex-col justify-end items-center text-center p-6 sm:p-10 z-10">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-amber-300 bg-black/60 px-3.5 py-1 rounded-full border border-amber-400/30 backdrop-blur-md mb-2 sm:mb-3 shadow-md">
-              Salem Traditional & Modern Textiles
-            </span>
-            <h1 className="font-serif text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight drop-shadow-md mb-2">
-              Clothes Collection
-            </h1>
-            <p className="text-stone-200 text-xs sm:text-sm max-w-md hidden xs:block mb-3 leading-relaxed">
-              Exquisite pure silk sarees, tailored shirts, comfort daily pants & authentic handloom vestis.
-            </p>
-            <p className="text-white text-[10px] sm:text-xs font-medium bg-black/60 px-4 py-1.5 rounded-full backdrop-blur-md shadow-lg border border-white/20">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute bottom-3 sm:bottom-4 md:bottom-6 left-0 right-0 flex justify-center z-10">
+            <p className="text-white text-[10px] sm:text-xs md:text-sm font-medium bg-black/50 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full backdrop-blur-md shadow-lg border border-white/20">
               {parsed.length} Premium Clothes · Pan-India Express Delivery
             </p>
           </div>

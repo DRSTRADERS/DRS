@@ -87,12 +87,12 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Product Image Frame */}
       <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-stone-50/90 flex-shrink-0 border-b border-stone-100">
-        <div className={`relative w-full ${isClothes ? 'aspect-[9/16] p-0' : 'aspect-square sm:h-56 p-2 sm:p-2.5'} flex items-center justify-center overflow-hidden`}>
+        <div className={`relative w-full ${isClothes ? 'aspect-[9/16]' : 'aspect-square sm:h-56'} flex items-center justify-center p-2 sm:p-2.5`}>
           <img
             src={getImageUrl(images[0] || '')}
             alt={product.title}
             decoding="async"
-            className={`w-full h-full ${isClothes ? 'object-cover object-top' : 'object-contain object-center'} group-hover:scale-105 transition-transform duration-500 ease-out`}
+            className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
             loading="lazy"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = isClothes

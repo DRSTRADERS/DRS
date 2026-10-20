@@ -109,9 +109,9 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       onTouchEnd={handleTouchEnd}
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
-      className="relative w-full h-[60vh] sm:h-[65vh] md:h-[520px] lg:h-[580px] xl:h-[620px] overflow-hidden bg-stone-950 select-none group"
+      className="relative w-full aspect-[2.1/1] sm:aspect-[2.34/1] md:aspect-auto md:h-[500px] lg:h-[560px] xl:h-[620px] overflow-hidden bg-stone-950 select-none group"
     >
-      {/* Background Slides with Ken Burns */}
+      {/* Background Slides */}
       <div className="absolute inset-0">
         {slides.map((s, i) => (
           <div
@@ -120,23 +120,25 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
               i === current ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
             }`}
           >
-            <img
-              src={s.image}
-              alt={s.title || 'DRS Traders'}
-              className={`absolute inset-0 w-full h-full object-cover transform transition-transform duration-[8000ms] ease-out ${
-                i === current ? 'scale-110' : 'scale-100'
-              }`}
-              loading={i === 0 ? 'eager' : 'lazy'}
-              onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/saree-banner.jpg' }}
-            />
+            <Link href={s.cta.href} className="absolute inset-0 block" aria-label={s.title || 'Shop Collection'}>
+              <img
+                src={s.image}
+                alt={s.title || 'DRS Traders'}
+                className={`w-full h-full object-contain sm:object-cover object-center sm:transform sm:transition-transform sm:duration-[8000ms] sm:ease-out ${
+                  i === current ? 'sm:scale-105' : 'sm:scale-100'
+                }`}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/saree-banner.jpg' }}
+              />
+            </Link>
 
-            {/* Gradient Overlay */}
-            <div className={`absolute inset-0 bg-gradient-to-r ${s.gradient}`} />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+            {/* Gradient Overlay - Desktop only to keep mobile banner 100% visible and un-obscured */}
+            <div className={`hidden sm:block absolute inset-0 bg-gradient-to-r ${s.gradient}`} />
+            <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
 
-            {/* Image-only badge */}
+            {/* Image-only badge for desktop */}
             {!s.hasText && s.cta.text && (
-              <div className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 z-20 pointer-events-none">
+              <div className="hidden sm:block absolute bottom-6 left-6 sm:bottom-10 sm:left-10 z-20 pointer-events-none">
                 <span className="inline-flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm text-stone-900 bg-white/95 backdrop-blur-md shadow-xl">
                   {s.cta.text}
                   <ArrowRight className="w-4 h-4" />
@@ -147,9 +149,18 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
         ))}
       </div>
 
-      {/* Hero Content */}
+      {/* Mobile Floating Shop Badge (Clean, non-intrusive) */}
+      {slide.cta.text && (
+        <div className="sm:hidden absolute bottom-2.5 right-3 z-30 pointer-events-none">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-amber-400 text-stone-950 shadow-lg border border-amber-300">
+            {slide.cta.text} <ArrowRight className="w-3 h-3" />
+          </span>
+        </div>
+      )}
+
+      {/* Hero Content (Desktop) */}
       {slide.hasText && (
-        <div className="relative z-20 h-full flex items-center">
+        <div className="hidden sm:flex relative z-20 h-full items-center">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <AnimatePresence mode="wait">
               <motion.div
@@ -249,15 +260,15 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       {slides.length > 1 && (
         <>
           {/* Dots */}
-          <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-30">
+          <div className="absolute bottom-2 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 z-30">
             {slides.map((_, i) => (
               <button
                 key={i}
                 onClick={() => goTo(i)}
                 className={`rounded-full transition-all duration-400 ${
                   i === current
-                    ? 'w-8 h-2 bg-white shadow-md'
-                    : 'w-2 h-2 bg-white/40 hover:bg-white/60'
+                    ? 'w-5 sm:w-8 h-1.5 sm:h-2 bg-amber-400 shadow-md'
+                    : 'w-1.5 sm:w-2 h-1.5 sm:h-2 bg-white/40 hover:bg-white/60'
                 }`}
                 aria-label={`Slide ${i + 1}`}
               />
@@ -267,14 +278,14 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
           {/* Arrows */}
           <button
             onClick={goPrev}
-            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 p-2.5 bg-black/30 hover:bg-black/50 text-white rounded-full backdrop-blur-sm border border-white/10 transition-all opacity-0 group-hover:opacity-100"
+            className="hidden sm:flex absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 p-2.5 bg-black/30 hover:bg-black/50 text-white rounded-full backdrop-blur-sm border border-white/10 transition-all opacity-0 group-hover:opacity-100"
             aria-label="Previous"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             onClick={goNext}
-            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 p-2.5 bg-black/30 hover:bg-black/50 text-white rounded-full backdrop-blur-sm border border-white/10 transition-all opacity-0 group-hover:opacity-100"
+            className="hidden sm:flex absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 p-2.5 bg-black/30 hover:bg-black/50 text-white rounded-full backdrop-blur-sm border border-white/10 transition-all opacity-0 group-hover:opacity-100"
             aria-label="Next"
           >
             <ChevronRight className="w-5 h-5" />
