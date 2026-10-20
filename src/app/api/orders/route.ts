@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { generateOrderId, getDeliveryEstimate, parseJSON } from '@/lib/utils'
-import { sendWhatsAppText, buildOrderConfirmationMessage, buildOwnerAlertMessage } from '@/lib/whatsapp'
+import { generateOrderId, parseJSON } from '@/lib/utils'
+import { notifyOrderPlaced } from '@/lib/notifications'
 import { isOwnerEmail } from '@/lib/adminAuth'
 
 export async function GET(req: NextRequest) {
@@ -172,62 +172,22 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    // 8. Trigger WhatsApp notifications if enabled
-    if (settingsMap.whatsapp_notifications_enabled === 'true') {
-      const addr = body.shippingAddr
-      const itemsSummary = verifiedItems.map(i => `${i.title} x${i.quantity}`).join(', ')
-      const trackingLink = `${process.env.NEXT_PUBLIC_APP_URL}/track-order?orderId=${orderNumber}`
-      const deliveryEstimate = getDeliveryEstimate(settingsMap.shipping_standard_days)
-
-      // Customer notification
-      const customerMsg = buildOrderConfirmationMessage({
-        customerName: body.customerName,
-        orderId: orderNumber,
-        itemsSummary,
-        total: verifiedTotal,
-        city: addr.city,
-        pincode: addr.pincode,
-        deliveryEstimate,
-        trackingLink,
-      })
-
-      const customerResult = await sendWhatsAppText({ to: body.customerPhone, body: customerMsg })
-      await prisma.whatsAppLog.create({
-        data: {
-          orderId: order.id,
-          type: 'customer',
-          template: 'order_confirmation',
-          phone: body.customerPhone,
-          status: customerResult.success ? 'sent' : 'failed',
-          error: customerResult.error,
-        },
-      })
-
-      // Owner notification
-      const ownerMsg = buildOwnerAlertMessage({
-        orderId: orderNumber,
-        customerName: body.customerName,
-        customerPhone: body.customerPhone,
-        itemsSummary,
-        total: verifiedTotal,
-        paymentMode: order.paymentMode,
-        city: addr.city,
-        pincode: addr.pincode,
-      })
-
-      const ownerNumber = settingsMap.whatsapp_owner_number || process.env.OWNER_WHATSAPP || '916374966736'
-      const ownerResult = await sendWhatsAppText({ to: ownerNumber, body: ownerMsg })
-      await prisma.whatsAppLog.create({
-        data: {
-          orderId: order.id,
-          type: 'owner',
-          template: 'owner_alert',
-          phone: ownerNumber,
-          status: ownerResult.success ? 'sent' : 'failed',
-          error: ownerResult.error,
-        },
-      })
-    }
+    // 8. Trigger Multi-Channel Notifications (WhatsApp + SMS + Email) asynchronously
+    notifyOrderPlaced({
+      id: order.id,
+      orderNumber: order.orderNumber,
+      customerName: body.customerName,
+      customerPhone: body.customerPhone,
+      customerEmail: body.customerEmail,
+      shippingAddr: body.shippingAddr,
+      items: verifiedItems,
+      subtotal: verifiedSubtotal,
+      shippingFee: verifiedShippingFee,
+      discount: verifiedDiscount,
+      total: verifiedTotal,
+      paymentMode: order.paymentMode,
+      paymentStatus: order.paymentStatus,
+    }).catch(notifErr => console.error('[Orders API] Notification dispatch error:', notifErr))
 
     return NextResponse.json({ order }, { status: 201 })
   } catch (error: any) {

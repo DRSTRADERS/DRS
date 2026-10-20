@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { sendWhatsAppText, buildShippedMessage, buildOutForDeliveryMessage, buildDeliveredMessage } from '@/lib/whatsapp'
-import { getDeliveryEstimate } from '@/lib/utils'
+import { sendWhatsAppText, buildOutForDeliveryMessage } from '@/lib/whatsapp'
+import { notifyOrderShipped, notifyOrderDelivered } from '@/lib/notifications'
 import { verifyAdmin, isOwnerEmail } from '@/lib/adminAuth'
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
@@ -54,55 +54,26 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     })
   }
 
-  // Send WhatsApp notification
-  if (sendWhatsApp && status) {
-    const settings = await prisma.siteSettings.findMany({
-      where: { key: 'whatsapp_notifications_enabled' },
-    })
-    const enabled = settings[0]?.value === 'true'
-
-    if (enabled) {
-      const trackingLink = `${process.env.NEXT_PUBLIC_APP_URL}/track-order?orderId=${order.orderNumber}`
-      const addr = JSON.parse(order.shippingAddr as string)
-      let msg = ''
-
-      if (status === 'shipped') {
-        msg = buildShippedMessage({
-          customerName: order.customerName,
-          orderId: order.orderNumber,
-          courierName: courierName || 'Our Courier Partner',
-          trackingNumber: trackingNumber || 'N/A',
-          trackingLink,
-          deliveryEstimate: getDeliveryEstimate('5-7'),
-        })
-      } else if (status === 'out_for_delivery') {
-        msg = buildOutForDeliveryMessage({
-          customerName: order.customerName,
-          orderId: order.orderNumber,
-          address: `${addr.city}, ${addr.pincode}`,
-          trackingLink,
-        })
-      } else if (status === 'delivered') {
-        msg = buildDeliveredMessage({
-          customerName: order.customerName,
-          orderId: order.orderNumber,
-          shopLink: process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.com',
-        })
-      }
-
-      if (msg) {
-        const result = await sendWhatsAppText({ to: order.customerPhone, body: msg })
-        await prisma.whatsAppLog.create({
-          data: {
-            orderId: params.id,
-            type: 'customer',
-            template: status,
-            phone: order.customerPhone,
-            status: result.success ? 'sent' : 'failed',
-            error: result.error,
-          },
-        })
-      }
+  // Trigger Multi-Channel Notifications (WhatsApp + SMS + Email)
+  if (status) {
+    if (status === 'shipped') {
+      notifyOrderShipped(order as any, {
+        courierName: courierName || 'Our Courier Partner',
+        trackingNumber: trackingNumber || 'N/A',
+      }).catch(err => console.error('[Orders API] Shipped notification error:', err))
+    } else if (status === 'delivered') {
+      notifyOrderDelivered(order as any).catch(err => console.error('[Orders API] Delivered notification error:', err))
+    } else if (status === 'out_for_delivery') {
+      const trackingLink = `${process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.in'}/track-order?orderId=${order.orderNumber}`
+      let addr = order.shippingAddr as any
+      try { if (typeof addr === 'string') addr = JSON.parse(addr) } catch {}
+      const msg = buildOutForDeliveryMessage({
+        customerName: order.customerName,
+        orderId: order.orderNumber,
+        address: `${addr?.city || ''}, ${addr?.pincode || ''}`,
+        trackingLink,
+      })
+      sendWhatsAppText({ to: order.customerPhone, body: msg }).catch(() => {})
     }
   }
 

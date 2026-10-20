@@ -9,13 +9,29 @@ export default function ContactPage() {
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    await new Promise(r => setTimeout(r, 1000))
-    setSubmitted(true)
-    setLoading(false)
+    setErrorMsg('')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      const data = await res.json()
+      if (res.ok && data.success) {
+        setSubmitted(true)
+      } else {
+        setErrorMsg(data.error || 'Failed to submit. Please reach us directly on WhatsApp.')
+      }
+    } catch (err: any) {
+      setErrorMsg('Network error. Please reach us on WhatsApp or phone.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -88,6 +104,11 @@ export default function ContactPage() {
                   <input required placeholder="Phone / WhatsApp *" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} className="input-field" type="tel" />
                   <input placeholder="Email (optional)" value={form.email} onChange={e => setForm({...form, email: e.target.value})} className="input-field" type="email" />
                   <textarea required placeholder="Your Message *" value={form.message} onChange={e => setForm({...form, message: e.target.value})} rows={4} className="input-field resize-none" />
+                  {errorMsg && (
+                    <div className="p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl">
+                      {errorMsg}
+                    </div>
+                  )}
                   <button type="submit" disabled={loading} className="btn-primary w-full flex items-center justify-center gap-2">
                     {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending...</> : <><Send className="w-4 h-4" /> Send Message</>}
                   </button>

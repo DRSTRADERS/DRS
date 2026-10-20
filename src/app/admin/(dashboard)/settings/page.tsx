@@ -306,7 +306,7 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        {/* Section 4: WhatsApp Engine & Alerts */}
+        {/* Section 4: WhatsApp Automation Engine */}
         <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
           <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
             <div className="w-10 h-10 rounded-2xl bg-emerald-100/70 text-emerald-700 flex items-center justify-center flex-shrink-0">
@@ -314,7 +314,7 @@ export default function AdminSettingsPage() {
             </div>
             <div>
               <h3 className="font-display font-bold text-lg text-gray-900">WhatsApp Automation Engine</h3>
-              <p className="text-xs text-gray-500">Instant order confirmation & dispatch alerts</p>
+              <p className="text-xs text-gray-500">Instant order confirmation & dispatch alerts via Meta Cloud API</p>
             </div>
           </div>
 
@@ -339,6 +339,82 @@ export default function AdminSettingsPage() {
               />
               <p className="text-[11px] text-gray-400 mt-1">
                 New customer orders will immediately ping this WhatsApp number.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Section 5: SMS Notifications Gateway */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-100/70 text-indigo-700 flex items-center justify-center flex-shrink-0">
+              <Phone className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-lg text-gray-900">SMS Notifications Gateway</h3>
+              <p className="text-xs text-gray-500">Order verification OTP & transit SMS (Fast2SMS / Twilio)</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 block">SMS Notifications Status</label>
+              <select
+                {...S('sms_notifications_enabled')}
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-sm transition-all bg-white font-semibold"
+              >
+                <option value="true">Enabled (Dispatch SMS for orders and OTPs)</option>
+                <option value="false">Disabled</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 block">Preferred SMS Route</label>
+              <select
+                {...S('sms_route_preference')}
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-sm transition-all bg-white font-semibold"
+              >
+                <option value="fast2sms">Fast2SMS (India High-Speed Gateway)</option>
+                <option value="twilio">Twilio (Global Telephony)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Section 6: Email Notifications & Receipts */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl bg-purple-100/70 text-purple-700 flex items-center justify-center flex-shrink-0">
+              <Mail className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-lg text-gray-900">Email Notifications & Invoices</h3>
+              <p className="text-xs text-gray-500">HTML receipts, shipping alerts & owner order pings (SMTP / Gmail)</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 block">Email Notifications Status</label>
+              <select
+                {...S('email_notifications_enabled')}
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm transition-all bg-white font-semibold"
+              >
+                <option value="true">Enabled (Send HTML receipts & order alerts)</option>
+                <option value="false">Disabled</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 block">Store Owner Notification Email</label>
+              <input
+                type="email"
+                {...S('owner_email')}
+                placeholder="drstraders07@gmail.com"
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm transition-all bg-white font-mono"
+              />
+              <p className="text-[11px] text-gray-400 mt-1">
+                New customer orders and contact form leads will be delivered to this email inbox.
               </p>
             </div>
           </div>

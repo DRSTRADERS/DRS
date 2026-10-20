@@ -24,7 +24,7 @@ const navItems = [
   { href: '/admin/products', label: 'Product Catalog', icon: Package, badge: 'Inventory' },
   { href: '/admin/orders', label: 'Customer Orders', icon: ShoppingBag, badge: 'Live' },
   { href: '/admin/banners', label: 'Hero Banners', icon: ImageIcon },
-  { href: '/admin/whatsapp', label: 'WhatsApp Alerts', icon: MessageSquare },
+  { href: '/admin/whatsapp', label: 'Alerts & Messages', icon: MessageSquare, badge: 'Multi-Channel' },
   { href: '/admin/settings', label: 'Store Settings', icon: Settings },
 ]
 

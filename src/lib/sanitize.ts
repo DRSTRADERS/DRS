@@ -19,3 +19,5 @@ export function sanitizePlainText(dirty: string): string {
   if (!dirty || typeof dirty !== 'string') return '';
   return DOMPurify.sanitize(dirty, { ALLOWED_TAGS: [] }).trim();
 }
+
+export const sanitizeText = sanitizePlainText;
