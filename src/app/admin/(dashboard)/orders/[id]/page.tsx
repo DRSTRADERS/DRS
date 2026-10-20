@@ -36,6 +36,12 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
 
   const addr = parseJSON<Record<string, string>>(order.shippingAddr as string, {})
   const phoneClean = order.customerPhone.replace(/[^0-9]/g, '')
+  const phoneForWA = phoneClean.startsWith('91') ? phoneClean : `91${phoneClean}`
+
+  const itemsList = order.items.map(i => `• ${i.title} (${i.quantity}x) - ₹${i.total}`).join('\n')
+  const waOrderMessage = `Hello ${order.customerName}! 🛍️\n\nThank you for shopping with *DRS TRADERS*!\n\n📦 *Order ID:* ${order.orderNumber}\n💰 *Total Amount:* ₹${order.total} (${order.paymentMode.toUpperCase()})\n\n*Ordered Items:*\n${itemsList}\n\n📍 *Shipping Address:*\n${addr.line1 || ''}, ${addr.city || ''}, ${addr.state || ''} - ${addr.pincode || ''}\n\n🔍 *Track Order Live:* https://www.drstraders.in/track-order?orderId=${order.orderNumber}\n\nFor support, reply to this message or call +91 6374966736. We appreciate your business! ✨`
+
+  const waShippedMessage = `Hello ${order.customerName}! 🚚\n\nGreat news! Your DRS TRADERS order *${order.orderNumber}* has been shipped!\n\n📦 *Courier:* ${order.courierName || 'Express Courier Partner'}\n🔢 *Tracking Number:* ${order.trackingNumber || 'Available shortly'}\n🔍 *Track Live:* https://www.drstraders.in/track-order?orderId=${order.orderNumber}\n\nThank you! DRS TRADERS, Salem, Tamil Nadu`
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-16">
@@ -78,6 +84,17 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
             {order.status.replace(/_/g, ' ')}
           </span>
 
+          <a
+            href={`https://wa.me/${phoneForWA}?text=${encodeURIComponent(order.status === 'shipped' ? waShippedMessage : waOrderMessage)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm shadow-emerald-600/20 active:scale-95"
+            title="Open WhatsApp with full pre-filled order receipt"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>{order.status === 'shipped' ? 'Send WhatsApp Tracking' : 'Send WhatsApp Receipt'}</span>
+          </a>
+
           <PrintLabelDialog orderId={order.id} />
         </div>
       </div>
@@ -117,13 +134,24 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
                       +{phoneClean}
                     </a>
                     <a
-                      href={`https://wa.me/${phoneClean.startsWith('91') ? phoneClean : `91${phoneClean}`}`}
+                      href={`https://wa.me/${phoneForWA}?text=${encodeURIComponent(waOrderMessage)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-1.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
-                      title="Open WhatsApp chat with buyer"
+                      title="Open WhatsApp chat with pre-filled order receipt"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                  <div className="pt-1">
+                    <a
+                      href={`https://wa.me/${phoneForWA}?text=${encodeURIComponent(waOrderMessage)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      1-Tap WhatsApp Receipt
                     </a>
                   </div>
                 </div>

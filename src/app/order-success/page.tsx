@@ -26,8 +26,8 @@ export default function OrderSuccessPage({ searchParams }: { searchParams: { ord
               <Link href={`/track-order?orderId=${orderId}`} className="btn-primary w-full flex items-center gap-2 justify-center">
                 <Package className="w-4 h-4" /> Track Your Order
               </Link>
-              <a href={`https://wa.me/916374966736?text=Hi%2C%20my%20order%20ID%20is%20${orderId}`} className="btn-whatsapp w-full flex items-center gap-2 justify-center">
-                <MessageCircle className="w-4 h-4" /> WhatsApp Us
+              <a href={`https://wa.me/916374966736?text=Hi%20DRS%20TRADERS%2C%20I%20have%20placed%20order%20${encodeURIComponent(orderId)}.%20Please%20confirm%20my%20order%20details!`} className="btn-whatsapp w-full flex items-center gap-2 justify-center font-bold shadow-md hover:shadow-lg transition-all">
+                <MessageCircle className="w-4 h-4" /> Get Instant WhatsApp Confirmation
               </a>
               <Link href="/" className="btn-secondary w-full flex items-center gap-2 justify-center">
                 <Home className="w-4 h-4" /> Continue Shopping
