@@ -51,7 +51,14 @@ export default function ProductDetail({ product, related }: Props) {
   const specs = product.specs as Record<string, string> || {}
   const reviews = (product as any).reviews || []
   const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
-  const isSaree = product.category === 'saree' || product.category === 'clothes'
+  const isClothes = 
+    product.category?.toLowerCase() === 'saree' || 
+    product.category?.toLowerCase() === 'clothes' ||
+    product.category?.toLowerCase() === 'clothing' ||
+    ['shirt', 'saree', 'pant', 'vesti', 'dhoti', 'silk', 'cotton', 'designer', 'linen', 'pattu'].includes(
+      (product.subcategory || '').toLowerCase()
+    )
+  const isSaree = isClothes
 
   useEffect(() => {
     trackViewContent({
@@ -114,15 +121,15 @@ export default function ProductDetail({ product, related }: Props) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Image Gallery */}
-        <div className="w-full max-w-lg mx-auto">
-          <div className="relative w-full h-72 sm:h-96 md:h-[420px] max-h-[440px] rounded-2xl overflow-hidden bg-stone-50 border border-stone-200/80 mb-3 flex items-center justify-center p-3 sm:p-5 shadow-sm">
+        <div className={`w-full ${isClothes ? 'max-w-sm sm:max-w-md' : 'max-w-lg'} mx-auto`}>
+          <div className={`relative w-full ${isClothes ? 'aspect-[9/16] max-h-[580px]' : 'h-72 sm:h-96 md:h-[420px] max-h-[440px] aspect-square'} rounded-2xl overflow-hidden bg-stone-50 border border-stone-200/80 mb-3 flex items-center justify-center p-2.5 sm:p-4 shadow-sm`}>
             <img
               src={getImageUrl(currentImage)}
               alt={product.title}
               decoding="async"
-              className="max-h-full max-w-full w-auto h-auto object-contain object-center transition-all duration-300"
+              className="w-full h-full object-contain object-center transition-all duration-300"
               onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = isSaree
+                (e.currentTarget as HTMLImageElement).src = isClothes
                   ? 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
                   : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80'
               }}
@@ -137,10 +144,10 @@ export default function ProductDetail({ product, related }: Props) {
             <div className="flex gap-2 overflow-x-auto pb-1 justify-center sm:justify-start">
               {displayImages.map((img: string, i: number) => (
                 <button key={i} onClick={() => setSelectedImage(i)}
-                  className={`relative w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden flex-shrink-0 border-2 bg-stone-50 p-1 flex items-center justify-center transition-all ${
-                    i === selectedImage ? (isSaree ? 'border-brand-600 shadow-sm ring-2 ring-brand-100' : 'border-emerald-600 shadow-sm ring-2 ring-emerald-100') : 'border-stone-200 hover:border-stone-400'
+                  className={`relative ${isClothes ? 'w-14 h-24 sm:w-16 sm:h-28 aspect-[9/16]' : 'w-16 h-16 sm:w-18 sm:h-18 aspect-square'} rounded-xl overflow-hidden flex-shrink-0 border-2 bg-stone-50 p-1 flex items-center justify-center transition-all ${
+                    i === selectedImage ? (isClothes ? 'border-brand-600 shadow-sm ring-2 ring-brand-100' : 'border-emerald-600 shadow-sm ring-2 ring-emerald-100') : 'border-stone-200 hover:border-stone-400'
                   }`}>
-                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} decoding="async" className="max-h-full max-w-full w-auto h-auto object-contain object-center" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
+                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} decoding="async" className="w-full h-full object-contain object-center" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                 </button>
               ))}
             </div>
@@ -218,7 +225,7 @@ export default function ProductDetail({ product, related }: Props) {
                       style={{ minWidth: '76px', maxWidth: '84px' }}>
                       {imgThumb ? (
                         <>
-                          <div className={`w-full ${isSaree ? 'h-24' : 'h-20'} bg-stone-50 overflow-hidden flex items-center justify-center p-1`}>
+                          <div className={`w-full ${isSaree ? 'h-28 aspect-[9/16]' : 'h-20 aspect-square'} bg-stone-50 overflow-hidden flex items-center justify-center p-1`}>
                             <img src={getImageUrl(imgThumb)} alt={label} decoding="async" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                           </div>
                           <div className="w-full h-[1px] bg-gray-200" />

@@ -20,7 +20,14 @@ export default function ProductCard({ product }: ProductCardProps) {
   const images = parseJSON<string[]>(product.images, [])
   const variants = parseJSON<any[]>(product.variants, [])
   const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
-  const isSaree = product.category === 'saree' || product.category === 'clothes'
+  const isClothes = 
+    product.category?.toLowerCase() === 'saree' || 
+    product.category?.toLowerCase() === 'clothes' ||
+    product.category?.toLowerCase() === 'clothing' ||
+    ['shirt', 'saree', 'pant', 'vesti', 'dhoti', 'silk', 'cotton', 'designer', 'linen', 'pattu'].includes(
+      (product.subcategory || '').toLowerCase()
+    )
+  const isSaree = isClothes
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -80,15 +87,15 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Product Image Frame */}
       <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-stone-50/90 flex-shrink-0 border-b border-stone-100">
-        <div className="relative w-full h-48 sm:h-56 max-h-60 flex items-center justify-center p-2.5 sm:p-3">
+        <div className={`relative w-full ${isClothes ? 'aspect-[9/16]' : 'aspect-square sm:h-56'} flex items-center justify-center p-2 sm:p-2.5`}>
           <img
             src={getImageUrl(images[0] || '')}
             alt={product.title}
             decoding="async"
-            className="max-h-full max-w-full w-auto h-auto object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+            className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
             loading="lazy"
             onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = isSaree
+              (e.currentTarget as HTMLImageElement).src = isClothes
                 ? 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
                 : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80'
             }}
@@ -96,7 +103,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           
           {/* Category Tag */}
           <div className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-stone-700 bg-white/90 backdrop-blur-md border border-stone-200/80 shadow-xs uppercase tracking-wider">
-            {product.subcategory || (isSaree ? 'Clothes' : 'Coconut')}
+            {product.subcategory || (isClothes ? 'Clothes' : 'Coconut')}
           </div>
         </div>
       </Link>

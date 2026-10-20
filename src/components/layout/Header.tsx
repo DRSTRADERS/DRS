@@ -80,29 +80,6 @@ export default function Header() {
 
   return (
     <>
-      {/* ─── Top Announcement Bar (Luxury Deep Wine / Gold) ─── */}
-      <div className="bg-gradient-to-r from-[#12031a] via-[#240632] to-[#12031a] text-amber-200 text-[11px] sm:text-xs font-medium tracking-wide border-b border-amber-400/20 relative z-50">
-        <div className="max-w-7xl mx-auto px-4 py-1.5 flex items-center justify-between">
-          <div className="flex items-center gap-2 truncate">
-            <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold text-[10px] tracking-wider uppercase border border-amber-400/30">
-              <Sparkles className="w-3 h-3 text-amber-300" /> Salem Direct
-            </span>
-            <span className="truncate text-stone-200">
-              Free shipping on orders above ₹999 · Pan-India Express Delivery · UPI & COD Available
-            </span>
-          </div>
-          <a
-            href="https://wa.me/916374966736"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:flex items-center gap-1.5 text-amber-300 hover:text-white transition-colors flex-shrink-0 font-semibold"
-          >
-            <Phone className="w-3 h-3 text-emerald-400" />
-            <span>+91 6374966736</span>
-          </a>
-        </div>
-      </div>
-
       {/* ─── Main Header (Centered Navigation Buttons) ─── */}
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${

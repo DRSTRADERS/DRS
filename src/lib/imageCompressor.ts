@@ -5,8 +5,8 @@
  */
 export async function compressImage(
   file: File,
-  maxWidth = 1400,
-  maxHeight = 1400,
+  maxWidth = 1080,
+  maxHeight = 1920,
   quality = 0.82
 ): Promise<File> {
   // If not an image or SVG/GIF, return as is

@@ -6,8 +6,8 @@ import { MapPin, Phone, Mail, Instagram, Shield, Truck, Star, Youtube, Award, Ch
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'About DRS TRADERS — Founder Dhiinesh Marithopai | Salem, Tamil Nadu',
-  description: 'Learn about DRS TRADERS founded by Dhiinesh Marithopai in Salem, Tamil Nadu. Trusted source for premium clothes and natural coconut products serving customers across India.',
+  title: 'About DRS TRADERS — Founder Dhinesh Marithopai | Salem, Tamil Nadu',
+  description: 'Learn about DRS TRADERS founded by Dhinesh Marithopai in Salem, Tamil Nadu. Trusted source for premium clothes and natural coconut products serving customers across India.',
 }
 
 export default function AboutPage() {
@@ -45,7 +45,7 @@ export default function AboutPage() {
                   <div className="w-full h-full rounded-xl overflow-hidden bg-stone-900 relative">
                     <img
                       src="/founder.jpg"
-                      alt="FOUNDER OF DRS TRADERS-DHIINESH MARITHOPAI"
+                      alt="FOUNDER OF DRS TRADERS-DHINESH MARITHOPAI"
                       decoding="async"
                       className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
                     />
@@ -68,7 +68,7 @@ export default function AboutPage() {
                 </div>
 
                 <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-1">
-                  FOUNDER OF DRS TRADERS-DHIINESH MARITHOPAI
+                  FOUNDER OF DRS TRADERS-DHINESH MARITHOPAI
                 </h2>
 
                 <p className="text-amber-300 font-semibold text-sm mb-4">
@@ -80,7 +80,7 @@ export default function AboutPage() {
                 </blockquote>
 
                 <p className="text-stone-300 text-sm leading-relaxed mb-5">
-                  Under the personal vision and leadership of <strong>DHIINESH MARITHOPAI</strong>, DRS TRADERS has grown into a trusted destination for pure handloom textiles (Sarees, Shirts, Pants, Vestis) and premium eco-friendly coconut products (Cocopeat Bricks, Cocopeat Powder, Coconut, Pure Coconut Oil, and Coconut Scrubbers).
+                  Under the personal vision and leadership of <strong>DHINESH MARITHOPAI</strong>, DRS TRADERS has grown into a trusted destination for pure handloom textiles (Sarees, Shirts, Pants, Vestis) and premium eco-friendly coconut products (Cocopeat Bricks, Cocopeat Powder, Coconut, Pure Coconut Oil, and Coconut Scrubbers).
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-amber-200/90 font-medium pt-3 border-t border-white/10">
@@ -100,7 +100,7 @@ export default function AboutPage() {
               <span className="text-xs font-bold uppercase tracking-widest text-purple-700">About Our Journey</span>
               <h2 className="font-serif text-3xl font-bold text-gray-900 mt-1 mb-4">Our Heritage & Mission</h2>
               <p className="text-gray-600 leading-relaxed mb-4">
-                DRS TRADERS was established in Salem, Tamil Nadu — a historic epicenter of South Indian textile artistry. Founded by <strong>Dhiinesh Marithopai</strong>, our brand began with a clear purpose: to deliver authentic Salem handloom sarees, shirts, pants, and vestis directly to consumers without unfair middleman markups.
+                DRS TRADERS was established in Salem, Tamil Nadu — a historic epicenter of South Indian textile artistry. Founded by <strong>Dhinesh Marithopai</strong>, our brand began with a clear purpose: to deliver authentic Salem handloom sarees, shirts, pants, and vestis directly to consumers without unfair middleman markups.
               </p>
               <p className="text-gray-600 leading-relaxed mb-4">
                 Embracing Tamil Nadu's rich coconut groves, we expanded our catalog into 100% natural, eco-friendly coconut products — including expanding Cocopeat Bricks, Cocopeat Powder, fresh coconuts, cold-pressed coconut oil, and biodegradable coir scrubbers for urban gardeners and agriculture across India.
