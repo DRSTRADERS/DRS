@@ -57,25 +57,37 @@ html, body {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
 
-/* Saree Theme */
-.saree-gradient {
-  background: linear-gradient(135deg, #C026D3 0%, #EC4899 50%, #F59E0B 100%);
+/* Saree & Clothes Luxury Theme */
+.saree-gradient, .clothes-gradient {
+  background: linear-gradient(135deg, #581c87 0%, #86198f 50%, #d97706 100%);
 }
 
-.saree-text-gradient {
-  background: linear-gradient(135deg, #C026D3, #EC4899, #F59E0B);
+.saree-text-gradient, .clothes-text-gradient {
+  background: linear-gradient(135deg, #a21caf, #ec4899, #f59e0b);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Cocopeat Theme */
-.cocopeat-gradient {
-  background: linear-gradient(135deg, #16A34A 0%, #65A30D 50%, #92400E 100%);
+/* Cocopeat & Agriculture Theme */
+.cocopeat-gradient, .coconut-gradient {
+  background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #92400e 100%);
 }
 
-.cocopeat-text-gradient {
-  background: linear-gradient(135deg, #16A34A, #65A30D);
+.cocopeat-text-gradient, .coconut-text-gradient {
+  background: linear-gradient(135deg, #059669, #10b981, #d97706);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Imperial Gold Theme */
+.gold-gradient {
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #b45309 100%);
+}
+
+.gold-text-gradient {
+  background: linear-gradient(135deg, #fef3c7 0%, #fcd34d 50%, #d97706 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

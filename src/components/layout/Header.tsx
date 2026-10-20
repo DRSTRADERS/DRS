@@ -80,38 +80,41 @@ export default function Header() {
 
   return (
     <>
-      {/* ─── Main Header (Centered Navigation Buttons) ─── */}
+      {/* ─── Main Header (Luxury Obsidian Wine & Royal Gold) ─── */}
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
           isScrolled
-            ? 'bg-gradient-to-r from-[#160421]/98 via-[#260738]/98 to-[#160421]/98 backdrop-blur-xl shadow-2xl border-b border-purple-500/20'
-            : 'bg-gradient-to-r from-[#1a0528] via-[#2d0942] to-[#1a0528] border-b border-purple-500/20'
+            ? 'bg-gradient-to-r from-[#0d0114]/98 via-[#1e042a]/98 to-[#0d0114]/98 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.6)] border-b border-amber-400/30'
+            : 'bg-gradient-to-r from-[#12021c] via-[#240636] to-[#12021c] border-b border-amber-400/25 shadow-lg'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
+        {/* Subtle Top Gold Radiance Hairline */}
+        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
+
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-20">
             
             {/* 1. LEFT: Brand Logo */}
-            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group flex-shrink-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl overflow-hidden shadow-lg group-hover:scale-105 transition-all bg-white border-2 border-amber-400/40 p-0.5">
-                <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-xl" />
+            <Link href="/" className="flex items-center gap-2 sm:gap-3 group flex-shrink-0">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden shadow-lg group-hover:scale-105 transition-all bg-white border-2 border-amber-400/50 p-0.5 shadow-amber-500/10">
+                <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-lg sm:rounded-xl" />
               </div>
-              <div>
-                <div className="font-serif font-extrabold text-lg sm:text-2xl leading-none text-white tracking-tight group-hover:text-amber-300 transition-colors drop-shadow-sm">
+              <div className="flex flex-col">
+                <div className="font-serif font-black text-base sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm">
                   DRS TRADERS
                 </div>
-                <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-amber-300/90 font-bold mt-1">
+                <div className="text-[8px] sm:text-[9.5px] uppercase tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans hidden xs:block">
                   Salem, Tamil Nadu
                 </div>
               </div>
             </Link>
 
             {/* 2. CENTRE: Modern Attractive Navigation Buttons */}
-            <nav className="hidden lg:flex items-center gap-1.5 xl:gap-2 bg-white/5 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 shadow-inner">
+            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 bg-white/[0.08] backdrop-blur-xl px-2.5 py-1.5 rounded-full border border-amber-400/30 shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
               {/* Home Button */}
               <Link
                 href="/"
-                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-white/5 hover:bg-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-md transition-all duration-300 hover:scale-105 active:scale-95"
+                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
               >
                 Home
               </Link>
@@ -127,12 +130,12 @@ export default function Header() {
                   href="/clothes"
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
                     clothesOpen
-                      ? 'bg-amber-400 text-stone-950 shadow-md'
-                      : 'text-stone-200 hover:text-stone-950 bg-white/5 hover:bg-amber-400 border border-transparent hover:border-amber-300'
+                      ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-md shadow-amber-400/25'
+                      : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300'
                   }`}
                 >
                   <span>Clothes</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen ? 'rotate-180 text-stone-950' : 'text-amber-300'}`} />
                 </Link>
 
                 <AnimatePresence>
@@ -142,15 +145,15 @@ export default function Header() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.96 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-64 z-50"
+                      className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-72 z-50"
                     >
-                      <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl p-2.5 text-stone-900">
-                        <div className="px-3 py-2 border-b border-stone-100 mb-1 flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
+                      <div className="bg-[#12031a]/98 backdrop-blur-2xl rounded-2xl border border-amber-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-3 text-stone-100">
+                        <div className="px-3 py-2 border-b border-white/10 mb-1 flex items-center justify-between">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
                             Clothes Collection
                           </span>
-                          <Link href="/clothes" className="text-xs font-bold text-stone-500 hover:text-purple-900 flex items-center gap-1">
-                            <span>All</span>
+                          <Link href="/clothes" className="text-xs font-bold text-stone-300 hover:text-amber-300 flex items-center gap-1 transition-colors">
+                            <span>View All</span>
                             <ArrowRight className="w-3 h-3" />
                           </Link>
                         </div>
@@ -159,10 +162,10 @@ export default function Header() {
                             key={sub.id}
                             href={`/clothes?subcategory=${sub.slug}`}
                             onClick={() => setClothesOpen(false)}
-                            className="block px-3 py-2 rounded-xl hover:bg-purple-50 text-stone-800 hover:text-purple-900 transition-colors"
+                            className="block px-3 py-2 rounded-xl hover:bg-white/10 text-stone-200 hover:text-amber-300 transition-colors border border-transparent hover:border-amber-400/20"
                           >
-                            <p className="text-xs font-bold">{sub.name}</p>
-                            <p className="text-[11px] text-stone-400 leading-tight">{sub.desc}</p>
+                            <p className="text-xs font-bold tracking-wide">{sub.name}</p>
+                            <p className="text-[11px] text-stone-400 leading-tight mt-0.5">{sub.desc}</p>
                           </Link>
                         ))}
                       </div>
@@ -182,12 +185,12 @@ export default function Header() {
                   href="/coconut-products"
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
                     coconutOpen
-                      ? 'bg-emerald-400 text-stone-950 shadow-md'
-                      : 'text-stone-200 hover:text-stone-950 bg-white/5 hover:bg-emerald-400 border border-transparent hover:border-emerald-300'
+                      ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-stone-950 shadow-md shadow-emerald-400/25'
+                      : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-emerald-400 hover:to-emerald-500 border border-transparent hover:border-emerald-300'
                   }`}
                 >
                   <span>Coconut Products</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${coconutOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${coconutOpen ? 'rotate-180 text-stone-950' : 'text-emerald-300'}`} />
                 </Link>
 
                 <AnimatePresence>
@@ -197,15 +200,15 @@ export default function Header() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.96 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-72 z-50"
+                      className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-80 z-50"
                     >
-                      <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl p-2.5 text-stone-900">
-                        <div className="px-3 py-2 border-b border-stone-100 mb-1 flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                      <div className="bg-[#051c14]/98 backdrop-blur-2xl rounded-2xl border border-emerald-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-3 text-stone-100">
+                        <div className="px-3 py-2 border-b border-white/10 mb-1 flex items-center justify-between">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
                             Natural Farm Products
                           </span>
-                          <Link href="/coconut-products" className="text-xs font-bold text-stone-500 hover:text-emerald-900 flex items-center gap-1">
-                            <span>All</span>
+                          <Link href="/coconut-products" className="text-xs font-bold text-stone-300 hover:text-emerald-300 flex items-center gap-1 transition-colors">
+                            <span>View All</span>
                             <ArrowRight className="w-3 h-3" />
                           </Link>
                         </div>
@@ -214,10 +217,10 @@ export default function Header() {
                             key={sub.id}
                             href={`/coconut-products?subcategory=${sub.slug}`}
                             onClick={() => setCoconutOpen(false)}
-                            className="block px-3 py-2 rounded-xl hover:bg-emerald-50 text-stone-800 hover:text-emerald-900 transition-colors"
+                            className="block px-3 py-2 rounded-xl hover:bg-white/10 text-stone-200 hover:text-emerald-300 transition-colors border border-transparent hover:border-emerald-400/20"
                           >
-                            <p className="text-xs font-bold">{sub.name}</p>
-                            <p className="text-[11px] text-stone-400 leading-tight">{sub.desc}</p>
+                            <p className="text-xs font-bold tracking-wide">{sub.name}</p>
+                            <p className="text-[11px] text-stone-400 leading-tight mt-0.5">{sub.desc}</p>
                           </Link>
                         ))}
                       </div>
@@ -229,23 +232,23 @@ export default function Header() {
               {/* About Us Button */}
               <Link
                 href="/about"
-                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-white/5 hover:bg-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-md transition-all duration-300 hover:scale-105 active:scale-95"
+                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
               >
                 About Us
               </Link>
             </nav>
 
             {/* 3. RIGHT: Search · Track · Account · Bag */}
-            <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2.5">
               
               {/* Compact Modern Search Bar (Desktop) */}
-              <form onSubmit={handleSearchSubmit} className="hidden sm:flex relative items-center">
+              <form onSubmit={handleSearchSubmit} className="hidden md:flex relative items-center">
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search..."
-                  className="w-32 md:w-44 lg:w-36 xl:w-48 focus:w-56 pl-8 pr-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 focus:bg-white border border-white/20 focus:border-amber-400 text-xs text-white focus:text-stone-900 placeholder:text-stone-300 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
+                  placeholder="Search products..."
+                  className="w-28 lg:w-36 xl:w-48 focus:w-56 pl-8 pr-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 focus:bg-white border border-white/20 focus:border-amber-400 text-xs text-white focus:text-stone-900 placeholder:text-stone-300 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
                 />
                 <Search className="w-3.5 h-3.5 text-stone-300 absolute left-3 pointer-events-none" />
               </form>
@@ -253,10 +256,10 @@ export default function Header() {
               {/* Mobile Search Trigger */}
               <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="sm:hidden p-2 rounded-full bg-white/10 text-stone-200 hover:text-white transition-colors"
+                className="md:hidden p-2 rounded-full bg-white/10 text-stone-200 hover:text-white transition-colors border border-white/15"
                 aria-label="Search"
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-4 h-4 text-amber-300" />
               </button>
 
               {/* Track Order */}
@@ -345,10 +348,10 @@ export default function Header() {
                 </AnimatePresence>
               </div>
 
-              {/* Shopping Bag Button (Vibrant Golden Badge) */}
+              {/* Shopping Bag Button (Royal Gold Metallic Capsule) */}
               <button
                 onClick={openCart}
-                className="relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold transition-all shadow-md hover:shadow-amber-500/30 hover:scale-105 active:scale-95"
+                className="relative flex items-center gap-1 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold transition-all shadow-md hover:shadow-amber-500/40 hover:scale-105 active:scale-95 flex-shrink-0"
                 aria-label="Shopping Bag"
               >
                 <div className="relative">
@@ -357,13 +360,13 @@ export default function Header() {
                     <motion.span
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
-                      className="absolute -top-2 -right-2.5 w-4.5 h-4.5 bg-rose-600 text-white text-[9px] font-extrabold rounded-full flex items-center justify-center shadow-md border-2 border-white"
+                      className="absolute -top-2 -right-2.5 min-w-[17px] h-[17px] px-1 bg-rose-600 text-white text-[9px] font-extrabold rounded-full flex items-center justify-center shadow-md border-2 border-[#160421]"
                     >
                       {itemCount > 9 ? '9+' : itemCount}
                     </motion.span>
                   )}
                 </div>
-                <span className="text-xs font-extrabold tracking-wide hidden sm:inline">
+                <span className="text-xs font-extrabold tracking-wide hidden xs:inline">
                   Bag {isClient && itemCount > 0 ? `(${itemCount})` : ''}
                 </span>
               </button>
@@ -371,10 +374,10 @@ export default function Header() {
               {/* Mobile Hamburger Trigger */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15"
+                className="lg:hidden p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15 active:scale-95 flex-shrink-0"
                 aria-label="Menu"
               >
-                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {isMobileMenuOpen ? <X className="w-5 h-5 text-amber-300" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </div>
@@ -434,17 +437,19 @@ export default function Header() {
               >
                 <div>
                   {/* Drawer Header */}
-                  <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-[#1a0528] to-[#2d0942] text-white">
+                  <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-[#12021c] via-[#240636] to-[#12021c] border-b border-amber-400/25 text-white">
                     <div className="flex items-center gap-2.5">
-                      <img src="/logo.jpg" alt="DRS TRADERS" className="w-8 h-8 rounded-lg bg-white p-0.5" />
+                      <div className="w-8 h-8 rounded-lg bg-white p-0.5 border border-amber-400/50">
+                        <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-md" />
+                      </div>
                       <div>
-                        <span className="font-serif font-bold text-base">DRS TRADERS</span>
-                        <p className="text-[9px] uppercase tracking-wider text-amber-300">Salem, Tamil Nadu</p>
+                        <span className="font-serif font-black text-base text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500">DRS TRADERS</span>
+                        <p className="text-[9px] uppercase tracking-wider text-amber-300 font-bold">Salem, Tamil Nadu</p>
                       </div>
                     </div>
                     <button
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white"
+                      className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 border border-white/15"
                       aria-label="Close menu"
                     >
                       <X className="w-5 h-5" />

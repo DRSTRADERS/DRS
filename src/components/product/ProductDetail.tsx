@@ -122,12 +122,12 @@ export default function ProductDetail({ product, related }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Image Gallery */}
         <div className={`w-full ${isClothes ? 'max-w-sm sm:max-w-md' : 'max-w-lg'} mx-auto`}>
-          <div className={`relative w-full ${isClothes ? 'aspect-[9/16] max-h-[580px]' : 'h-72 sm:h-96 md:h-[420px] max-h-[440px] aspect-square'} rounded-2xl overflow-hidden bg-stone-50 border border-stone-200/80 mb-3 flex items-center justify-center p-2.5 sm:p-4 shadow-sm`}>
+          <div className={`relative w-full ${isClothes ? 'aspect-[9/16] p-0' : 'h-72 sm:h-96 md:h-[420px] max-h-[440px] aspect-square p-2.5 sm:p-4'} rounded-2xl overflow-hidden bg-stone-50 border border-stone-200/80 mb-3 flex items-center justify-center shadow-sm`}>
             <img
               src={getImageUrl(currentImage)}
               alt={product.title}
               decoding="async"
-              className="w-full h-full object-contain object-center transition-all duration-300"
+              className={`w-full h-full ${isClothes ? 'object-cover object-top' : 'object-contain object-center'} transition-all duration-300`}
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src = isClothes
                   ? 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
@@ -144,10 +144,10 @@ export default function ProductDetail({ product, related }: Props) {
             <div className="flex gap-2 overflow-x-auto pb-1 justify-center sm:justify-start">
               {displayImages.map((img: string, i: number) => (
                 <button key={i} onClick={() => setSelectedImage(i)}
-                  className={`relative ${isClothes ? 'w-14 h-24 sm:w-16 sm:h-28 aspect-[9/16]' : 'w-16 h-16 sm:w-18 sm:h-18 aspect-square'} rounded-xl overflow-hidden flex-shrink-0 border-2 bg-stone-50 p-1 flex items-center justify-center transition-all ${
+                  className={`relative ${isClothes ? 'w-14 h-24 sm:w-16 sm:h-28 aspect-[9/16] p-0' : 'w-16 h-16 sm:w-18 sm:h-18 aspect-square p-1'} rounded-xl overflow-hidden flex-shrink-0 border-2 bg-stone-50 flex items-center justify-center transition-all ${
                     i === selectedImage ? (isClothes ? 'border-brand-600 shadow-sm ring-2 ring-brand-100' : 'border-emerald-600 shadow-sm ring-2 ring-emerald-100') : 'border-stone-200 hover:border-stone-400'
                   }`}>
-                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} decoding="async" className="w-full h-full object-contain object-center" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
+                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} decoding="async" className={`w-full h-full ${isClothes ? 'object-cover object-top' : 'object-contain object-center'}`} onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                 </button>
               ))}
             </div>

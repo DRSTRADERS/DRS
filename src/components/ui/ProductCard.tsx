@@ -87,12 +87,12 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Product Image Frame */}
       <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-stone-50/90 flex-shrink-0 border-b border-stone-100">
-        <div className={`relative w-full ${isClothes ? 'aspect-[9/16]' : 'aspect-square sm:h-56'} flex items-center justify-center p-2 sm:p-2.5`}>
+        <div className={`relative w-full ${isClothes ? 'aspect-[9/16] p-0' : 'aspect-square sm:h-56 p-2 sm:p-2.5'} flex items-center justify-center overflow-hidden`}>
           <img
             src={getImageUrl(images[0] || '')}
             alt={product.title}
             decoding="async"
-            className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+            className={`w-full h-full ${isClothes ? 'object-cover object-top' : 'object-contain object-center'} group-hover:scale-105 transition-transform duration-500 ease-out`}
             loading="lazy"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = isClothes
@@ -102,7 +102,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           />
           
           {/* Category Tag */}
-          <div className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-stone-700 bg-white/90 backdrop-blur-md border border-stone-200/80 shadow-xs uppercase tracking-wider">
+          <div className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold text-stone-900 bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-xs uppercase tracking-wider">
             {product.subcategory || (isClothes ? 'Clothes' : 'Coconut')}
           </div>
         </div>

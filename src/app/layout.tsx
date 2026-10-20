@@ -5,8 +5,8 @@ import { CartProvider } from '@/components/providers/CartProvider'
 import { SessionProvider } from '@/components/providers/SessionProvider'
 import FacebookPixel from '@/components/analytics/FacebookPixel'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', weight: ['400', '500', '600', '700', '800'] })
+const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', weight: ['400', '600', '700', '800', '900'] })
 
 export const viewport = {
   width: 'device-width',
@@ -119,7 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
       </head>
-      <body className={`${inter.className} antialiased text-stone-900 overflow-x-hidden bg-[#FAF9F6] min-h-screen selection:bg-purple-100 selection:text-purple-900`}>
+      <body className={`${inter.variable} ${playfair.variable} font-sans antialiased text-stone-900 overflow-x-hidden bg-[#FAF9F6] min-h-screen selection:bg-amber-100 selection:text-stone-950`}>
         <FacebookPixel />
         <SessionProvider>
           <CartProvider>
