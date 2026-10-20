@@ -1,4 +1,4 @@
-const WHATSAPP_API_URL = `https://graph.facebook.com/v18.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`
+import { prisma } from '@/lib/prisma'
 
 export interface WhatsAppTextMessage {
   to: string
@@ -13,10 +13,52 @@ export interface WhatsAppTemplateMessage {
 }
 
 /**
- * Check if WhatsApp Cloud API credentials are configured in environment
+ * Retrieve WhatsApp Cloud API configuration from Database (SiteSettings) or fallback Environment variables
  */
+export async function getWhatsAppConfig() {
+  try {
+    const settings = await prisma.siteSettings.findMany({
+      where: {
+        key: { in: ['whatsapp_access_token', 'whatsapp_phone_number_id', 'notifications_simulation_mode'] },
+      },
+    })
+    const map = Object.fromEntries(settings.map((s) => [s.key, s.value]))
+
+    const token = map.whatsapp_access_token || process.env.WHATSAPP_ACCESS_TOKEN || ''
+    const phoneId = map.whatsapp_phone_number_id || process.env.WHATSAPP_PHONE_NUMBER_ID || ''
+    const isPlaceholder =
+      !token ||
+      token.includes('your_access_token') ||
+      token.includes('placeholder') ||
+      phoneId.includes('your_phone_number_id')
+
+    const isSimulation = map.notifications_simulation_mode === 'true' || isPlaceholder || !phoneId
+
+    return {
+      token,
+      phoneId,
+      apiUrl: `https://graph.facebook.com/v18.0/${phoneId}/messages`,
+      isConfigured: !isPlaceholder && Boolean(phoneId),
+      isSimulation,
+    }
+  } catch {
+    const token = process.env.WHATSAPP_ACCESS_TOKEN || ''
+    const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || ''
+    const isPlaceholder = !token || token.includes('your_access_token') || !phoneId
+    return {
+      token,
+      phoneId,
+      apiUrl: `https://graph.facebook.com/v18.0/${phoneId}/messages`,
+      isConfigured: !isPlaceholder,
+      isSimulation: isPlaceholder,
+    }
+  }
+}
+
 export function isWhatsAppConfigured(): boolean {
-  return !!(process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID)
+  const token = process.env.WHATSAPP_ACCESS_TOKEN || ''
+  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || ''
+  return Boolean(token && phoneId && !token.includes('your_access_token'))
 }
 
 /**
@@ -31,24 +73,30 @@ export function sanitizeWhatsAppPhone(phone: string): string {
 }
 
 /**
- * Send standard freeform text message via Meta WhatsApp Cloud API
+ * Send standard text message via Meta WhatsApp Cloud API (or Smart Simulation if credentials are not configured yet)
  */
-export async function sendWhatsAppText({ to, body }: WhatsAppTextMessage): Promise<{ success: boolean; messageId?: string; error?: string }> {
+export async function sendWhatsAppText({
+  to,
+  body,
+}: WhatsAppTextMessage): Promise<{ success: boolean; messageId?: string; simulated?: boolean; error?: string }> {
   try {
-    if (!isWhatsAppConfigured()) {
-      console.warn('[WhatsApp] API not configured (WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID missing). Logged message instead.')
-      return { 
-        success: false, 
-        error: 'WhatsApp API credentials not configured in environment variables' 
+    const config = await getWhatsAppConfig()
+    const phone = sanitizeWhatsAppPhone(to)
+
+    // Smart Simulation Mode: Logs cleanly without erroring when credentials are not yet configured
+    if (config.isSimulation || !config.isConfigured) {
+      console.log(`[WhatsApp - Simulation Mode] Message to +${phone}:\n"${body}"`)
+      return {
+        success: true,
+        messageId: `sim_wa_${Date.now()}`,
+        simulated: true,
       }
     }
 
-    const phone = sanitizeWhatsAppPhone(to)
-
-    const response = await fetch(WHATSAPP_API_URL, {
+    const response = await fetch(config.apiUrl, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
+        'Authorization': `Bearer ${config.token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -63,9 +111,12 @@ export async function sendWhatsAppText({ to, body }: WhatsAppTextMessage): Promi
     const data = await response.json()
     if (!response.ok) {
       console.error('[WhatsApp] Meta API error response:', data)
-      return { 
-        success: false, 
-        error: data?.error?.message || data?.error?.error_user_msg || 'Meta WhatsApp API request failed' 
+      return {
+        success: false,
+        error:
+          data?.error?.message ||
+          data?.error?.error_user_msg ||
+          'Meta WhatsApp Cloud API returned an authentication or permission error. Check your access token.',
       }
     }
 
@@ -73,7 +124,7 @@ export async function sendWhatsAppText({ to, body }: WhatsAppTextMessage): Promi
     return { success: true, messageId }
   } catch (error: any) {
     console.error('[WhatsApp] Send exception:', error)
-    return { success: false, error: error.message || 'Network exception while contacting WhatsApp API' }
+    return { success: false, error: error.message || 'Network error while contacting WhatsApp API' }
   }
 }
 
@@ -85,18 +136,20 @@ export async function sendWhatsAppTemplate({
   templateName,
   languageCode = 'en_US',
   components = [],
-}: WhatsAppTemplateMessage): Promise<{ success: boolean; messageId?: string; error?: string }> {
+}: WhatsAppTemplateMessage): Promise<{ success: boolean; messageId?: string; simulated?: boolean; error?: string }> {
   try {
-    if (!isWhatsAppConfigured()) {
-      return { success: false, error: 'WhatsApp API credentials not configured' }
-    }
-
+    const config = await getWhatsAppConfig()
     const phone = sanitizeWhatsAppPhone(to)
 
-    const response = await fetch(WHATSAPP_API_URL, {
+    if (config.isSimulation || !config.isConfigured) {
+      console.log(`[WhatsApp - Simulation Mode] Template ${templateName} to +${phone}`)
+      return { success: true, messageId: `sim_wa_tpl_${Date.now()}`, simulated: true }
+    }
+
+    const response = await fetch(config.apiUrl, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
+        'Authorization': `Bearer ${config.token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -114,13 +167,11 @@ export async function sendWhatsAppTemplate({
 
     const data = await response.json()
     if (!response.ok) {
-      console.error('[WhatsApp] Template error:', data)
       return { success: false, error: data?.error?.message || 'Failed to dispatch template' }
     }
 
     return { success: true, messageId: data?.messages?.[0]?.id }
   } catch (error: any) {
-    console.error('[WhatsApp] Template exception:', error)
     return { success: false, error: error.message }
   }
 }

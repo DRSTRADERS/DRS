@@ -341,6 +341,27 @@ export default function AdminSettingsPage() {
                 New customer orders will immediately ping this WhatsApp number.
               </p>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Meta Phone Number ID</label>
+                <input
+                  {...S('whatsapp_phone_number_id')}
+                  placeholder="e.g. 104859385920194"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-sm transition-all bg-white font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Meta System Access Token</label>
+                <input
+                  type="password"
+                  {...S('whatsapp_access_token')}
+                  placeholder="EAA..."
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-sm transition-all bg-white font-mono"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -369,14 +390,16 @@ export default function AdminSettingsPage() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-gray-700 mb-1.5 block">Preferred SMS Route</label>
-              <select
-                {...S('sms_route_preference')}
-                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-sm transition-all bg-white font-semibold"
-              >
-                <option value="fast2sms">Fast2SMS (India High-Speed Gateway)</option>
-                <option value="twilio">Twilio (Global Telephony)</option>
-              </select>
+              <label className="text-xs font-bold text-gray-700 mb-1.5 block">Fast2SMS Authorization API Key</label>
+              <input
+                type="password"
+                {...S('fast2sms_api_key')}
+                placeholder="Enter Fast2SMS API Key"
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-sm transition-all bg-white font-mono"
+              />
+              <p className="text-[11px] text-gray-400 mt-1">
+                Get this from Fast2SMS Dev API console. Used for high-speed Indian SMS delivery.
+              </p>
             </div>
           </div>
         </div>
@@ -389,7 +412,7 @@ export default function AdminSettingsPage() {
             </div>
             <div>
               <h3 className="font-display font-bold text-lg text-gray-900">Email Notifications & Invoices</h3>
-              <p className="text-xs text-gray-500">HTML receipts, shipping alerts & owner order pings (SMTP / Gmail)</p>
+              <p className="text-xs text-gray-500">HTML receipts, shipping alerts & owner order pings (Gmail App Password or SMTP)</p>
             </div>
           </div>
 
@@ -413,9 +436,31 @@ export default function AdminSettingsPage() {
                 placeholder="drstraders07@gmail.com"
                 className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm transition-all bg-white font-mono"
               />
-              <p className="text-[11px] text-gray-400 mt-1">
-                New customer orders and contact form leads will be delivered to this email inbox.
-              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Sender Gmail / Email Address</label>
+                <input
+                  type="email"
+                  {...S('gmail_user')}
+                  placeholder="drstraders07@gmail.com"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm transition-all bg-white font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Google App Password (16 Letters)</label>
+                <input
+                  type="password"
+                  {...S('gmail_app_password')}
+                  placeholder="xxxx xxxx xxxx xxxx"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm transition-all bg-white font-mono"
+                />
+                <p className="text-[11px] text-gray-400 mt-1">
+                  Generate in Google Account &gt; Security &gt; 2-Step Verification &gt; App Passwords.
+                </p>
+              </div>
             </div>
           </div>
         </div>

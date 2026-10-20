@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import { prisma } from '@/lib/prisma'
 
 export interface SendEmailParams {
   to: string
@@ -7,74 +8,130 @@ export interface SendEmailParams {
   text?: string
 }
 
+export async function getEmailConfig() {
+  try {
+    const settings = await prisma.siteSettings.findMany({
+      where: {
+        key: {
+          in: [
+            'smtp_host',
+            'smtp_port',
+            'smtp_user',
+            'smtp_pass',
+            'smtp_from',
+            'gmail_user',
+            'gmail_app_password',
+            'notifications_simulation_mode',
+          ],
+        },
+      },
+    })
+    const map = Object.fromEntries(settings.map((s) => [s.key, s.value]))
+
+    const host = map.smtp_host || process.env.SMTP_HOST || ''
+    const port = Number(map.smtp_port || process.env.SMTP_PORT) || 587
+    const user = map.smtp_user || map.gmail_user || process.env.SMTP_USER || process.env.GMAIL_USER || ''
+    const pass = map.smtp_pass || map.gmail_app_password || process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || ''
+    const from = map.smtp_from || process.env.SMTP_FROM || user || 'no-reply@drstraders.in'
+
+    const isPlaceholder = !user || !pass || user.includes('your_') || pass.includes('your_')
+    const isConfigured = !isPlaceholder && Boolean(user && pass)
+    const isSimulation = map.notifications_simulation_mode === 'true' || !isConfigured
+
+    return {
+      host,
+      port,
+      user,
+      pass,
+      from,
+      isConfigured,
+      isSimulation,
+    }
+  } catch {
+    const host = process.env.SMTP_HOST || ''
+    const port = Number(process.env.SMTP_PORT) || 587
+    const user = process.env.SMTP_USER || process.env.GMAIL_USER || ''
+    const pass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || ''
+    const isConfigured = Boolean(user && pass && !user.includes('your_'))
+    return {
+      host,
+      port,
+      user,
+      pass,
+      from: process.env.SMTP_FROM || user || 'no-reply@drstraders.in',
+      isConfigured,
+      isSimulation: !isConfigured,
+    }
+  }
+}
+
 export function isEmailConfigured(): boolean {
   return !!(
     (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) ||
-    (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) ||
-    (process.env.EMAIL_USER && process.env.EMAIL_PASSWORD)
+    (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)
   )
 }
 
-export function getEmailTransporter() {
-  const host = process.env.SMTP_HOST
-  const port = Number(process.env.SMTP_PORT) || 587
-  const user = process.env.SMTP_USER || process.env.GMAIL_USER || process.env.EMAIL_USER
-  const pass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || process.env.EMAIL_PASSWORD
+export async function getEmailTransporter() {
+  const config = await getEmailConfig()
+  if (!config.isConfigured || !config.user || !config.pass) return null
 
-  if (!user || !pass) {
-    return null
-  }
-
-  // If using Gmail directly
-  if (user.includes('@gmail.com') || !host) {
+  if (config.user.includes('@gmail.com') || !config.host) {
     return nodemailer.createTransport({
       service: 'gmail',
       auth: {
-        user,
-        pass,
+        user: config.user,
+        pass: config.pass,
       },
     })
   }
 
-  // Standard Custom SMTP (Hostinger, cPanel, Zoho, AWS SES, etc.)
   return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
+    host: config.host,
+    port: config.port,
+    secure: config.port === 465,
     auth: {
-      user,
-      pass,
+      user: config.user,
+      pass: config.pass,
     },
   })
 }
 
 /**
- * Low-level email dispatcher
+ * Low-level email dispatcher (with Smart Simulation Mode)
  */
 export async function sendEmail({
   to,
   subject,
   html,
   text,
-}: SendEmailParams): Promise<{ success: boolean; messageId?: string; error?: string }> {
+}: SendEmailParams): Promise<{ success: boolean; messageId?: string; simulated?: boolean; error?: string }> {
   try {
-    const transporter = getEmailTransporter()
-    if (!transporter) {
-      console.warn('[Email] Transporter not configured. Skipping email dispatch.')
+    const config = await getEmailConfig()
+
+    // Smart Simulation Mode: Logs without failing when credentials are not yet entered
+    if (config.isSimulation || !config.isConfigured) {
+      console.log(`[Email - Simulation Mode] To: ${to}\nSubject: ${subject}\nBody: ${text || 'HTML Content'}`)
       return {
-        success: false,
-        error: 'Email service credentials not configured. Please set SMTP_USER and SMTP_PASS or GMAIL credentials.',
+        success: true,
+        messageId: `sim_email_${Date.now()}`,
+        simulated: true,
       }
     }
 
-    const fromAddress =
-      process.env.SMTP_FROM ||
-      process.env.GMAIL_USER ||
-      process.env.SMTP_USER ||
-      'DRS TRADERS <no-reply@drstraders.in>'
+    const transporter = await getEmailTransporter()
+    if (!transporter) {
+      return {
+        success: true,
+        messageId: `sim_email_${Date.now()}`,
+        simulated: true,
+      }
+    }
+
+    const fromAddress = config.from.includes('<') ? config.from : `"DRS TRADERS" <${config.from}>`
 
     const info = await transporter.sendMail({
-      from: fromAddress.includes('<') ? fromAddress : `"DRS TRADERS" <${fromAddress}>`,
+      from: fromAddress,
       to,
       subject,
       text: text || html.replace(/<[^>]*>?/gm, ''),

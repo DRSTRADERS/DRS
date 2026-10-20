@@ -40,7 +40,9 @@ export default function CommunicationsTester() {
       if (res.ok && data.success) {
         setStatus({
           type: 'success',
-          message: `WhatsApp message dispatched successfully to +${phone}!`,
+          message: data.simulated
+            ? `WhatsApp verified in Smart Simulation Mode! Logged to database for +${phone}. To send real live messages, enter your Meta Access Token in Store Settings.`
+            : `WhatsApp message dispatched live via Meta Cloud API to +${phone}!`,
           details: data,
         })
       } else {
@@ -74,7 +76,9 @@ export default function CommunicationsTester() {
       if (res.ok && data.success) {
         setStatus({
           type: 'success',
-          message: `SMS dispatched successfully via ${data.provider || 'Gateway'} to ${phone}!`,
+          message: data.simulated
+            ? `SMS verified in Smart Simulation Mode! Message formatted for ${phone}. To dispatch live Indian SMS, paste your Fast2SMS API Key in Store Settings.`
+            : `SMS dispatched successfully via ${data.provider || 'Gateway'} to ${phone}!`,
           details: data,
         })
       } else {
@@ -113,7 +117,9 @@ export default function CommunicationsTester() {
       if (res.ok && data.success) {
         setStatus({
           type: 'success',
-          message: `Test email dispatched successfully to ${email}!`,
+          message: data.simulated
+            ? `Email template verified in Smart Simulation Mode! Prepared for ${email}. To deliver live emails, enter your Gmail App Password or SMTP in Store Settings.`
+            : `Test email dispatched successfully to ${email}!`,
           details: data,
         })
       } else {
@@ -236,28 +242,44 @@ export default function CommunicationsTester() {
 
         {/* Status Alerts */}
         {status.type === 'success' && (
-          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-xs text-emerald-900 animate-fadeIn">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold">{status.message}</p>
-              {status.details?.messageId && (
-                <p className="text-[11px] text-emerald-700 font-mono mt-0.5">
-                  Tracking ID: {status.details.messageId}
-                </p>
-              )}
+          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-emerald-900 animate-fadeIn">
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold leading-relaxed">{status.message}</p>
+                {status.details?.messageId && (
+                  <p className="text-[11px] text-emerald-700 font-mono mt-0.5">
+                    Transmission ID: {status.details.messageId}
+                  </p>
+                )}
+              </div>
             </div>
+            <a
+              href="/admin/settings"
+              className="flex-shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-[11px] hover:bg-emerald-700 transition-colors shadow-sm"
+            >
+              Configure Live Keys →
+            </a>
           </div>
         )}
 
         {status.type === 'error' && (
-          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-xs text-rose-900 animate-fadeIn">
-            <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold">{status.message}</p>
-              <p className="text-[11px] text-rose-700 mt-0.5">
-                Ensure gateway credentials exist in your Vercel or local environment configuration.
-              </p>
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-rose-900 animate-fadeIn">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">{status.message}</p>
+                <p className="text-[11px] text-rose-700 mt-0.5">
+                  You can paste your API keys directly into Store Settings without touching environment variables.
+                </p>
+              </div>
             </div>
+            <a
+              href="/admin/settings"
+              className="flex-shrink-0 px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-[11px] hover:bg-rose-700 transition-colors shadow-sm"
+            >
+              Open Settings →
+            </a>
           </div>
         )}
 
