@@ -109,7 +109,7 @@ export default async function ProductDetailPage({ params }: Props) {
     <>
       <Header />
       <main className="min-h-screen">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
         <ProductDetail product={serialized as any} related={relatedParsed as any} />
       </main>
       <Footer />

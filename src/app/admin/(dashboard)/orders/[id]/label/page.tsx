@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import { parseJSON } from '@/lib/utils'
+import { getDriverToken } from '@/lib/driverAuth'
 
 function RealBarcode({ data, height = 40 }: { data: string, height?: number }) {
   return (
@@ -73,8 +74,8 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
                 <img src="/logo.jpg" alt="DRS TRADERS" className="h-10 object-contain" />
               </div>
               <div className="flex justify-center mb-4 cursor-pointer" title="Click to preview the Mobile Driver Portal!">
-                <a href={`/driver/orders/${order.id}`} target="_blank">
-                  <RealQRCode data={`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/driver/orders/${order.id}`} />
+                <a href={`/driver/orders/${order.id}?token=${getDriverToken(order.id)}`} target="_blank">
+                  <RealQRCode data={`${process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in'}/driver/orders/${order.id}?token=${getDriverToken(order.id)}`} />
                 </a>
               </div>
               <div className="flex justify-between font-bold text-[10px]">

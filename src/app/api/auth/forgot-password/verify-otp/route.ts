@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
+import { getAuthSecret } from '@/lib/authSecret'
 
-const authSecret = process.env.NEXTAUTH_SECRET || 'drs-traders-auth-secret-key-prod-2026-secure-32chars'
+const authSecret = getAuthSecret()
+
+const failedOtpAttemptsMap = new Map<string, number>()
 
 export async function POST(req: NextRequest) {
   try {
@@ -34,9 +37,11 @@ export async function POST(req: NextRequest) {
     const payload = rawString.slice(0, lastPipe)
     const signature = rawString.slice(lastPipe + 1)
 
-    // Verify cryptographic signature
+    // Verify cryptographic signature with constant-time comparison
     const expectedSignature = crypto.createHmac('sha256', authSecret).update(payload).digest('hex')
-    if (signature !== expectedSignature) {
+    const sigBuf = Buffer.from(signature)
+    const expBuf = Buffer.from(expectedSignature)
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
       return NextResponse.json({ error: 'Invalid signature or expired session' }, { status: 403 })
     }
 
@@ -52,11 +57,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'OTP has expired. Please request a new code.' }, { status: 400 })
     }
 
+    // Brute force protection: limit to 5 failed attempts per user
+    const currentFailed = failedOtpAttemptsMap.get(userId) || 0
+    if (currentFailed >= 5) {
+      return NextResponse.json({ error: 'Maximum verification attempts exceeded. Please request a new code.' }, { status: 429 })
+    }
+
     // Verify OTP against hashed OTP
     const isOtpValid = await bcrypt.compare(otp.trim(), otpHash)
     if (!isOtpValid) {
+      failedOtpAttemptsMap.set(userId, currentFailed + 1)
       return NextResponse.json({ error: 'Incorrect 6-digit OTP code. Please check and try again.' }, { status: 400 })
     }
+
+    // Clear failed attempts on success
+    failedOtpAttemptsMap.delete(userId)
 
     // Hash new password and update in database
     const hashedPassword = await bcrypt.hash(newPassword, 12)

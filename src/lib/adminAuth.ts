@@ -4,8 +4,9 @@ import { getToken } from 'next-auth/jwt'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { cookies } from 'next/headers'
+import { getAuthSecret } from '@/lib/authSecret'
 
-const authSecret = process.env.NEXTAUTH_SECRET || 'drs-traders-auth-secret-key-prod-2026-secure-32chars'
+const authSecret = getAuthSecret()
 
 export const ADMIN_EMAILS: string[] = [
   'admin@drstraders.com',
@@ -20,11 +21,7 @@ if (process.env.ADMIN_EMAIL) {
 export function isOwnerEmail(email?: string | null): boolean {
   if (!email) return false
   const lower = email.trim().toLowerCase()
-  return (
-    ADMIN_EMAILS.includes(lower) ||
-    lower.includes('drstraders') ||
-    lower.includes('rameshganesan')
-  )
+  return ADMIN_EMAILS.includes(lower)
 }
 
 export async function verifyAdmin(req?: NextRequest | Request): Promise<boolean> {

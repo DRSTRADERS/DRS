@@ -5,7 +5,22 @@ import fs from 'fs'
 import { verifyAdmin } from '@/lib/adminAuth'
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024 // 15MB limit for modern mobile camera photos
-const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.heic', '.heif', '.avif', '.svg', '']
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.heic', '.heif', '.avif']
+
+function isValidImageBuffer(buffer: Buffer): boolean {
+  if (buffer.length < 4) return false
+  // JPEG: FF D8 FF
+  if (buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF) return true
+  // PNG: 89 50 4E 47
+  if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47) return true
+  // GIF: 47 49 46 38
+  if (buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x38) return true
+  // WEBP: RIFF ... WEBP
+  if (buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') return true
+  // HEIC / AVIF: ftyp box
+  if (buffer.length >= 12 && buffer.toString('ascii', 4, 8) === 'ftyp') return true
+  return false
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,17 +40,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'File size exceeds maximum limit of 15MB' }, { status: 400 })
     }
 
-    // 3. Extension & MIME Type Whitelisting
+    // 3. Extension & Content-Type Whitelisting (Disallows SVG to prevent Stored XSS)
     const ext = path.extname(file.name || '').toLowerCase()
-    const isImageMime = file.type?.startsWith('image/') || file.type === 'application/octet-stream' || !file.type
-    const isAllowedExt = ALLOWED_EXTENSIONS.includes(ext) || !ext
+    const isAllowedExt = ALLOWED_EXTENSIONS.includes(ext)
 
-    if (!isImageMime && !isAllowedExt) {
+    if (!isAllowedExt) {
       return NextResponse.json({ error: 'Invalid file format. Please upload JPG, PNG, WEBP, or HEIC image files.' }, { status: 400 })
     }
 
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
+
+    // 4. Magic byte inspection to verify authentic image payload
+    if (!isValidImageBuffer(buffer)) {
+      return NextResponse.json({ error: 'Corrupt or illegitimate image file content rejected' }, { status: 400 })
+    }
 
     try {
       const uploadDir = path.join(process.cwd(), 'public', 'uploads')

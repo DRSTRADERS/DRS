@@ -1,7 +1,8 @@
 import { withAuth } from 'next-auth/middleware'
 import { NextResponse } from 'next/server'
+import { getAuthSecret } from '@/lib/authSecret'
 
-const authSecret = process.env.NEXTAUTH_SECRET || 'drs-traders-auth-secret-key-prod-2026-secure-32chars'
+const authSecret = getAuthSecret()
 
 export default withAuth(
   function middleware(req) {

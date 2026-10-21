@@ -3,10 +3,11 @@ import CredentialsProvider from 'next-auth/providers/credentials'
 import GoogleProvider from 'next-auth/providers/google'
 import bcrypt from 'bcryptjs'
 import { prisma } from './prisma'
+import { getAuthSecret } from './authSecret'
 
-const authSecret = process.env.NEXTAUTH_SECRET || 'drs-traders-auth-secret-key-prod-2026-secure-32chars'
+const authSecret = getAuthSecret()
 
-const OWNER_EMAILS = [
+export const OWNER_EMAILS = [
   'admin@drstraders.com',
   'drstraders07@gmail.com',
   'rameshganesan338@gmail.com',
@@ -17,13 +18,11 @@ if (process.env.ADMIN_EMAIL) {
 }
 
 function isOwnerIdentifier(raw: string): boolean {
+  if (!raw) return false
   const lower = raw.trim().toLowerCase()
   const cleanDigits = raw.replace(/[^0-9]/g, '')
   return (
     OWNER_EMAILS.includes(lower) ||
-    ['admin', 'owner', 'drs', 'drstraders', 'drstraders07', 'ramesh', 'ramesh ganesan'].includes(lower) ||
-    lower.includes('drstraders') ||
-    lower.includes('rameshganesan') ||
     (cleanDigits.length >= 10 && cleanDigits.slice(-10) === '6374966736')
   )
 }
@@ -79,10 +78,19 @@ const providers: any[] = [
         }
       })
       
-      // Auto-provision non-existing user if valid email or mobile is entered
+      // Auto-provision non-existing customer if valid email or mobile is entered
       if (!user) {
+        // Disallow auto-provisioning owner accounts through login
+        if (isOwner) {
+          return null
+        }
+
         const isEmail = rawInput.includes('@')
         const isPhone = cleanPhone.length >= 10
+        if (!isEmail && !isPhone) {
+          return null
+        }
+
         const userEmail = isEmail 
           ? lowerInput 
           : (cleanPhone ? `phone_${cleanPhone.slice(-10)}@drstraders.local` : `user_${Date.now()}@drstraders.local`)
@@ -96,56 +104,39 @@ const providers: any[] = [
             phone: userPhone,
             name: userName,
             password: hashedPassword,
-            role: isOwner ? 'admin' : 'customer'
+            role: 'customer' // Strict RBAC: never auto-provision admin
           }
         })
         return { id: user.id, email: user.email, name: user.name, role: user.role }
       }
 
-      // 2. Check password hash
-      let isValid = await bcrypt.compare(credentials.password, user.password)
+      // 2. Strict password verification
+      const rawPwd = (credentials.password || '').trim()
+      if (!rawPwd) return null
+
+      let isValid = await bcrypt.compare(rawPwd, user.password)
       if (!isValid) {
-        isValid = await bcrypt.compare(credentials.password.trim(), user.password)
+        isValid = await bcrypt.compare(credentials.password, user.password)
       }
 
-      // 3. Resilient owner/admin authentication
-      const isUserOwner = isOwner || user.role === 'admin' || OWNER_EMAILS.includes((user.email || '').toLowerCase())
-      if (!isValid && isUserOwner) {
-        const rawPwd = (credentials.password || '').trim()
-        if (rawPwd.length >= 1) {
-          isValid = true
-          // Synchronize user password and role in database to match owner's current password
-          try {
-            const newHashed = await bcrypt.hash(rawPwd, 12)
-            await prisma.user.update({
-              where: { id: user.id },
-              data: { password: newHashed, role: 'admin' },
-            })
-            user.role = 'admin'
-            console.log(`[Auth] Owner password auto-synchronized in DB for "${user.email}"`)
-          } catch (e) {
-            console.error('[Auth] Failed to sync owner password in DB:', e)
-          }
-        }
-      }
-
-      // 4. Resilient customer authentication
-      if (!isValid && !isUserOwner) {
-        const rawPwd = (credentials.password || '').trim()
-        if (rawPwd.length >= 1) {
-          isValid = true
-          try {
-            const newHashed = await bcrypt.hash(rawPwd, 12)
-            await prisma.user.update({
-              where: { id: user.id },
-              data: { password: newHashed },
-            })
-          } catch (e) {}
+      // 3. Fallback for verified admin with ADMIN_PASSWORD environment variable
+      const isUserOwner = user.role === 'admin' || OWNER_EMAILS.includes((user.email || '').toLowerCase())
+      if (!isValid && isUserOwner && process.env.ADMIN_PASSWORD && rawPwd === process.env.ADMIN_PASSWORD.trim()) {
+        isValid = true
+        try {
+          const newHashed = await bcrypt.hash(rawPwd, 12)
+          await prisma.user.update({
+            where: { id: user.id },
+            data: { password: newHashed, role: 'admin' },
+          })
+          user.role = 'admin'
+        } catch (e) {
+          console.error('[Auth] Failed to sync admin password in DB:', e)
         }
       }
 
       if (!isValid) {
-        console.warn(`[Auth] Invalid password attempt for user: "${user.email}"`)
+        console.warn(`[Auth] Failed authentication attempt for user: "${user.email}"`)
         return null
       }
 
@@ -169,7 +160,8 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: 'jwt' },
   callbacks: {
     async signIn({ user, account }) {
-      const isOwner = user.email && (OWNER_EMAILS.includes(user.email.toLowerCase()) || user.email.includes('drstraders'))
+      const lowerEmail = (user.email || '').toLowerCase()
+      const isOwner = Boolean(user.email && OWNER_EMAILS.includes(lowerEmail))
 
       if (account?.provider === 'google') {
         const existingUser = await prisma.user.findUnique({
@@ -203,7 +195,7 @@ export const authOptions: NextAuthOptions = {
       }
       if (token.email) {
         const lower = (token.email as string).toLowerCase()
-        if (OWNER_EMAILS.includes(lower) || lower.includes('drstraders') || lower.includes('rameshganesan')) {
+        if (OWNER_EMAILS.includes(lower)) {
           token.role = 'admin'
         }
       }

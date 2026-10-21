@@ -32,12 +32,12 @@ export async function POST(req: Request) {
       }
     })
 
-    if (existingUser) {
+    if (existingUser || isOwnerEmail(actualEmail)) {
       return NextResponse.json({ error: 'An account already exists with this email or phone number. Please sign in instead.' }, { status: 400 })
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10)
-    const role = isOwnerEmail(actualEmail) ? 'admin' : 'customer'
+    const hashedPassword = await bcrypt.hash(password, 12)
+    const role = 'customer' // Strict RBAC: public registration is strictly customer only
 
     const user = await prisma.user.create({
       data: {

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-export default function DriverStatusUpdater({ orderId, currentStatus }: { orderId: string, currentStatus: string }) {
+export default function DriverStatusUpdater({ orderId, currentStatus, token }: { orderId: string, currentStatus: string, token?: string }) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState(currentStatus)
@@ -16,10 +16,16 @@ export default function DriverStatusUpdater({ orderId, currentStatus }: { orderI
     try {
       const res = await fetch(`/api/driver/orders/${orderId}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus, note }),
+        headers: { 
+          'Content-Type': 'application/json',
+          ...(token ? { 'x-driver-token': token } : {}),
+        },
+        body: JSON.stringify({ status: newStatus, note, token }),
       })
-      if (!res.ok) throw new Error('Failed to update status')
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || 'Failed to update status')
+      }
       setStatus(newStatus)
       alert('Status successfully updated!')
       router.refresh()

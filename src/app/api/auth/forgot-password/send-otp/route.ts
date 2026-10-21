@@ -5,8 +5,29 @@ import { sendOtpSms } from '@/lib/sms'
 import { sendWhatsAppText } from '@/lib/whatsapp'
 import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
+import { getAuthSecret } from '@/lib/authSecret'
 
-const authSecret = process.env.NEXTAUTH_SECRET || 'drs-traders-auth-secret-key-prod-2026-secure-32chars'
+const authSecret = getAuthSecret()
+
+const otpRateLimitMap = new Map<string, { count: number; firstAttempt: number }>()
+
+function checkRateLimit(key: string): boolean {
+  const now = Date.now()
+  const record = otpRateLimitMap.get(key)
+  if (!record) {
+    otpRateLimitMap.set(key, { count: 1, firstAttempt: now })
+    return true
+  }
+  if (now - record.firstAttempt > 10 * 60 * 1000) {
+    otpRateLimitMap.set(key, { count: 1, firstAttempt: now })
+    return true
+  }
+  if (record.count >= 5) {
+    return false
+  }
+  record.count++
+  return true
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,7 +38,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Please enter your registered email or phone number' }, { status: 400 })
     }
 
-    const cleanIdentifier = identifier.trim()
+    const cleanIdentifier = identifier.trim().toLowerCase()
+    if (!checkRateLimit(cleanIdentifier)) {
+      return NextResponse.json({ 
+        error: 'Too many OTP requests. Please wait a few minutes before trying again.' 
+      }, { status: 429 })
+    }
     const isEmail = cleanIdentifier.includes('@')
     const cleanPhone = cleanIdentifier.replace(/[^0-9]/g, '')
 

@@ -1,13 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendWhatsAppText, buildShippedMessage, buildOutForDeliveryMessage, buildDeliveredMessage } from '@/lib/whatsapp'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { isOwnerEmail } from '@/lib/adminAuth'
+import { verifyDriverToken } from '@/lib/driverAuth'
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  // No getServerSession here! The CUID (params.id) acts as a secure unguessable token for drivers.
-  
   try {
+    const session = await getServerSession(authOptions)
+    const isAdmin = session?.user && ((session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email))
+    
     const body = await req.json()
-    const { status, note } = body
+    const { status, note, token } = body
+
+    const driverToken = req.headers.get('x-driver-token') || token || req.nextUrl.searchParams.get('token')
+    const isAuthorizedDriver = verifyDriverToken(params.id, driverToken)
+
+    if (!isAdmin && !isAuthorizedDriver) {
+      return NextResponse.json({ error: 'Unauthorized: Valid delivery token or admin access required' }, { status: 403 })
+    }
 
     // Only allow updating to delivery-specific statuses
     if (!['shipped', 'out_for_delivery', 'delivered'].includes(status)) {

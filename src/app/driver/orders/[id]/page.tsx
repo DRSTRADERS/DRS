@@ -2,8 +2,27 @@ import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import { parseJSON } from '@/lib/utils'
 import DriverStatusUpdater from '@/components/driver/DriverStatusUpdater'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { isOwnerEmail } from '@/lib/adminAuth'
+import { verifyDriverToken } from '@/lib/driverAuth'
 
-export default async function DriverOrderPage({ params }: { params: { id: string } }) {
+export default async function DriverOrderPage({ 
+  params, 
+  searchParams 
+}: { 
+  params: { id: string }, 
+  searchParams: Record<string, string> 
+}) {
+  // Authorization: Must be authenticated Admin OR hold cryptographically signed physical delivery token
+  const session = await getServerSession(authOptions)
+  const isAdmin = session?.user && ((session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email))
+  const isAuthorizedDriver = verifyDriverToken(params.id, searchParams?.token)
+
+  if (!isAdmin && !isAuthorizedDriver) {
+    notFound()
+  }
+
   const order = await prisma.order.findUnique({
     where: { id: params.id },
   })
@@ -68,7 +87,7 @@ export default async function DriverOrderPage({ params }: { params: { id: string
         {/* Status Updater Component (Client) */}
         <div className="p-6">
           <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">Update Status</h2>
-          <DriverStatusUpdater orderId={order.id} currentStatus={order.status} />
+          <DriverStatusUpdater orderId={order.id} currentStatus={order.status} token={searchParams?.token || ''} />
         </div>
 
       </div>
