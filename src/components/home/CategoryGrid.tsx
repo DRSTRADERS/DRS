@@ -4,7 +4,7 @@ import { CLOTHES_SUBCATEGORIES, COCONUT_SUBCATEGORIES } from '@/lib/constants'
 
 export default function CategoryGrid() {
   return (
-    <section className="py-8 sm:py-12 bg-white/70 border-y border-stone-200/50">
+    <section className="pt-3 pb-8 sm:py-12 bg-white/70 border-y border-stone-200/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* The Two Main Category Hero Cards */}

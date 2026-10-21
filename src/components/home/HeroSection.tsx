@@ -11,8 +11,6 @@ import {
   Truck,
   Star,
   ShieldCheck,
-  Leaf,
-  Sparkles,
 } from 'lucide-react'
 
 export default function HeroSection({ banners = [] }: { banners?: any[] }) {
@@ -109,7 +107,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       onTouchEnd={handleTouchEnd}
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
-      className="relative w-full aspect-[2.1/1] sm:aspect-[2.34/1] md:aspect-auto md:h-[500px] lg:h-[560px] xl:h-[620px] overflow-hidden bg-stone-950 select-none group"
+      className="relative w-full aspect-[16/9] sm:aspect-[2.34/1] md:aspect-auto md:h-[500px] lg:h-[560px] xl:h-[620px] overflow-hidden bg-stone-900 select-none group"
     >
       {/* Background Slides */}
       <div className="absolute inset-0">
@@ -124,7 +122,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
               <img
                 src={s.image}
                 alt={s.title || 'DRS Traders'}
-                className={`w-full h-full object-contain sm:object-cover object-center sm:transform sm:transition-transform sm:duration-[8000ms] sm:ease-out ${
+                className={`w-full h-full object-cover object-center sm:transform sm:transition-transform sm:duration-[8000ms] sm:ease-out ${
                   i === current ? 'sm:scale-105' : 'sm:scale-100'
                 }`}
                 loading={i === 0 ? 'eager' : 'lazy'}
@@ -149,8 +147,8 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
         ))}
       </div>
 
-      {/* Mobile Floating Shop Badge (Clean, non-intrusive) */}
-      {slide.cta.text && (
+      {/* Mobile Floating Shop Badge (Only if slide has dynamic text, so Canva graphics remain clean) */}
+      {slide.hasText && slide.cta.text && (
         <div className="sm:hidden absolute bottom-2.5 right-3 z-30 pointer-events-none">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-amber-400 text-stone-950 shadow-lg border border-amber-300">
             {slide.cta.text} <ArrowRight className="w-3 h-3" />
@@ -221,9 +219,9 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                     className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full font-medium text-sm text-white bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 backdrop-blur-sm transition-all duration-300"
                   >
                     {slide.theme === 'clothes' ? (
-                      <><Leaf className="w-4 h-4 text-emerald-400" /> Coconut Products</>
+                      <span>Coconut Products</span>
                     ) : (
-                      <><Sparkles className="w-4 h-4 text-amber-400" /> Shop Clothes</>
+                      <span>Shop Clothes</span>
                     )}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>

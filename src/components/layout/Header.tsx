@@ -429,13 +429,13 @@ export default function Header() {
               href="/clothes"
               className="flex-shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 font-extrabold uppercase tracking-wider text-[11px] shadow-sm transition-all"
             >
-              👗 Clothes
+              Clothes
             </Link>
             <Link
               href="/coconut-products"
               className="flex-shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-stone-950 font-extrabold uppercase tracking-wider text-[11px] shadow-sm transition-all"
             >
-              🥥 Coconut
+              Coconut Products
             </Link>
             <Link
               href="/track-order"

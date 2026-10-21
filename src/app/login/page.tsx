@@ -29,7 +29,8 @@ import {
   Shield,
   Truck,
   Check,
-  MessageCircle
+  MessageCircle,
+  ShoppingBag
 } from 'lucide-react'
 
 // Fluid spring physics configurations for Apple/Linear-grade motion
@@ -407,7 +408,7 @@ export default function LoginPage() {
           <div className="absolute top-32 left-4 animate-badge-float-1">
             <div className="px-4 py-2.5 rounded-2xl bg-[#110924]/80 border border-fuchsia-500/30 text-white shadow-xl shadow-fuchsia-950/50 backdrop-blur-xl flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-xl saree-gradient flex items-center justify-center text-white text-xs shadow-md">
-                👗
+                <ShoppingBag className="w-4 h-4 text-white" />
               </span>
               <div>
                 <p className="text-xs font-bold text-white leading-tight">Clothes & Handloom</p>
@@ -419,7 +420,7 @@ export default function LoginPage() {
           <div className="absolute top-28 right-6 animate-badge-float-2">
             <div className="px-4 py-2.5 rounded-2xl bg-[#0c1a16]/80 border border-emerald-500/30 text-white shadow-xl shadow-emerald-950/50 backdrop-blur-xl flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-xl cocopeat-gradient flex items-center justify-center text-white text-xs shadow-md">
-                🥥
+                <Sparkles className="w-4 h-4 text-white" />
               </span>
               <div>
                 <p className="text-xs font-bold text-white leading-tight">Coconut Products</p>
