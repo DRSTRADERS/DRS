@@ -100,10 +100,10 @@ export default function Header() {
                 <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-lg sm:rounded-xl" />
               </div>
               <div className="flex flex-col">
-                <div className="font-serif font-black text-base sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm">
+                <div className="font-serif font-black text-sm xs:text-base sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm">
                   DRS TRADERS
                 </div>
-                <div className="text-[8px] sm:text-[9.5px] uppercase tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans hidden xs:block">
+                <div className="text-[7.5px] sm:text-[9.5px] uppercase tracking-[0.2em] sm:tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans block">
                   Salem, Tamil Nadu
                 </div>
               </div>
@@ -276,20 +276,22 @@ export default function Header() {
                 {session ? (
                   <button
                     onClick={() => setIsAccountOpen(!isAccountOpen)}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-all"
+                    className="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-all"
+                    title="Account"
                   >
                     <div className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-400 to-pink-500 text-stone-950 text-[11px] font-extrabold flex items-center justify-center shadow">
                       {(session.user as any)?.name?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
-                    <ChevronDown className={`w-3.5 h-3.5 text-stone-300 transition-transform ${isAccountOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 text-stone-300 transition-transform hidden sm:block ${isAccountOpen ? 'rotate-180' : ''}`} />
                   </button>
                 ) : (
                   <Link
                     href="/login"
-                    className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-stone-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition-all"
+                    className="flex items-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-stone-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition-all"
+                    title="Sign In"
                   >
-                    <User className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Sign In</span>
+                    <User className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-300" />
+                    <span className="hidden sm:inline">Sign In</span>
                   </Link>
                 )}
 
@@ -412,6 +414,52 @@ export default function Header() {
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
+
+        {/* ─── Mobile Quick Department & Action Bar (Zero Gaps, 1-Tap Access) ─── */}
+        <div className="lg:hidden border-t border-amber-400/20 bg-gradient-to-r from-[#0d0114]/95 via-[#1a0425]/95 to-[#0d0114]/95 px-3 py-1.5 backdrop-blur-md shadow-xs">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth" style={{ scrollbarWidth: 'none' }}>
+            <Link
+              href="/"
+              className="flex-shrink-0 px-3 py-1 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 text-[11px] font-bold uppercase tracking-wider transition-all border border-white/10"
+            >
+              Home
+            </Link>
+            <Link
+              href="/clothes"
+              className="flex-shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 font-extrabold uppercase tracking-wider text-[11px] shadow-sm transition-all"
+            >
+              👗 Clothes
+            </Link>
+            <Link
+              href="/coconut-products"
+              className="flex-shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-stone-950 font-extrabold uppercase tracking-wider text-[11px] shadow-sm transition-all"
+            >
+              🥥 Coconut
+            </Link>
+            <Link
+              href="/track-order"
+              className="flex-shrink-0 px-2.5 py-1 rounded-full bg-white/10 text-stone-200 hover:text-white text-[11px] font-bold tracking-wide transition-all border border-white/10 flex items-center gap-1"
+            >
+              <Package className="w-3 h-3 text-amber-300" />
+              <span>Track</span>
+            </Link>
+            <Link
+              href="/about"
+              className="flex-shrink-0 px-2.5 py-1 rounded-full bg-white/10 text-stone-200 hover:text-white text-[11px] font-bold tracking-wide transition-all border border-white/10"
+            >
+              About
+            </Link>
+            <a
+              href="https://wa.me/916374966736"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-shrink-0 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold tracking-wide transition-all flex items-center gap-1 shadow-sm"
+            >
+              <Phone className="w-3 h-3" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
         </div>
 
         {/* ─── Mobile Drawer (Centered Attractive Pill Buttons) ─── */}

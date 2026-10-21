@@ -41,7 +41,7 @@ export default function CartPage() {
   if (items.length === 0) return (
     <>
       <Header />
-      <main className="pt-16 min-h-screen flex items-center justify-center">
+      <main className="min-h-screen flex items-center justify-center py-12">
         <div className="text-center px-4">
           <ShoppingBag className="w-20 h-20 text-gray-200 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
@@ -59,7 +59,7 @@ export default function CartPage() {
   return (
     <>
       <Header />
-      <main className="pt-16 min-h-screen bg-gray-50">
+      <main className="min-h-screen bg-gray-50 py-4 sm:py-6">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
           <h1 className="text-2xl font-bold text-gray-900 mb-6">Shopping Cart ({items.length} items)</h1>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

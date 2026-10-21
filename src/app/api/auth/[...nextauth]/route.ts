@@ -1,5 +1,10 @@
 import NextAuth from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { getDynamicAuthOptions } from '@/lib/auth'
+import { NextRequest } from 'next/server'
 
-const handler = NextAuth(authOptions)
-export { handler as GET, handler as POST }
+async function authHandler(req: NextRequest, ctx: any) {
+  const dynamicOptions = await getDynamicAuthOptions()
+  return (NextAuth as any)(req, ctx, dynamicOptions)
+}
+
+export { authHandler as GET, authHandler as POST }

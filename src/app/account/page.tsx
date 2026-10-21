@@ -24,7 +24,7 @@ export default function AccountPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen pt-24 pb-12 bg-gray-50">
+      <main className="min-h-screen py-6 sm:py-8 bg-gray-50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="p-8 border-b border-gray-100 flex items-center justify-between">

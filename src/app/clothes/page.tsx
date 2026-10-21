@@ -214,7 +214,7 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
   return (
     <>
       <Header />
-      <main className="pt-16 min-h-screen">
+      <main className="min-h-screen">
         {/* Clothes Hero Banner */}
         <div className="relative w-full h-[180px] xs:h-[220px] sm:h-[280px] md:h-[340px] lg:h-[380px] overflow-hidden bg-[#2a060b]">
           <img 
@@ -231,7 +231,7 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
         </div>
 
         {/* Filter Navigation Bar (Horizontal Swipeable Pills) */}
-        <div className="sticky top-[64px] sm:top-[69px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
+        <div className="sticky top-[94px] lg:top-[80px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex gap-2 overflow-x-auto py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
               {filters.map(f => {

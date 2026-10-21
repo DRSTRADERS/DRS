@@ -37,7 +37,7 @@ export default function ContactPage() {
   return (
     <>
       <Header />
-      <main className="pt-16 min-h-screen">
+      <main className="min-h-screen">
         <div className="relative py-16 bg-gradient-to-br from-brand-600 to-pink-600 text-white text-center">
           <h1 className="font-display text-3xl sm:text-4xl font-bold mb-2">Contact Us</h1>
           <p className="text-white/80">We're here to help — reach us on WhatsApp, phone, or email</p>

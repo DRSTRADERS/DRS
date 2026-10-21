@@ -9,7 +9,7 @@ export default function OrderSuccessPage({ searchParams }: { searchParams: { ord
   return (
     <>
       <Header />
-      <main className="pt-16 min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center px-4">
+      <main className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center px-4 py-8">
         <div className="max-w-md w-full text-center">
           <div className="card p-8">
             <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">

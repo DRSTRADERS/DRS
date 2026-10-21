@@ -223,3 +223,33 @@ export const authOptions: NextAuthOptions = {
   },
   secret: authSecret,
 }
+
+export async function getDynamicAuthOptions(): Promise<NextAuthOptions> {
+  let googleClientId = process.env.GOOGLE_CLIENT_ID || ''
+  let googleClientSecret = process.env.GOOGLE_CLIENT_SECRET || ''
+
+  try {
+    const settings = await prisma.siteSettings.findMany({
+      where: { key: { in: ['google_client_id', 'google_client_secret'] } }
+    })
+    const map = Object.fromEntries(settings.map(s => [s.key, s.value]))
+    if (map.google_client_id) googleClientId = map.google_client_id
+    if (map.google_client_secret) googleClientSecret = map.google_client_secret
+  } catch {}
+
+  const dynamicProviders = [...providers.filter((p: any) => p.id !== 'google')]
+
+  if (googleClientId && googleClientSecret && !googleClientId.includes('your_')) {
+    dynamicProviders.unshift(
+      GoogleProvider({
+        clientId: googleClientId,
+        clientSecret: googleClientSecret,
+      })
+    )
+  }
+
+  return {
+    ...authOptions,
+    providers: dynamicProviders,
+  }
+}
