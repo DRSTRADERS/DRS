@@ -90,6 +90,10 @@ export default async function HomePage() {
     <>
       <Header />
       <main className="overflow-x-hidden">
+        {/* Primary SEO Heading for Google Crawler & Mobile-First Indexing */}
+        <h1 className="sr-only">
+          DRS TRADERS — Clothes & Coconut Products, Salem, Tamil Nadu | Buy Sarees, Shirts, Cocopeat Online
+        </h1>
         <HeroSection banners={banners.map(b => ({ ...b, createdAt: b.createdAt.toISOString(), updatedAt: b.updatedAt.toISOString() }))} />
         
         <FadeIn delay={0.1}>

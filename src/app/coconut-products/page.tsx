@@ -7,8 +7,20 @@ import { parseJSON } from '@/lib/utils'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Shop Coconut Products — Cocopeat Bricks, Powder, Coconut, Oil & Scrubbers',
-  description: 'Buy 100% natural, farm-sourced coconut products from Salem, Tamil Nadu: Cocopeat Bricks, Cocopeat Powder, Fresh Coconuts, Pure Cold-Pressed Coconut Oil & Eco Scrubbers. Pan-India delivery.',
+  title: 'Buy Coconut Products & Cocopeat Online — Blocks, Powder, Pure Oil | DRS TRADERS',
+  description: 'Order 100% natural, farm-sourced coconut products from Salem, Tamil Nadu: Premium low-EC Cocopeat 5kg blocks, growing powder, fresh coconuts, cold-pressed coconut oil & eco scrubbers. Pan-India wholesale & retail delivery.',
+  keywords: [
+    'cocopeat 5kg block online',
+    'cocopeat powder for plants',
+    'organic cocopeat tamil nadu',
+    'cold pressed coconut oil salem',
+    'biodegradable coconut coir scrubbers',
+    'cocopeat wholesale suppliers india',
+    'DRS TRADERS coconut products',
+  ],
+  alternates: {
+    canonical: 'https://www.drstraders.in/coconut-products',
+  },
 }
 
 export const dynamic = 'force-dynamic'

@@ -14,7 +14,10 @@ import {
   Youtube, 
   FileText,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  Search,
+  Globe,
+  ExternalLink
 } from 'lucide-react'
 
 export default function AdminSettingsPage() {
@@ -508,6 +511,78 @@ export default function AdminSettingsPage() {
                   placeholder="GOCSPX-xxxxxxxxxxxxxxxx"
                   className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm transition-all bg-white font-mono"
                 />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* SEO & Google Search Console Integration */}
+        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 shadow-sm shadow-purple-950/5 space-y-4">
+          <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+              <Search className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-lg text-gray-900">SEO & Google Search Console</h3>
+              <p className="text-xs text-gray-500">Configure indexing, meta verification tokens, and Google Analytics</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="p-4 bg-emerald-50/70 border border-emerald-200/60 rounded-2xl space-y-2 text-xs text-emerald-950">
+              <p className="font-bold flex items-center gap-1.5 text-emerald-900">
+                <Globe className="w-4 h-4 text-emerald-600" />
+                Live XML Sitemap & Robots Configuration
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+                <a
+                  href="https://www.drstraders.in/sitemap.xml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-2 rounded-xl bg-white/90 border border-emerald-200 text-emerald-800 hover:text-emerald-950 hover:bg-white transition-colors"
+                >
+                  <span>/sitemap.xml</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="https://www.drstraders.in/robots.txt"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-2 rounded-xl bg-white/90 border border-emerald-200 text-emerald-800 hover:text-emerald-950 hover:bg-white transition-colors"
+                >
+                  <span>/robots.txt</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">
+                  Google Search Console Verification Token / Tag
+                </label>
+                <input
+                  {...S('google_site_verification')}
+                  placeholder="e.g. google-site-verification=abc123xyz or token"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-sm transition-all bg-white font-mono"
+                />
+                <p className="text-[11px] text-gray-400 mt-1">
+                  Provided by Google Search Console under Settings &gt; Ownership Verification &gt; HTML Tag.
+                </p>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1.5 block">
+                  Google Analytics Measurement ID
+                </label>
+                <input
+                  {...S('ga_measurement_id')}
+                  placeholder="e.g. G-XXXXXXXXXX"
+                  className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-sm transition-all bg-white font-mono"
+                />
+                <p className="text-[11px] text-gray-400 mt-1">
+                  Found in Google Analytics 4 under Admin &gt; Data Streams.
+                </p>
               </div>
             </div>
           </div>

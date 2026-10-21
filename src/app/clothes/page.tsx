@@ -7,8 +7,21 @@ import { parseJSON } from '@/lib/utils'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Shop Clothes — Shirt, Saree, Pant & Vesti Online',
-  description: 'Shop premium Clothes from DRS TRADERS — Shirt, Saree, Pant, and Vesti. Handpicked pure silk, cotton, daily wear & traditional handlooms. Pan-India shipping, COD & UPI available. Based in Salem, Tamil Nadu.',
+  title: 'Shop Clothes Online — Silk Sarees, Cotton Shirts, Pants & Vestis | DRS TRADERS',
+  description: 'Shop authentic South Indian textiles from DRS TRADERS, Salem: Handpicked Kanchipuram silk sarees, soft cotton sarees, pure cotton shirts, trousers, and traditional vestis. COD & Pan-India delivery available.',
+  keywords: [
+    'clothes online shopping',
+    'salem silk sarees',
+    'kanchipuram silk saree online',
+    'cotton sarees salem',
+    'mens cotton shirts',
+    'traditional south indian vesti',
+    'buy sarees cash on delivery',
+    'DRS TRADERS clothes',
+  ],
+  alternates: {
+    canonical: 'https://www.drstraders.in/clothes',
+  },
 }
 
 export const dynamic = 'force-dynamic'

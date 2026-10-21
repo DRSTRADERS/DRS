@@ -8,6 +8,8 @@ import FacebookPixel from '@/components/analytics/FacebookPixel'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', weight: ['400', '500', '600', '700', '800'] })
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', weight: ['400', '600', '700', '800', '900'] })
 
+import { prisma } from '@/lib/prisma'
+
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -15,105 +17,206 @@ export const viewport = {
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.in'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in'),
   title: {
     default: 'DRS TRADERS — Clothes & Coconut Products | Salem, Tamil Nadu',
     template: '%s | DRS TRADERS',
   },
-  description: 'Shop authentic Clothes (Shirt, Saree, Pant, Vesti) and natural Coconut Products (Cocopeat Bricks, Cocopeat Powder, Coconut, Coconut Oil, Coconut Scrubber). Pan-India shipping, UPI & COD available. Salem, Tamil Nadu.',
+  description: 'Shop authentic Clothes (Silk Sarees, Cotton Shirts, Pants, Vestis) and pure Coconut Products (Cocopeat 5kg Blocks, Powder, Cold-Pressed Coconut Oil, Coir Scrubbers) from DRS TRADERS. Pan-India shipping with Cash on Delivery & UPI from Salem, Tamil Nadu.',
   keywords: [
+    // Brand Variations
+    'DRS TRADERS',
+    'DRS Traders',
+    'drstraders',
+    'drstraders.in',
+    'www.drstraders.in',
+    'DRS TRADERS Salem',
+    'DRS Traders Tamil Nadu',
+    'DRS Traders online store',
+    // Clothes & Textile Keywords
     'Clothes',
     'Shirt',
     'Saree',
     'Pant',
     'Vesti',
+    'Salem sarees',
+    'Kanchipuram silk saree',
+    'Banarasi silk saree',
+    'Pure cotton saree',
+    'Daily wear cotton saree',
+    'Wedding pattu saree',
+    'Designer organza saree',
+    'Mens cotton shirts',
+    'Formal shirts for men',
+    'Cotton pants trousers',
+    'Traditional south Indian vesti dhoti',
+    'Salem textiles online shopping',
+    // Coconut & Cocopeat Keywords
     'Coconut Products',
     'Cocopeat Bricks',
     'Cocopeat Powder',
     'Coconut',
     'Coconut Oil',
     'Coconut Scrubber',
-    'DRS TRADERS',
-    'Salem textiles',
-    'Tamil Nadu coconut products',
+    'Cocopeat block 5kg',
+    'Cocopeat wholesale Tamil Nadu',
+    'Organic cocopeat for gardening',
+    'Cold pressed pure coconut oil',
+    'Natural coconut coir scrubbers',
+    // High-Intent Buyer Keywords
     'buy clothes online India',
-    'organic cocopeat',
+    'buy saree online cash on delivery',
+    'cocopeat pan India delivery',
+    'Salem wholesale clothes',
+    'DRS Traders shopping',
   ],
+  authors: [{ name: 'DRS TRADERS', url: 'https://www.drstraders.in' }],
+  creator: 'DRS TRADERS',
+  publisher: 'DRS TRADERS',
+  alternates: {
+    canonical: 'https://www.drstraders.in',
+  },
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.in',
+    url: 'https://www.drstraders.in',
     siteName: 'DRS TRADERS',
     title: 'DRS TRADERS — Clothes & Coconut Products | Salem, Tamil Nadu',
-    description: 'Shop authentic Clothes (Shirt, Saree, Pant, Vesti) and natural Coconut Products (Cocopeat Bricks, Cocopeat Powder, Coconut, Coconut Oil, Coconut Scrubber).',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'DRS TRADERS' }],
+    description: 'Shop authentic Clothes (Silk Sarees, Cotton Shirts, Pants, Vestis) and pure Coconut Products (Cocopeat 5kg Blocks, Powder, Coconut Oil, Scrubbers) directly from Salem, Tamil Nadu.',
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'DRS TRADERS Salem' }],
   },
   twitter: {
     card: 'summary_large_image',
     site: '@drs_traders',
+    creator: '@drs_traders',
     title: 'DRS TRADERS — Clothes & Coconut Products',
-    description: 'Shop premium Clothes & natural Coconut Products directly from Salem, Tamil Nadu.',
+    description: 'Shop premium Clothes & natural Coconut Products directly from Salem, Tamil Nadu. Pan-India delivery.',
+    images: ['/og-image.jpg'],
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.GOOGLE_SITE_VERIFICATION || '',
+  },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const jsonLdOrg = {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  let googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.GOOGLE_SITE_VERIFICATION || ''
+  let gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || ''
+
+  try {
+    const settings = await prisma.siteSettings.findMany({
+      where: {
+        key: { in: ['google_site_verification', 'ga_measurement_id', 'google_analytics_id'] }
+      }
+    })
+    for (const s of settings) {
+      if (s.key === 'google_site_verification' && s.value) googleVerification = s.value
+      if ((s.key === 'ga_measurement_id' || s.key === 'google_analytics_id') && s.value) gaMeasurementId = s.value
+    }
+  } catch (err) {
+    // Graceful fallback during prerendering
+  }
+
+  const jsonLdStore = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    '@type': 'Store',
+    '@id': 'https://www.drstraders.in/#store',
     name: 'DRS TRADERS',
-    url: 'https://drstraders.in',
-    logo: 'https://drstraders.in/logo.jpg',
-    description: 'Premier supplier of authentic Clothes (Shirt, Saree, Pant, Vesti) and natural Coconut Products (Cocopeat Bricks, Powder, Coconut Oil, Scrubbers).',
+    alternateName: ['DRS Traders', 'drstraders', 'DRS Traders Salem', 'DRS TRADERS India'],
+    url: 'https://www.drstraders.in',
+    logo: 'https://www.drstraders.in/logo.jpg',
+    image: 'https://www.drstraders.in/logo.jpg',
+    description: 'Authentic Clothes (Silk Sarees, Cotton Shirts, Pants, Vestis) and natural Coconut Products (Cocopeat Blocks, Powder, Cold-Pressed Coconut Oil, Eco Scrubbers) based in Salem, Tamil Nadu.',
     telephone: '+91-6374966736',
+    email: 'drstraders07@gmail.com',
+    priceRange: '₹₹',
+    currenciesAccepted: 'INR',
+    paymentAccepted: 'Cash on Delivery, UPI, Credit Card, Debit Card, Net Banking',
     address: {
       '@type': 'PostalAddress',
+      streetAddress: 'Salem',
       addressLocality: 'Salem',
       addressRegion: 'Tamil Nadu',
+      postalCode: '636001',
       addressCountry: 'IN',
     },
-    contactPoint: [
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: '11.6643',
+      longitude: '78.1460',
+    },
+    openingHoursSpecification: [
       {
-        '@type': 'ContactPoint',
-        telephone: '+91-6374966736',
-        contactType: 'customer service',
-        availableLanguage: ['English', 'Tamil'],
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        opens: '08:00',
+        closes: '21:00',
       },
+    ],
+    areaServed: {
+      '@type': 'Country',
+      name: 'India',
+    },
+    sameAs: [
+      'https://www.instagram.com/drs_traders',
+      'https://wa.me/916374966736',
     ],
   }
 
   const jsonLdWebsite = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': 'https://www.drstraders.in/#website',
     name: 'DRS TRADERS',
-    url: 'https://drstraders.in',
+    url: 'https://www.drstraders.in',
+    description: 'Shop Clothes and Coconut Products online from Salem, Tamil Nadu',
+    publisher: {
+      '@id': 'https://www.drstraders.in/#store',
+    },
     potentialAction: {
       '@type': 'SearchAction',
-      target: 'https://drstraders.in/clothes?search={search_term_string}',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: 'https://www.drstraders.in/clothes?search={search_term_string}',
+      },
       'query-input': 'required name=search_term_string',
     },
+    inLanguage: 'en-IN',
   }
 
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <head>
+        {googleVerification && (
+          <meta name="google-site-verification" content={googleVerification} />
+        )}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdStore) }}
         />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebsite) }}
         />
-        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
+        {gaMeasurementId && (
           <>
-            <script async src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}`} />
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`} />
             <script
               dangerouslySetInnerHTML={{
                 __html: `window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}');`,
+                gtag('config', '${gaMeasurementId}');`,
               }}
             />
           </>
