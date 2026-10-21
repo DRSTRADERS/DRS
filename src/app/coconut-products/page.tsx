@@ -4,6 +4,7 @@ import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import ProductGrid from '@/components/product/ProductGrid'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
+import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -238,9 +239,9 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
 
   const parsed = expandVariants(products.map(p => ({
     ...p,
-    images: parseJSON<string[]>(p.images, []),
+    images: sanitizeProductImages(p.id, p.images),
     specs: parseJSON(p.specs, {}),
-    variants: parseJSON(p.variants, []),
+    variants: sanitizeProductVariants(p.id, p.variants),
     tags: parseJSON(p.tags, []),
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
@@ -257,15 +258,17 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
 
   const activeSub = (searchParams.subcategory || '').toLowerCase().trim()
 
+  const bannerImg = banner?.image ? sanitizeBannerImage(banner) : null
+
   return (
     <>
       <Header />
       <main className="min-h-screen">
-        {banner?.image ? (
+        {bannerImg ? (
           <div className="relative w-full h-[180px] xs:h-[220px] sm:h-[280px] md:h-[340px] lg:h-[380px] overflow-hidden bg-[#14532D]">
             <img 
-              src={banner.image} 
-              alt={banner.title || 'Coconut Products'} 
+              src={bannerImg} 
+              alt={banner?.title || 'Coconut Products'} 
               className="w-full h-full object-cover object-center block" 
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />

@@ -197,6 +197,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <head>
+        {/* Preconnect & DNS-Prefetch for External Media */}
+        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
+        {/* Preload Responsive Hero Banner for Instant LCP */}
+        <link
+          rel="preload"
+          as="image"
+          href="/images/hero-banner-mobile.jpg"
+          media="(max-width: 640px)"
+          // @ts-ignore
+          fetchpriority="high"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="/images/hero-banner.jpg"
+          media="(min-width: 641px)"
+          // @ts-ignore
+          fetchpriority="high"
+        />
         {googleVerification && (
           <meta name="google-site-verification" content={googleVerification} />
         )}

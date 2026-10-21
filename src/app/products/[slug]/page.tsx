@@ -4,6 +4,7 @@ import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import ProductDetail from '@/components/product/ProductDetail'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
+import { sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 
@@ -54,9 +55,9 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const serialized = {
     ...product,
-    images: parseJSON<string[]>(product.images, []),
+    images: sanitizeProductImages(product.id, product.images),
     specs: parseJSON(product.specs, {}),
-    variants: parseJSON(product.variants, []),
+    variants: sanitizeProductVariants(product.id, product.variants),
     tags: parseJSON(product.tags, []),
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
@@ -72,9 +73,9 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const relatedParsed = related.map(p => ({
     ...p,
-    images: parseJSON<string[]>(p.images, []),
+    images: sanitizeProductImages(p.id, p.images),
     specs: parseJSON(p.specs, {}),
-    variants: parseJSON(p.variants, []),
+    variants: sanitizeProductVariants(p.id, p.variants),
     tags: parseJSON(p.tags, []),
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),

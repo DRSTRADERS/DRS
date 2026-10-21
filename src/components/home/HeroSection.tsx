@@ -119,15 +119,22 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
             }`}
           >
             <Link href={s.cta.href} className="absolute inset-0 block" aria-label={s.title || 'Shop Collection'}>
-              <img
-                src={s.image}
-                alt={s.title || 'DRS Traders'}
-                className={`w-full h-full object-cover object-center sm:transform sm:transition-transform sm:duration-[8000ms] sm:ease-out ${
-                  i === current ? 'sm:scale-105' : 'sm:scale-100'
-                }`}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/saree-banner.jpg' }}
-              />
+              <picture className="w-full h-full block">
+                {(s.image === '/images/hero-banner.jpg' || s.image.includes('hero-banner')) && (
+                  <source media="(max-width: 640px)" srcSet="/images/hero-banner-mobile.jpg" />
+                )}
+                <img
+                  src={s.image}
+                  alt={s.title || 'DRS Traders'}
+                  className={`w-full h-full object-cover object-center sm:transform sm:transition-transform sm:duration-[8000ms] sm:ease-out ${
+                    i === current ? 'sm:scale-105' : 'sm:scale-100'
+                  }`}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={i === 0 ? 'high' : 'low'}
+                  decoding={i === 0 ? 'sync' : 'async'}
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/saree-banner.jpg' }}
+                />
+              </picture>
             </Link>
 
             {/* Gradient Overlay - Desktop only to keep mobile banner 100% visible and un-obscured */}

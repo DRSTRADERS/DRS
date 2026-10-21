@@ -7,6 +7,7 @@ import BestsellerCarousel from '@/components/home/BestsellerCarousel'
 import TrustBlock from '@/components/home/TrustBlock'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
+import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 
 import FadeIn from '@/components/ui/FadeIn'
 
@@ -68,9 +69,9 @@ export default async function HomePage() {
 
   const sarees = expandVariants(sareeBestsellers.map(p => ({
     ...p,
-    images: parseJSON<string[]>(p.images, []),
+    images: sanitizeProductImages(p.id, p.images),
     specs: parseJSON(p.specs, {}),
-    variants: parseJSON(p.variants, []),
+    variants: sanitizeProductVariants(p.id, p.variants),
     tags: parseJSON(p.tags, []),
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
@@ -78,13 +79,20 @@ export default async function HomePage() {
 
   const coco = expandVariants(cocopeatProducts.map(p => ({
     ...p,
-    images: parseJSON<string[]>(p.images, []),
+    images: sanitizeProductImages(p.id, p.images),
     specs: parseJSON(p.specs, {}),
-    variants: parseJSON(p.variants, []),
+    variants: sanitizeProductVariants(p.id, p.variants),
     tags: parseJSON(p.tags, []),
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
   })))
+
+  const sanitizedBanners = banners.map(b => ({
+    ...b,
+    image: sanitizeBannerImage(b),
+    createdAt: b.createdAt.toISOString(),
+    updatedAt: b.updatedAt.toISOString(),
+  }))
 
   return (
     <>
@@ -94,7 +102,7 @@ export default async function HomePage() {
         <h1 className="sr-only">
           DRS TRADERS — Clothes & Coconut Products, Salem, Tamil Nadu | Buy Sarees, Shirts, Cocopeat Online
         </h1>
-        <HeroSection banners={banners.map(b => ({ ...b, createdAt: b.createdAt.toISOString(), updatedAt: b.updatedAt.toISOString() }))} />
+        <HeroSection banners={sanitizedBanners} />
         
         <FadeIn delay={0.1}>
           <CategoryGrid />

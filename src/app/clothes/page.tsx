@@ -4,6 +4,7 @@ import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import ProductGrid from '@/components/product/ProductGrid'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
+import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -206,9 +207,9 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
 
   const parsed = expandVariants(products.map(p => ({
     ...p,
-    images: parseJSON<string[]>(p.images, []),
+    images: sanitizeProductImages(p.id, p.images),
     specs: parseJSON(p.specs, {}),
-    variants: parseJSON(p.variants, []),
+    variants: sanitizeProductVariants(p.id, p.variants),
     tags: parseJSON(p.tags, []),
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
@@ -224,6 +225,8 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
 
   const activeSub = (searchParams.subcategory || '').toLowerCase().trim()
 
+  const bannerImg = clothesBanner ? sanitizeBannerImage(clothesBanner) : '/saree-banner.jpg'
+
   return (
     <>
       <Header />
@@ -231,7 +234,7 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
         {/* Clothes Hero Banner */}
         <div className="relative w-full h-[180px] xs:h-[220px] sm:h-[280px] md:h-[340px] lg:h-[380px] overflow-hidden bg-[#2a060b]">
           <img 
-            src={clothesBanner?.image || '/saree-banner.jpg'} 
+            src={bannerImg} 
             alt={clothesBanner?.title || 'DRS Traders Clothes Collection'} 
             className="w-full h-full object-cover object-center block" 
           />
