@@ -67,6 +67,14 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
           { title: { contains: 'silk', mode: 'insensitive' } },
           { category: { in: ['saree', 'Saree', 'SAREE'] } },
           { tags: { contains: 'saree', mode: 'insensitive' } },
+        ],
+        NOT: [
+          { subcategory: { in: ['Shirt', 'Pant', 'Vesti', 'shirt', 'pant', 'vesti'] } },
+          { title: { contains: 'shirt', mode: 'insensitive' } },
+          { title: { contains: 'pant', mode: 'insensitive' } },
+          { title: { contains: 'trouser', mode: 'insensitive' } },
+          { title: { contains: 'vesti', mode: 'insensitive' } },
+          { title: { contains: 'dhoti', mode: 'insensitive' } },
         ]
       })
     } else if (activeSub === 'pant') {
@@ -163,6 +171,9 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
         return s.includes('shirt') || t.includes('shirt') || tags.includes('shirt')
       }
       if (activeSub === 'saree') {
+        const isOther = s.includes('shirt') || s.includes('pant') || s.includes('trouser') || s.includes('vesti') || s.includes('dhoti') ||
+                        t.includes('shirt') || t.includes('pant') || t.includes('trouser') || t.includes('vesti') || t.includes('dhoti')
+        if (isOther) return false
         return (
           s.includes('saree') ||
           ['silk', 'designer', 'linen', 'cotton', 'pattu'].some(k => s.includes(k)) ||
@@ -271,7 +282,11 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
 
         {/* Product Grid Area */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
-          <ProductGrid products={parsed as any} theme="saree" />
+          <ProductGrid 
+            products={parsed as any} 
+            theme="saree" 
+            activeSubcategoryName={filters.find(f => f.value.toLowerCase() === activeSub && f.value !== '')?.label}
+          />
         </div>
       </main>
       <Footer />

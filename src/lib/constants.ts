@@ -143,6 +143,8 @@ export function normalizeClothesSubcategory(raw?: string | string[]): string {
   const s = (val || '').toLowerCase().trim().replace(/_/g, '-').replace(/\s+/g, '-')
   if (!s) return ''
   if (['shirt', 'shirts'].includes(s) || s.includes('shirt')) return 'shirt'
+  if (['pant', 'pants', 'trouser', 'trousers', 'chino', 'chinos'].some(k => s === k || s.includes(k))) return 'pant'
+  if (['vesti', 'vestis', 'veshti', 'veshtis', 'dhoti', 'dhotis'].some(k => s === k || s.includes(k))) return 'vesti'
   if (
     [
       'saree',
@@ -164,12 +166,6 @@ export function normalizeClothesSubcategory(raw?: string | string[]): string {
   ) {
     return 'saree'
   }
-  if (['pant', 'pants', 'trouser', 'trousers', 'chino', 'chinos'].includes(s) || s.includes('pant') || s.includes('trouser')) {
-    return 'pant'
-  }
-  if (['vesti', 'vestis', 'veshti', 'veshtis', 'dhoti', 'dhotis'].includes(s) || s.includes('vesti') || s.includes('dhoti') || s.includes('veshti')) {
-    return 'vesti'
-  }
   return s
 }
 
@@ -181,6 +177,23 @@ export function normalizeCoconutSubcategory(raw?: string | string[]): string {
   const val = Array.isArray(raw) ? raw[0] : raw
   const s = (val || '').toLowerCase().trim().replace(/_/g, '-').replace(/\s+/g, '-')
   if (!s) return ''
+
+  // 1. Powder check FIRST so that 'cocopeat-powder' is never hijacked by generic 'cocopeat'
+  if (['cocopeat-powder', 'powder', 'loose-cocopeat', 'growing-medium'].some(k => s === k || s.includes('powder'))) {
+    return 'cocopeat-powder'
+  }
+
+  // 2. Oil check
+  if (['coconut-oil', 'oil', 'cold-pressed', 'virgin-coconut-oil'].some(k => s === k || s.includes('oil'))) {
+    return 'coconut-oil'
+  }
+
+  // 3. Scrubber check
+  if (['coconut-scrubber', 'scrubber', 'scrubbers', 'scrub', 'coir', 'brush'].some(k => s === k || s.includes('scrub') || s.includes('coir'))) {
+    return 'coconut-scrubber'
+  }
+
+  // 4. Bricks check (5kg, 10kg, 20kg, bulk, brick, block, cocopeat)
   if (
     ['cocopeat-bricks', 'cocopeat-brick', 'brick', 'bricks', 'block', 'blocks', '5kg', '10kg', '20kg', 'bulk', 'cocopeat', 'cocopeat-block'].some(
       (k) => s === k || s.includes(k)
@@ -188,17 +201,11 @@ export function normalizeCoconutSubcategory(raw?: string | string[]): string {
   ) {
     return 'cocopeat-bricks'
   }
-  if (['cocopeat-powder', 'powder', 'loose-cocopeat', 'growing-medium'].some((k) => s === k || s.includes(k))) {
-    return 'cocopeat-powder'
-  }
-  if (['coconut-oil', 'oil', 'cold-pressed', 'virgin-coconut-oil'].some((k) => s === k || s.includes(k))) {
-    return 'coconut-oil'
-  }
-  if (['coconut-scrubber', 'scrubber', 'scrubbers', 'scrub', 'coir', 'brush'].some((k) => s === k || s.includes(k))) {
-    return 'coconut-scrubber'
-  }
-  if (['coconut', 'raw-coconut', 'fresh-coconut', 'coconuts', 'pooja-coconut'].some((k) => s === k || s.includes(k))) {
+
+  // 5. Raw Coconut check
+  if (['coconut', 'raw-coconut', 'fresh-coconut', 'coconuts', 'pooja-coconut'].some((k) => s === k || s.includes('coconut'))) {
     return 'coconut'
   }
+
   return s
 }

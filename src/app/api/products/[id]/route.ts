@@ -80,8 +80,15 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     // Only assign allowed fields from rest
     if (rest.title !== undefined) updateData.title = rest.title
     if (rest.description !== undefined) updateData.description = rest.description
-    if (rest.category !== undefined) updateData.category = rest.category
-    if (rest.subcategory !== undefined) updateData.subcategory = rest.subcategory
+    if (rest.category !== undefined) {
+      let cat = (rest.category || 'clothes').toString().trim().toLowerCase()
+      if (cat === 'saree') cat = 'clothes'
+      if (cat === 'cocopeat') cat = 'coconut_products'
+      updateData.category = cat
+    }
+    if (rest.subcategory !== undefined) {
+      updateData.subcategory = (rest.subcategory || '').toString().trim() || null
+    }
     if (rest.careUsage !== undefined) updateData.careUsage = rest.careUsage
     if (rest.seoTitle !== undefined) updateData.seoTitle = rest.seoTitle
     if (rest.seoDesc !== undefined) updateData.seoDesc = rest.seoDesc

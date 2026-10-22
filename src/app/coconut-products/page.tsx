@@ -58,15 +58,33 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           { title: { contains: '5kg', mode: 'insensitive' } },
           { title: { contains: '10kg', mode: 'insensitive' } },
           { title: { contains: '20kg', mode: 'insensitive' } },
-          { title: { contains: 'cocopeat', mode: 'insensitive' } },
+          { 
+            AND: [
+              { title: { contains: 'cocopeat', mode: 'insensitive' } },
+              { title: { not: { contains: 'powder', mode: 'insensitive' } } },
+            ]
+          },
+        ],
+        NOT: [
+          { subcategory: { contains: 'powder', mode: 'insensitive' } },
+          { subcategory: { contains: 'oil', mode: 'insensitive' } },
+          { subcategory: { contains: 'scrub', mode: 'insensitive' } },
+          { title: { contains: 'powder', mode: 'insensitive' } },
         ]
       })
     } else if (activeSub === 'cocopeat-powder') {
       andConditions.push({
         OR: [
-          { subcategory: { in: ['Cocopeat Powder', 'cocopeat-powder', 'powder'] } },
+          { subcategory: { in: ['Cocopeat Powder', 'cocopeat-powder', 'powder', 'loose-cocopeat'] } },
           { subcategory: { contains: 'powder', mode: 'insensitive' } },
           { title: { contains: 'powder', mode: 'insensitive' } },
+          { tags: { contains: 'powder', mode: 'insensitive' } },
+        ],
+        NOT: [
+          { subcategory: { contains: 'brick', mode: 'insensitive' } },
+          { subcategory: { contains: 'block', mode: 'insensitive' } },
+          { title: { contains: 'brick', mode: 'insensitive' } },
+          { title: { contains: 'block', mode: 'insensitive' } },
         ]
       })
     } else if (activeSub === 'coconut') {
@@ -82,30 +100,37 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
         NOT: [
           { title: { contains: 'oil', mode: 'insensitive' } },
           { title: { contains: 'peat', mode: 'insensitive' } },
+          { title: { contains: 'brick', mode: 'insensitive' } },
+          { title: { contains: 'powder', mode: 'insensitive' } },
           { title: { contains: 'scrubber', mode: 'insensitive' } },
           { title: { contains: 'coir', mode: 'insensitive' } },
           { subcategory: { contains: 'oil', mode: 'insensitive' } },
+          { subcategory: { contains: 'peat', mode: 'insensitive' } },
+          { subcategory: { contains: 'brick', mode: 'insensitive' } },
+          { subcategory: { contains: 'powder', mode: 'insensitive' } },
           { subcategory: { contains: 'scrub', mode: 'insensitive' } },
         ]
       })
     } else if (activeSub === 'coconut-oil') {
       andConditions.push({
         OR: [
-          { subcategory: { in: ['Coconut Oil', 'coconut-oil', 'oil'] } },
+          { subcategory: { in: ['Coconut Oil', 'coconut-oil', 'oil', 'virgin coconut oil'] } },
           { subcategory: { contains: 'oil', mode: 'insensitive' } },
           { title: { contains: 'oil', mode: 'insensitive' } },
+          { tags: { contains: 'oil', mode: 'insensitive' } },
         ]
       })
     } else if (activeSub === 'coconut-scrubber') {
       andConditions.push({
         OR: [
-          { subcategory: { in: ['Coconut Scrubber', 'coconut-scrubber', 'scrubber', 'coir'] } },
+          { subcategory: { in: ['Coconut Scrubber', 'coconut-scrubber', 'scrubber', 'coir', 'brush'] } },
           { subcategory: { contains: 'scrubber', mode: 'insensitive' } },
           { subcategory: { contains: 'coir', mode: 'insensitive' } },
           { subcategory: { contains: 'scrub', mode: 'insensitive' } },
           { title: { contains: 'scrubber', mode: 'insensitive' } },
           { title: { contains: 'coir', mode: 'insensitive' } },
           { title: { contains: 'scrub', mode: 'insensitive' } },
+          { tags: { contains: 'scrubber', mode: 'insensitive' } },
         ]
       })
     } else {
@@ -169,8 +194,11 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
       const t = (p.title || '').toLowerCase()
 
       if (activeSub === 'cocopeat-bricks') {
+        const isPowder = s.includes('powder') || t.includes('powder')
+        if (isPowder) return false
         return (
           s.includes('brick') ||
+          s.includes('block') ||
           ['5kg', '10kg', '20kg', 'bulk', 'cocopeat-bricks', 'cocopeat bricks'].includes(s) ||
           t.includes('brick') ||
           t.includes('block') ||
@@ -180,23 +208,21 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           t.includes('10kg') ||
           t.includes('20 kg') ||
           t.includes('20kg') ||
-          t.includes('cocopeat')
+          (t.includes('cocopeat') && !isPowder)
         )
       }
       if (activeSub === 'cocopeat-powder') {
+        const isBrick = s.includes('brick') || s.includes('block') || t.includes('brick') || t.includes('block')
+        if (isBrick) return false
         return (
           s.includes('powder') ||
           t.includes('powder') ||
-          (t.includes('cocopeat') &&
-            !t.includes('brick') &&
-            !t.includes('block') &&
-            !s.includes('brick') &&
-            !['5kg', '10kg', '20kg', 'bulk'].includes(s))
+          (t.includes('cocopeat') && !isBrick && !['5kg', '10kg', '20kg', 'bulk'].includes(s))
         )
       }
       if (activeSub === 'coconut') {
         const isOil = s.includes('oil') || t.includes('oil')
-        const isPeat = s.includes('peat') || t.includes('peat') || s.includes('brick') || s.includes('powder')
+        const isPeat = s.includes('peat') || t.includes('peat') || s.includes('brick') || s.includes('powder') || t.includes('brick') || t.includes('powder')
         const isScrubber = s.includes('scrub') || s.includes('coir') || t.includes('scrub') || t.includes('coir')
         if (isOil || isPeat || isScrubber) return false
         return s.includes('coconut') || t.includes('coconut')
@@ -315,7 +341,11 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
 
         {/* Product Grid Area */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
-          <ProductGrid products={parsed as any} theme="cocopeat" />
+          <ProductGrid 
+            products={parsed as any} 
+            theme="cocopeat" 
+            activeSubcategoryName={filters.find(f => f.value.toLowerCase() === activeSub && f.value !== '')?.label}
+          />
 
           {/* Wholesale Bulk Order Banner */}
           <div className="mt-12 sm:mt-14 rounded-3xl overflow-hidden shadow-xl border border-emerald-900/30">

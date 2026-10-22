@@ -129,8 +129,31 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
           throw new Error(data?.error || 'Product not found')
         }
         const product = data.product
+
+        let normCat = product.category || 'clothes'
+        if (normCat === 'saree') normCat = 'clothes'
+        if (normCat === 'cocopeat') normCat = 'coconut_products'
+
+        let normSub = product.subcategory || ''
+        const sLower = normSub.toLowerCase().trim()
+        if (normCat === 'clothes') {
+          if (sLower.includes('shirt')) normSub = 'Shirt'
+          else if (sLower.includes('pant') || sLower.includes('trouser')) normSub = 'Pant'
+          else if (sLower.includes('vesti') || sLower.includes('dhoti') || sLower.includes('veshti')) normSub = 'Vesti'
+          else normSub = 'Saree'
+        } else {
+          if (sLower.includes('powder')) normSub = 'Cocopeat Powder'
+          else if (sLower.includes('oil')) normSub = 'Coconut Oil'
+          else if (sLower.includes('scrub') || sLower.includes('coir')) normSub = 'Coconut Scrubber'
+          else if (sLower.includes('brick') || sLower.includes('block') || sLower.includes('5kg') || sLower.includes('10kg') || sLower.includes('20kg') || sLower.includes('bulk') || sLower.includes('cocopeat')) normSub = 'Cocopeat Bricks'
+          else if (sLower.includes('coconut')) normSub = 'Coconut'
+          else normSub = 'Cocopeat Bricks'
+        }
+
         setForm({
           ...product,
+          category: normCat,
+          subcategory: normSub,
           images: parseJSON<string[]>(product.images, []),
           variants: parseJSON(product.variants, []),
           specs: Object.entries(parseJSON<Record<string,string>>(product.specs, {})).map(([k, v]) => ({ key: k, value: v })),

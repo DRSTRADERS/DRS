@@ -56,6 +56,7 @@ export default function AdminProductsClient({
   const [products, setProducts] = useState<ProductItem[]>(initialProducts)
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory)
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('')
   
   // Deletion modal state
   const [deletingProduct, setDeletingProduct] = useState<ProductItem | null>(null)
@@ -78,13 +79,17 @@ export default function AdminProductsClient({
       ? p.category === 'coconut_products' || p.category === 'cocopeat'
       : p.category === selectedCategory
 
+    const matchesSubcategory = !selectedSubcategory
+      ? true
+      : (p.subcategory || '').toLowerCase().includes(selectedSubcategory.toLowerCase())
+
     const matchesSearch = !search.trim()
       ? true
       : p.title.toLowerCase().includes(search.toLowerCase()) ||
         (p.sku && p.sku.toLowerCase().includes(search.toLowerCase())) ||
         (p.subcategory && p.subcategory.toLowerCase().includes(search.toLowerCase()))
 
-    return matchesCategory && matchesSearch
+    return matchesCategory && matchesSubcategory && matchesSearch
   })
 
   // Permanent Delete Execution
@@ -170,7 +175,10 @@ export default function AdminProductsClient({
             return (
               <button
                 key={tab.value}
-                onClick={() => setSelectedCategory(tab.value)}
+                onClick={() => {
+                  setSelectedCategory(tab.value)
+                  setSelectedSubcategory('')
+                }}
                 className={`flex-shrink-0 px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all duration-200 ${
                   isSelected
                     ? 'saree-gradient text-white shadow-md shadow-fuchsia-600/20'
@@ -195,6 +203,47 @@ export default function AdminProductsClient({
           />
         </div>
       </div>
+
+      {/* Subcategory Secondary Quick Filter Bar */}
+      {selectedCategory && (
+        <div className="flex items-center gap-2 overflow-x-auto px-1 py-1 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 pl-1">Subcategory:</span>
+          {(selectedCategory === 'clothes'
+            ? [
+                { label: 'All Clothes', value: '' },
+                { label: '👔 Shirt', value: 'Shirt' },
+                { label: '✨ Saree', value: 'Saree' },
+                { label: '👖 Pant', value: 'Pant' },
+                { label: '🥻 Vesti', value: 'Vesti' },
+              ]
+            : [
+                { label: 'All Coconut', value: '' },
+                { label: '🧱 Cocopeat Bricks', value: 'Cocopeat Bricks' },
+                { label: '🌱 Cocopeat Powder', value: 'Cocopeat Powder' },
+                { label: '🥥 Coconut', value: 'Coconut' },
+                { label: '🪔 Coconut Oil', value: 'Coconut Oil' },
+                { label: '🧽 Coconut Scrubber', value: 'Coconut Scrubber' },
+              ]
+          ).map((sub) => {
+            const isSubSelected = selectedSubcategory.toLowerCase() === sub.value.toLowerCase()
+            return (
+              <button
+                key={sub.value}
+                onClick={() => setSelectedSubcategory(sub.value)}
+                className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  isSubSelected
+                    ? selectedCategory === 'clothes'
+                      ? 'bg-purple-900 text-white shadow-sm'
+                      : 'bg-emerald-800 text-white shadow-sm'
+                    : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-50'
+                }`}
+              >
+                {sub.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       {/* Metric Counters */}
       <div className="flex items-center gap-3 text-xs font-semibold text-stone-600 px-1">
