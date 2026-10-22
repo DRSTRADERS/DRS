@@ -5,7 +5,7 @@ import { CLOTHES_SUBCATEGORIES, COCONUT_SUBCATEGORIES } from '@/lib/constants'
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0c0a09] text-stone-300 border-t border-amber-950/40 relative overflow-hidden">
+    <footer className="bg-[#0c0a09] text-stone-300 border-t border-amber-950/40 relative overflow-hidden content-visibility-footer">
       {/* Subtle background ambient light */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-950/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-amber-950/15 rounded-full blur-3xl pointer-events-none" />

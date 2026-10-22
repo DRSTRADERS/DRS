@@ -114,18 +114,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.GOOGLE_SITE_VERIFICATION || ''
   let gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || ''
 
-  try {
-    const settings = await prisma.siteSettings.findMany({
-      where: {
-        key: { in: ['google_site_verification', 'ga_measurement_id', 'google_analytics_id'] }
+  if (process.env.NEXT_PHASE !== 'phase-production-build') {
+    try {
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Settings query timeout')), 1200)
+      )
+      const settings = await Promise.race([
+        prisma.siteSettings.findMany({
+          where: {
+            key: { in: ['google_site_verification', 'ga_measurement_id', 'google_analytics_id'] }
+          }
+        }),
+        timeoutPromise,
+      ])
+      for (const s of settings) {
+        if (s.key === 'google_site_verification' && s.value) googleVerification = s.value
+        if ((s.key === 'ga_measurement_id' || s.key === 'google_analytics_id') && s.value) gaMeasurementId = s.value
       }
-    })
-    for (const s of settings) {
-      if (s.key === 'google_site_verification' && s.value) googleVerification = s.value
-      if ((s.key === 'ga_measurement_id' || s.key === 'google_analytics_id') && s.value) gaMeasurementId = s.value
+    } catch {
+      // Graceful fallback to env vars during network latency or prerendering
     }
-  } catch (err) {
-    // Graceful fallback during prerendering
   }
 
   const jsonLdStore = {

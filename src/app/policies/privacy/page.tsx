@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
           <h1 className="font-display text-3xl font-bold text-gray-900 mb-8">Privacy Policy</h1>
           <div className="prose prose-gray max-w-none space-y-6 text-gray-700">
             <p><strong>Last updated:</strong> October 2025</p>
-            <p>DRS TRADERS ("we", "our", "us") is committed to protecting your privacy. This policy explains how we collect, use, and protect your information.</p>
+            <p>DRS TRADERS (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) is committed to protecting your privacy. This policy explains how we collect, use, and protect your information.</p>
             <h2 className="text-xl font-bold text-gray-900">Information We Collect</h2>
             <ul className="list-disc pl-6 space-y-1">
               <li>Name, phone number, email address</li>

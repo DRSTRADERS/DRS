@@ -656,7 +656,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
             ))}
             {form.variants.length === 0 && (
               <p className="text-xs text-purple-600/70 text-center py-4 font-medium bg-purple-50/20 rounded-2xl border border-dashed border-purple-200">
-                Single standard product (No variations). Click "Add Variation" to offer multiple colors or sizes.
+                Single standard product (No variations). Click &quot;Add Variation&quot; to offer multiple colors or sizes.
               </p>
             )}
           </div>
@@ -839,7 +839,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
             </div>
             <h3 className="font-display text-lg font-bold text-gray-900 mb-1">Delete Product Permanently?</h3>
             <p className="text-xs text-gray-500 mb-4 leading-relaxed">
-              This will completely remove <span className="font-bold text-gray-800">"{form.title}"</span> from your catalog and website.
+              This will completely remove <span className="font-bold text-gray-800">&ldquo;{form.title}&rdquo;</span> from your catalog and website.
             </p>
             {deleteError && (
               <div className="p-3 mb-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-600 font-semibold">

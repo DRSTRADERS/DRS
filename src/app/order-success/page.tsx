@@ -20,7 +20,7 @@ export default function OrderSuccessPage({ searchParams }: { searchParams: { ord
             <div className="bg-gray-50 rounded-xl p-4 mb-6">
               <p className="text-sm text-gray-600">Your Order ID</p>
               <p className="font-mono font-bold text-brand-600 text-lg">{orderId}</p>
-              <p className="text-xs text-gray-500 mt-1">You'll receive a WhatsApp confirmation shortly</p>
+              <p className="text-xs text-gray-500 mt-1">You&apos;ll receive a WhatsApp confirmation shortly</p>
             </div>
             <div className="space-y-3">
               <Link href={`/track-order?orderId=${orderId}`} className="btn-primary w-full flex items-center gap-2 justify-center">

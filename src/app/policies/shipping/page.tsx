@@ -28,7 +28,7 @@ export default function ShippingPolicyPage() {
             <h2 className="text-xl font-bold text-gray-900">Coverage</h2>
             <p>We ship Pan-India — all 28 states and 8 union territories. Remote areas may require 1–2 additional days.</p>
             <h2 className="text-xl font-bold text-gray-900">Order Tracking</h2>
-            <p>Once your order is shipped, you'll receive a WhatsApp notification with tracking details. You can also track your order at <a href="/track-order" className="text-brand-600 hover:underline">/track-order</a>.</p>
+            <p>Once your order is shipped, you&apos;ll receive a WhatsApp notification with tracking details. You can also track your order at <a href="/track-order" className="text-brand-600 hover:underline">/track-order</a>.</p>
             <h2 className="text-xl font-bold text-gray-900">Contact</h2>
             <p>For shipping queries: WhatsApp +91 6374966736 or email drstraders07@gmail.com</p>
           </div>

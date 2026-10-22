@@ -99,7 +99,7 @@ export default function FAQPage() {
               <MessageCircle className="w-8 h-8 text-brand-600" />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">Still have questions?</h3>
-            <p className="text-gray-600 mb-6">Can't find the answer you're looking for? Please chat with our friendly team.</p>
+            <p className="text-gray-600 mb-6">Can&apos;t find the answer you&apos;re looking for? Please chat with our friendly team.</p>
             <a 
               href="https://wa.me/916374966736" 
               target="_blank"

@@ -103,7 +103,7 @@ export default function AboutPage() {
                 DRS TRADERS was established in Salem, Tamil Nadu — a historic epicenter of South Indian textile artistry. Founded by <strong>Dhinesh Marithopai</strong>, our brand began with a clear purpose: to deliver authentic Salem handloom sarees, shirts, pants, and vestis directly to consumers without unfair middleman markups.
               </p>
               <p className="text-gray-600 leading-relaxed mb-4">
-                Embracing Tamil Nadu's rich coconut groves, we expanded our catalog into 100% natural, eco-friendly coconut products — including expanding Cocopeat Bricks, Cocopeat Powder, fresh coconuts, cold-pressed coconut oil, and biodegradable coir scrubbers for urban gardeners and agriculture across India.
+                Embracing Tamil Nadu&apos;s rich coconut groves, we expanded our catalog into 100% natural, eco-friendly coconut products — including expanding Cocopeat Bricks, Cocopeat Powder, fresh coconuts, cold-pressed coconut oil, and biodegradable coir scrubbers for urban gardeners and agriculture across India.
               </p>
               <p className="text-gray-600 leading-relaxed">
                 Every shipment is hand-verified for quality, packed with care in Salem, and dispatched via tracked courier partners pan-India.

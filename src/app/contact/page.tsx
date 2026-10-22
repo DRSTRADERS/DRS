@@ -40,7 +40,7 @@ export default function ContactPage() {
       <main className="min-h-screen">
         <div className="relative py-16 bg-gradient-to-br from-brand-600 to-pink-600 text-white text-center">
           <h1 className="font-display text-3xl sm:text-4xl font-bold mb-2">Contact Us</h1>
-          <p className="text-white/80">We're here to help — reach us on WhatsApp, phone, or email</p>
+          <p className="text-white/80">We&apos;re here to help — reach us on WhatsApp, phone, or email</p>
         </div>
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -92,7 +92,7 @@ export default function ContactPage() {
                     <Send className="w-8 h-8 text-green-500" />
                   </div>
                   <h3 className="font-bold text-lg text-gray-900 mb-2">Message Sent! 🎉</h3>
-                  <p className="text-gray-600 text-sm">We'll get back to you within 24 hours. For instant response, WhatsApp us!</p>
+                  <p className="text-gray-600 text-sm">We&apos;ll get back to you within 24 hours. For instant response, WhatsApp us!</p>
                   <a href="https://wa.me/916374966736" target="_blank" rel="noopener noreferrer" className="btn-whatsapp mt-4 inline-flex">
                     <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
                   </a>

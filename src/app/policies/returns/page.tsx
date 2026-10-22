@@ -30,7 +30,7 @@ export default function ReturnsPolicyPage() {
             <h2 className="text-xl font-bold text-gray-900">Refund Process</h2>
             <p>Refunds are processed within 5–7 business days to the original payment method. COD orders receive bank transfer refunds.</p>
             <h2 className="text-xl font-bold text-gray-900">How to Initiate Return</h2>
-            <p>WhatsApp us at +91 6374966736 with your Order ID and photos of the issue. We'll guide you through the process.</p>
+            <p>WhatsApp us at +91 6374966736 with your Order ID and photos of the issue. We&apos;ll guide you through the process.</p>
           </div>
         </div>
       </main>

@@ -541,6 +541,17 @@ html, body {
   animation: zariWaveDrift 18s ease-in-out infinite;
 }
 
+/* ─── Defer Rendering Heavy Content (Modern Web Guidance) ─── */
+.content-visibility-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 450px;
+}
+
+.content-visibility-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 380px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-aura-wine,
   .animate-aura-emerald,

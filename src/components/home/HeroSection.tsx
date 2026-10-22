@@ -126,7 +126,8 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                 <img
                   src={s.image}
                   alt={s.title || 'DRS Traders'}
-                  className={`w-full h-full object-cover object-center sm:transform sm:transition-transform sm:duration-[8000ms] sm:ease-out ${
+                  style={{ transitionDuration: '8000ms' }}
+                  className={`w-full h-full object-cover object-center sm:transform sm:transition-transform sm:ease-out ${
                     i === current ? 'sm:scale-105' : 'sm:scale-100'
                   }`}
                   loading={i === 0 ? 'eager' : 'lazy'}

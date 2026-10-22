@@ -108,17 +108,23 @@ export default async function HomePage() {
           <CategoryGrid />
         </FadeIn>
 
-        <FadeIn delay={0.1}>
-          <BestsellerCarousel title="Bestseller Clothes" products={sarees as any} theme="saree" />
-        </FadeIn>
+        <div className="content-visibility-auto">
+          <FadeIn delay={0.1}>
+            <BestsellerCarousel title="Bestseller Clothes" products={sarees as any} theme="saree" />
+          </FadeIn>
+        </div>
         
-        <FadeIn delay={0.1}>
-          <BestsellerCarousel title="Top Coconut Products" products={coco as any} theme="cocopeat" />
-        </FadeIn>
+        <div className="content-visibility-auto">
+          <FadeIn delay={0.1}>
+            <BestsellerCarousel title="Top Coconut Products" products={coco as any} theme="cocopeat" />
+          </FadeIn>
+        </div>
         
-        <FadeIn delay={0.2} direction="none">
-          <TrustBlock />
-        </FadeIn>
+        <div className="content-visibility-auto">
+          <FadeIn delay={0.2} direction="none">
+            <TrustBlock />
+          </FadeIn>
+        </div>
       </main>
       <Footer />
       <WhatsAppButton />
