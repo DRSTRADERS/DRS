@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
+import { sanitizePlainText } from '@/lib/sanitize'
 
 export async function POST(req: NextRequest) {
   try {
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Rating must be between 1 and 5 stars.' }, { status: 400 })
     }
 
-    const cleanComment = (comment || '').toString().trim()
+    const cleanComment = sanitizePlainText((comment || '').toString()).slice(0, 1000).trim()
     if (!cleanComment) {
       return NextResponse.json({ error: 'Please write a brief comment describing your experience.' }, { status: 400 })
     }

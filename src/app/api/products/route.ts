@@ -13,8 +13,8 @@ export async function GET(req: NextRequest) {
   const featured = searchParams.get('featured')
   const bestseller = searchParams.get('bestseller')
   const active = searchParams.get('active')
-  const limit = parseInt(searchParams.get('limit') || '100')
-  const page = parseInt(searchParams.get('page') || '1')
+  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '100') || 100))
+  const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1)
 
   const where: any = {}
   if (category) {

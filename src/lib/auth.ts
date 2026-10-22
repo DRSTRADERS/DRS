@@ -27,6 +27,44 @@ function isOwnerIdentifier(raw: string): boolean {
   )
 }
 
+// In-memory brute-force defense (Locks account identifier for 15 minutes after 5 consecutive failures)
+const failedLoginAttempts = new Map<string, { count: number; lockUntil: number }>()
+
+function checkLoginAttempt(identifier: string): { allowed: boolean; remainingMinutes?: number } {
+  const key = identifier.toLowerCase().trim()
+  const record = failedLoginAttempts.get(key)
+  const now = Date.now()
+
+  if (record && record.lockUntil > now) {
+    const remainingMinutes = Math.ceil((record.lockUntil - now) / 60000)
+    return { allowed: false, remainingMinutes }
+  }
+
+  if (record && record.lockUntil <= now && record.lockUntil > 0) {
+    failedLoginAttempts.delete(key)
+  }
+
+  return { allowed: true }
+}
+
+function recordFailedLogin(identifier: string): void {
+  const key = identifier.toLowerCase().trim()
+  const record = failedLoginAttempts.get(key) || { count: 0, lockUntil: 0 }
+  record.count += 1
+
+  if (record.count >= 5) {
+    record.lockUntil = Date.now() + 15 * 60 * 1000 // 15-minute lock
+    console.warn(`[Security Alert] Account locked due to repeated failed logins: "${key}"`)
+  }
+
+  failedLoginAttempts.set(key, record)
+}
+
+function recordSuccessfulLogin(identifier: string): void {
+  const key = identifier.toLowerCase().trim()
+  failedLoginAttempts.delete(key)
+}
+
 const providers: any[] = [
   CredentialsProvider({
     name: 'credentials',
@@ -42,6 +80,13 @@ const providers: any[] = [
       const cleanPhone = rawInput.replace(/[^0-9]/g, '')
       const phone10 = cleanPhone ? cleanPhone.slice(-10) : ''
       const isOwner = isOwnerIdentifier(rawInput)
+
+      // Brute-force protection check
+      const lockCheck = checkLoginAttempt(rawInput)
+      if (!lockCheck.allowed) {
+        console.warn(`[Security Alert] Rejected login for locked account: "${rawInput}"`)
+        throw new Error(`Account temporarily locked due to multiple failed login attempts. Please try again in ${lockCheck.remainingMinutes} minutes.`)
+      }
 
       // 1. Build search criteria
       const searchCriteria: any[] = [
@@ -137,8 +182,14 @@ const providers: any[] = [
 
       if (!isValid) {
         console.warn(`[Auth] Failed authentication attempt for user: "${user.email}"`)
+        recordFailedLogin(rawInput)
+        if (user.email) recordFailedLogin(user.email)
         return null
       }
+
+      // Successful authentication: reset failed attempt counters
+      recordSuccessfulLogin(rawInput)
+      if (user.email) recordSuccessfulLogin(user.email)
 
       return { id: user.id, email: user.email, name: user.name, role: user.role }
     },

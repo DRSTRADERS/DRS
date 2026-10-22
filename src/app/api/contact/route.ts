@@ -4,10 +4,46 @@ import { sanitizePlainText } from '@/lib/sanitize'
 
 export const dynamic = 'force-dynamic'
 
+const contactRateLimitMap = new Map<string, { count: number; firstAttempt: number }>()
+
+function checkContactRateLimit(ip: string): boolean {
+  const now = Date.now()
+  const record = contactRateLimitMap.get(ip)
+  if (!record) {
+    contactRateLimitMap.set(ip, { count: 1, firstAttempt: now })
+    return true
+  }
+  if (now - record.firstAttempt > 15 * 60 * 1000) {
+    contactRateLimitMap.set(ip, { count: 1, firstAttempt: now })
+    return true
+  }
+  if (record.count >= 5) {
+    return false
+  }
+  record.count++
+  return true
+}
+
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    if (!checkContactRateLimit(clientIp)) {
+      return NextResponse.json(
+        { success: false, error: 'Too many messages sent. Please wait a few minutes before trying again.' },
+        { status: 429 }
+      )
+    }
+
     const body = await req.json()
-    const { name, phone, email, message } = body
+    const { name, phone, email, message, website, _hp } = body
+
+    // Honeypot field check: bots automatically fill hidden fields
+    if (website || _hp) {
+      return NextResponse.json({
+        success: true,
+        message: 'Thank you! Your message has been received.',
+      })
+    }
 
     if (!name || !phone || !message) {
       return NextResponse.json(
@@ -16,10 +52,10 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const cleanName = sanitizePlainText(name).trim()
-    const cleanPhone = phone.replace(/[^0-9+ ]/g, '').trim()
-    const cleanEmail = email ? sanitizePlainText(email).trim() : undefined
-    const cleanMessage = sanitizePlainText(message).trim()
+    const cleanName = sanitizePlainText(name).slice(0, 100).trim()
+    const cleanPhone = phone.replace(/[^0-9+ ]/g, '').slice(0, 20).trim()
+    const cleanEmail = email ? sanitizePlainText(email).slice(0, 150).trim() : undefined
+    const cleanMessage = sanitizePlainText(message).slice(0, 1000).trim()
 
     // Dispatch background notifications asynchronously (Email & WhatsApp to owner)
     await notifyContactInquiry({

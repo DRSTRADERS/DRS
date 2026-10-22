@@ -61,6 +61,23 @@ const nextConfig = {
         source: '/:path*',
         headers: [
           {
+            key: 'Content-Security-Policy',
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://checkout.razorpay.com https://connect.facebook.net",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+              "font-src 'self' https://fonts.gstatic.com data:",
+              "img-src 'self' data: blob: https: https://images.unsplash.com https://api.qrserver.com https://barcode.tec-it.com https://*.facebook.com https://*.google.com https://*.google-analytics.com",
+              "connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://api.razorpay.com https://connect.facebook.net https://graph.facebook.com https://*.google-analytics.com https://images.unsplash.com",
+              "frame-src 'self' https://api.razorpay.com https://*.razorpay.com",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self' https://api.razorpay.com",
+              "frame-ancestors 'self'",
+              "upgrade-insecure-requests",
+            ].join('; '),
+          },
+          {
             key: 'X-Frame-Options',
             value: 'SAMEORIGIN',
           },

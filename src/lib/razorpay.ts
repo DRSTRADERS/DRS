@@ -19,12 +19,17 @@ export function verifyRazorpaySignature(
   paymentId: string,
   signature: string
 ): boolean {
+  if (!signature || !process.env.RAZORPAY_KEY_SECRET) return false
   const text = `${orderId}|${paymentId}`
   const expectedSignature = crypto
-    .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || '')
+    .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
     .update(text)
     .digest('hex')
-  return expectedSignature === signature
+
+  const sigBuf = Buffer.from(signature)
+  const expBuf = Buffer.from(expectedSignature)
+  if (sigBuf.length !== expBuf.length) return false
+  return crypto.timingSafeEqual(sigBuf, expBuf)
 }
 
 export async function createRazorpayOrder(amountInRupees: number, orderId: string) {

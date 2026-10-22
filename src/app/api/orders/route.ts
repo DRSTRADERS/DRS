@@ -5,6 +5,27 @@ import { authOptions } from '@/lib/auth'
 import { generateOrderId, parseJSON } from '@/lib/utils'
 import { notifyOrderPlaced } from '@/lib/notifications'
 import { isOwnerEmail } from '@/lib/adminAuth'
+import { sanitizePlainText } from '@/lib/sanitize'
+
+const orderRateLimitMap = new Map<string, { count: number; firstOrder: number }>()
+
+function checkOrderRateLimit(key: string): boolean {
+  const now = Date.now()
+  const record = orderRateLimitMap.get(key)
+  if (!record) {
+    orderRateLimitMap.set(key, { count: 1, firstOrder: now })
+    return true
+  }
+  if (now - record.firstOrder > 10 * 60 * 1000) {
+    orderRateLimitMap.set(key, { count: 1, firstOrder: now })
+    return true
+  }
+  if (record.count >= 10) {
+    return false
+  }
+  record.count++
+  return true
+}
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions)
@@ -12,8 +33,8 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url)
   const status = searchParams.get('status')
-  const page = parseInt(searchParams.get('page') || '1')
-  const limit = parseInt(searchParams.get('limit') || '20')
+  const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1)
+  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20') || 20))
 
   const isAdmin = (session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email)
   const where: any = {}
@@ -54,6 +75,34 @@ export async function POST(req: NextRequest) {
 
     if (!body.customerName || !body.customerPhone || !body.shippingAddr) {
       return NextResponse.json({ error: 'Missing required customer delivery information' }, { status: 400 })
+    }
+
+    // Rate Limiting on Order Creation (Per IP & Phone Number)
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    const phoneKey = (body.customerPhone || '').toString().replace(/[^0-9]/g, '')
+    if (!checkOrderRateLimit(clientIp) || (phoneKey && !checkOrderRateLimit(phoneKey))) {
+      return NextResponse.json({ 
+        error: 'Too many order requests. Please wait a few moments before trying again.' 
+      }, { status: 429 })
+    }
+
+    // Sanitize customer contact details
+    const cleanCustomerName = sanitizePlainText(body.customerName || '').slice(0, 100).trim()
+    const cleanCustomerPhone = (body.customerPhone || '').toString().replace(/[^0-9+ ]/g, '').slice(0, 20).trim()
+    const cleanCustomerEmail = body.customerEmail ? sanitizePlainText(body.customerEmail).slice(0, 150).trim() : null
+    const cleanGstNumber = body.gstNumber ? sanitizePlainText(body.gstNumber).slice(0, 25).trim() : null
+
+    // Sanitize shipping address
+    const rawAddr = body.shippingAddr || {}
+    const cleanShippingAddr = {
+      name: sanitizePlainText(rawAddr.name || cleanCustomerName).slice(0, 100).trim(),
+      phone: sanitizePlainText(rawAddr.phone || cleanCustomerPhone).slice(0, 20).trim(),
+      line1: sanitizePlainText(rawAddr.line1 || '').slice(0, 200).trim(),
+      line2: sanitizePlainText(rawAddr.line2 || '').slice(0, 200).trim(),
+      city: sanitizePlainText(rawAddr.city || '').slice(0, 100).trim(),
+      state: sanitizePlainText(rawAddr.state || '').slice(0, 100).trim(),
+      pincode: sanitizePlainText(rawAddr.pincode || '').replace(/[^0-9]/g, '').slice(0, 10).trim(),
+      landmark: sanitizePlainText(rawAddr.landmark || '').slice(0, 100).trim(),
     }
 
     // 1. Fetch site settings for verified shipping fees
@@ -135,16 +184,24 @@ export async function POST(req: NextRequest) {
 
     // 5. Final verified grand total
     const verifiedTotal = Math.max(0, verifiedSubtotal + verifiedShippingFee - verifiedDiscount)
+    
+    // Fraud Prevention: Cash On Delivery Safety Cap
+    if (body.paymentMode === 'cod' && verifiedTotal > 15000) {
+      return NextResponse.json({
+        error: 'Cash on Delivery is limited to orders up to ₹15,000 for order security. Please select Online Payment (UPI / Cards / Net Banking).'
+      }, { status: 400 })
+    }
+
     const orderNumber = generateOrderId()
 
-    // 6. Create order with server-verified prices
+    // 6. Create order with server-verified prices and sanitized data
     const order = await prisma.order.create({
       data: {
         orderNumber,
-        customerName: body.customerName.trim(),
-        customerPhone: body.customerPhone.trim(),
-        customerEmail: body.customerEmail ? body.customerEmail.trim() : null,
-        shippingAddr: JSON.stringify(body.shippingAddr),
+        customerName: cleanCustomerName,
+        customerPhone: cleanCustomerPhone,
+        customerEmail: cleanCustomerEmail,
+        shippingAddr: JSON.stringify(cleanShippingAddr),
         subtotal: verifiedSubtotal,
         shippingFee: verifiedShippingFee,
         discount: verifiedDiscount,
@@ -153,7 +210,7 @@ export async function POST(req: NextRequest) {
         paymentMode: body.paymentMode === 'cod' ? 'cod' : 'razorpay',
         paymentStatus: 'pending',
         gstInvoice: Boolean(body.gstInvoice),
-        gstNumber: body.gstNumber ? body.gstNumber.trim() : null,
+        gstNumber: cleanGstNumber,
         items: {
           create: verifiedItems,
         },
