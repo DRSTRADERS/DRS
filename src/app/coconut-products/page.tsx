@@ -58,12 +58,7 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           { title: { contains: '5kg', mode: 'insensitive' } },
           { title: { contains: '10kg', mode: 'insensitive' } },
           { title: { contains: '20kg', mode: 'insensitive' } },
-          { 
-            AND: [
-              { title: { contains: 'cocopeat', mode: 'insensitive' } },
-              { title: { not: { contains: 'powder', mode: 'insensitive' } } },
-            ]
-          },
+          { title: { contains: 'cocopeat', mode: 'insensitive' } },
         ],
         NOT: [
           { subcategory: { contains: 'powder', mode: 'insensitive' } },
