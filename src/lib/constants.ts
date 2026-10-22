@@ -133,3 +133,72 @@ export const STORE_WHATSAPP = '916374966736'
 export const STORE_EMAIL = 'drstraders07@gmail.com'
 export const STORE_LOCATION = 'Salem, Tamil Nadu, India'
 export const STORE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.in'
+
+/**
+ * Normalizes any variation of clothes subcategory (e.g. "silk", "cotton", "Saree", "shirts")
+ * into the standardized canonical slug: 'shirt' | 'saree' | 'pant' | 'vesti' | ''
+ */
+export function normalizeClothesSubcategory(raw?: string | string[]): string {
+  const val = Array.isArray(raw) ? raw[0] : raw
+  const s = (val || '').toLowerCase().trim().replace(/_/g, '-').replace(/\s+/g, '-')
+  if (!s) return ''
+  if (['shirt', 'shirts'].includes(s) || s.includes('shirt')) return 'shirt'
+  if (
+    [
+      'saree',
+      'sarees',
+      'silk',
+      'cotton',
+      'designer',
+      'pattu',
+      'linen',
+      'wedding',
+      'silk-saree',
+      'cotton-saree',
+      'pattu-saree',
+      'kanchipuram',
+      'banarasi',
+    ].includes(s) ||
+    s.includes('saree') ||
+    s.includes('pattu')
+  ) {
+    return 'saree'
+  }
+  if (['pant', 'pants', 'trouser', 'trousers', 'chino', 'chinos'].includes(s) || s.includes('pant') || s.includes('trouser')) {
+    return 'pant'
+  }
+  if (['vesti', 'vestis', 'veshti', 'veshtis', 'dhoti', 'dhotis'].includes(s) || s.includes('vesti') || s.includes('dhoti') || s.includes('veshti')) {
+    return 'vesti'
+  }
+  return s
+}
+
+/**
+ * Normalizes any variation of coconut products subcategory (e.g. "5kg", "brick", "Cocopeat Bricks", "oil")
+ * into the standardized canonical slug: 'cocopeat-bricks' | 'cocopeat-powder' | 'coconut' | 'coconut-oil' | 'coconut-scrubber' | ''
+ */
+export function normalizeCoconutSubcategory(raw?: string | string[]): string {
+  const val = Array.isArray(raw) ? raw[0] : raw
+  const s = (val || '').toLowerCase().trim().replace(/_/g, '-').replace(/\s+/g, '-')
+  if (!s) return ''
+  if (
+    ['cocopeat-bricks', 'cocopeat-brick', 'brick', 'bricks', 'block', 'blocks', '5kg', '10kg', '20kg', 'bulk', 'cocopeat', 'cocopeat-block'].some(
+      (k) => s === k || s.includes(k)
+    )
+  ) {
+    return 'cocopeat-bricks'
+  }
+  if (['cocopeat-powder', 'powder', 'loose-cocopeat', 'growing-medium'].some((k) => s === k || s.includes(k))) {
+    return 'cocopeat-powder'
+  }
+  if (['coconut-oil', 'oil', 'cold-pressed', 'virgin-coconut-oil'].some((k) => s === k || s.includes(k))) {
+    return 'coconut-oil'
+  }
+  if (['coconut-scrubber', 'scrubber', 'scrubbers', 'scrub', 'coir', 'brush'].some((k) => s === k || s.includes(k))) {
+    return 'coconut-scrubber'
+  }
+  if (['coconut', 'raw-coconut', 'fresh-coconut', 'coconuts', 'pooja-coconut'].some((k) => s === k || s.includes(k))) {
+    return 'coconut'
+  }
+  return s
+}

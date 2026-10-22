@@ -2,9 +2,11 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import ProductGrid from '@/components/product/ProductGrid'
+import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
+import { normalizeClothesSubcategory } from '@/lib/constants'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-export default async function ClothesPage({ searchParams }: { searchParams: Record<string, string> }) {
+export default async function ClothesPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const baseCategoryWhere = {
     isActive: true,
     OR: [
@@ -37,110 +39,100 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
     ]
   }
 
-  const sub = (searchParams.subcategory || '').toLowerCase().trim()
-  let where: any = { ...baseCategoryWhere }
+  const subParam = searchParams.subcategory
+  const activeSub = normalizeClothesSubcategory(subParam)
 
-  if (sub) {
-    if (sub === 'shirt') {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: 'shirt', mode: 'insensitive' } },
-              { title: { contains: 'shirt', mode: 'insensitive' } },
-              { tags: { contains: 'shirt', mode: 'insensitive' } },
-            ]
-          }
+  const andConditions: any[] = [
+    { isActive: true },
+    baseCategoryWhere,
+  ]
+
+  if (activeSub) {
+    if (activeSub === 'shirt') {
+      andConditions.push({
+        OR: [
+          { subcategory: { in: ['Shirt', 'shirt', 'SHIRT', 'shirts'] } },
+          { subcategory: { contains: 'shirt', mode: 'insensitive' } },
+          { title: { contains: 'shirt', mode: 'insensitive' } },
+          { tags: { contains: 'shirt', mode: 'insensitive' } },
         ]
-      }
-    } else if (sub === 'saree') {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: 'saree', mode: 'insensitive' } },
-              { subcategory: { in: ['silk', 'SILK', 'Silk', 'designer', 'Designer', 'linen', 'Linen', 'cotton', 'Cotton', 'pattu', 'Pattu'] } },
-              { title: { contains: 'saree', mode: 'insensitive' } },
-              { category: { in: ['saree', 'Saree', 'SAREE'] } },
-              { tags: { contains: 'saree', mode: 'insensitive' } },
-            ]
-          }
+      })
+    } else if (activeSub === 'saree') {
+      andConditions.push({
+        OR: [
+          { subcategory: { in: ['Saree', 'saree', 'SAREE', 'sarees', 'silk', 'designer', 'linen', 'cotton', 'pattu'] } },
+          { subcategory: { contains: 'saree', mode: 'insensitive' } },
+          { title: { contains: 'saree', mode: 'insensitive' } },
+          { title: { contains: 'pattu', mode: 'insensitive' } },
+          { title: { contains: 'silk', mode: 'insensitive' } },
+          { category: { in: ['saree', 'Saree', 'SAREE'] } },
+          { tags: { contains: 'saree', mode: 'insensitive' } },
         ]
-      }
-    } else if (sub === 'pant') {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: 'pant', mode: 'insensitive' } },
-              { subcategory: { contains: 'trouser', mode: 'insensitive' } },
-              { subcategory: { contains: 'chino', mode: 'insensitive' } },
-              { title: { contains: 'pant', mode: 'insensitive' } },
-              { title: { contains: 'trouser', mode: 'insensitive' } },
-              { tags: { contains: 'pant', mode: 'insensitive' } },
-            ]
-          }
+      })
+    } else if (activeSub === 'pant') {
+      andConditions.push({
+        OR: [
+          { subcategory: { in: ['Pant', 'pant', 'PANT', 'pants', 'trouser', 'trousers', 'chino', 'chinos'] } },
+          { subcategory: { contains: 'pant', mode: 'insensitive' } },
+          { subcategory: { contains: 'trouser', mode: 'insensitive' } },
+          { subcategory: { contains: 'chino', mode: 'insensitive' } },
+          { title: { contains: 'pant', mode: 'insensitive' } },
+          { title: { contains: 'trouser', mode: 'insensitive' } },
+          { tags: { contains: 'pant', mode: 'insensitive' } },
         ]
-      }
-    } else if (sub === 'vesti') {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: 'vesti', mode: 'insensitive' } },
-              { subcategory: { contains: 'dhoti', mode: 'insensitive' } },
-              { subcategory: { contains: 'veshti', mode: 'insensitive' } },
-              { title: { contains: 'vesti', mode: 'insensitive' } },
-              { title: { contains: 'dhoti', mode: 'insensitive' } },
-              { title: { contains: 'veshti', mode: 'insensitive' } },
-              { tags: { contains: 'vesti', mode: 'insensitive' } },
-              { tags: { contains: 'dhoti', mode: 'insensitive' } },
-            ]
-          }
+      })
+    } else if (activeSub === 'vesti') {
+      andConditions.push({
+        OR: [
+          { subcategory: { in: ['Vesti', 'vesti', 'VESTI', 'vestis', 'veshti', 'veshtis', 'dhoti', 'dhotis'] } },
+          { subcategory: { contains: 'vesti', mode: 'insensitive' } },
+          { subcategory: { contains: 'dhoti', mode: 'insensitive' } },
+          { subcategory: { contains: 'veshti', mode: 'insensitive' } },
+          { title: { contains: 'vesti', mode: 'insensitive' } },
+          { title: { contains: 'dhoti', mode: 'insensitive' } },
+          { title: { contains: 'veshti', mode: 'insensitive' } },
+          { tags: { contains: 'vesti', mode: 'insensitive' } },
+          { tags: { contains: 'dhoti', mode: 'insensitive' } },
         ]
-      }
+      })
     } else {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: sub, mode: 'insensitive' } },
-              { title: { contains: sub, mode: 'insensitive' } },
-              { tags: { contains: sub, mode: 'insensitive' } },
-            ]
-          }
+      andConditions.push({
+        OR: [
+          { subcategory: { contains: activeSub, mode: 'insensitive' } },
+          { title: { contains: activeSub, mode: 'insensitive' } },
+          { tags: { contains: activeSub, mode: 'insensitive' } },
         ]
-      }
+      })
     }
   }
 
-  let orderBy: any = [{ createdAt: 'desc' }, { isBestseller: 'desc' }]
-  if (searchParams.sort === 'price_asc') orderBy = { price: 'asc' }
-  if (searchParams.sort === 'price_desc') orderBy = { price: 'desc' }
-  if (searchParams.sort === 'newest') orderBy = { createdAt: 'desc' }
-  if (searchParams.sort === 'rating') orderBy = { rating: 'desc' }
-
-  if (searchParams.minPrice) where.price = { ...where.price, gte: parseFloat(searchParams.minPrice) }
-  if (searchParams.maxPrice) where.price = { ...where.price, lte: parseFloat(searchParams.maxPrice) }
-
-  const searchQuery = (searchParams.search || searchParams.q || '').trim()
+  const rawSearch = searchParams.search || searchParams.q
+  const searchQuery = (typeof rawSearch === 'string' ? rawSearch : Array.isArray(rawSearch) ? rawSearch[0] : '').trim()
   if (searchQuery) {
-    where.AND = [
-      ...(where.AND || [baseCategoryWhere]),
-      {
-        OR: [
-          { title: { contains: searchQuery, mode: 'insensitive' } },
-          { description: { contains: searchQuery, mode: 'insensitive' } },
-          { subcategory: { contains: searchQuery, mode: 'insensitive' } },
-          { tags: { contains: searchQuery, mode: 'insensitive' } },
-        ]
-      }
-    ]
+    andConditions.push({
+      OR: [
+        { title: { contains: searchQuery, mode: 'insensitive' } },
+        { description: { contains: searchQuery, mode: 'insensitive' } },
+        { subcategory: { contains: searchQuery, mode: 'insensitive' } },
+        { tags: { contains: searchQuery, mode: 'insensitive' } },
+      ]
+    })
+  }
+
+  let where: any = { AND: andConditions }
+
+  const sortParam = typeof searchParams.sort === 'string' ? searchParams.sort : ''
+  let orderBy: any = [{ createdAt: 'desc' }, { isBestseller: 'desc' }]
+  if (sortParam === 'price_asc') orderBy = { price: 'asc' }
+  if (sortParam === 'price_desc') orderBy = { price: 'desc' }
+  if (sortParam === 'newest') orderBy = { createdAt: 'desc' }
+  if (sortParam === 'rating') orderBy = { rating: 'desc' }
+
+  if (typeof searchParams.minPrice === 'string' && searchParams.minPrice) {
+    where.price = { ...where.price, gte: parseFloat(searchParams.minPrice) }
+  }
+  if (typeof searchParams.maxPrice === 'string' && searchParams.maxPrice) {
+    where.price = { ...where.price, lte: parseFloat(searchParams.maxPrice) }
   }
 
   let [products, clothesBanner] = await Promise.all([
@@ -159,7 +151,7 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
   ])
 
   // Fallback in-memory filter: guarantees zero lost products across PostgreSQL naming variations
-  if (sub && products.length === 0) {
+  if (activeSub && products.length === 0) {
     const allClothes = await prisma.product.findMany({ where: baseCategoryWhere, orderBy })
     products = allClothes.filter(p => {
       const s = (p.subcategory || '').toLowerCase()
@@ -167,19 +159,27 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
       const tags = (p.tags || '').toLowerCase()
       const c = (p.category || '').toLowerCase()
 
-      if (sub === 'shirt') {
+      if (activeSub === 'shirt') {
         return s.includes('shirt') || t.includes('shirt') || tags.includes('shirt')
       }
-      if (sub === 'saree') {
-        return s.includes('saree') || ['silk', 'designer', 'linen', 'cotton', 'pattu'].some(k => s.includes(k)) || t.includes('saree') || c === 'saree' || tags.includes('saree')
+      if (activeSub === 'saree') {
+        return (
+          s.includes('saree') ||
+          ['silk', 'designer', 'linen', 'cotton', 'pattu'].some(k => s.includes(k)) ||
+          t.includes('saree') ||
+          t.includes('pattu') ||
+          t.includes('silk') ||
+          c === 'saree' ||
+          tags.includes('saree')
+        )
       }
-      if (sub === 'pant') {
+      if (activeSub === 'pant') {
         return s.includes('pant') || s.includes('trouser') || s.includes('chino') || t.includes('pant') || t.includes('trouser')
       }
-      if (sub === 'vesti') {
+      if (activeSub === 'vesti') {
         return s.includes('vesti') || s.includes('veshti') || s.includes('dhoti') || t.includes('vesti') || t.includes('dhoti') || t.includes('veshti')
       }
-      return s.includes(sub) || t.includes(sub)
+      return s.includes(activeSub) || t.includes(activeSub)
     })
   }
 
@@ -223,8 +223,6 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
     { label: 'Vesti', value: 'vesti' },
   ]
 
-  const activeSub = (searchParams.subcategory || '').toLowerCase().trim()
-
   const bannerImg = clothesBanner ? sanitizeBannerImage(clothesBanner) : '/saree-banner.jpg'
 
   return (
@@ -241,21 +239,22 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
           <div className="absolute bottom-3 sm:bottom-4 md:bottom-6 left-0 right-0 flex justify-center z-10">
             <p className="text-white text-[10px] sm:text-xs md:text-sm font-medium bg-black/50 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full backdrop-blur-md shadow-lg border border-white/20">
-              {parsed.length} Premium Clothes · Pan-India Express Delivery
+              {parsed.length} {parsed.length === 1 ? 'Product' : 'Products'} · Pan-India Express Delivery
             </p>
           </div>
         </div>
 
-        {/* Filter Navigation Bar (Horizontal Swipeable Pills) */}
+        {/* Filter Navigation Bar (Horizontal Swipeable Pills with smooth Link transitions) */}
         <div className="sticky top-[94px] lg:top-[80px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex gap-2 overflow-x-auto py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
               {filters.map(f => {
                 const isSelected = activeSub === f.value.toLowerCase()
                 return (
-                  <a
+                  <Link
                     key={f.value}
                     href={f.value ? `/clothes?subcategory=${f.value}` : '/clothes'}
+                    scroll={false}
                     className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                       isSelected
                         ? 'bg-purple-900 text-white shadow-md shadow-purple-900/25 scale-[1.02]'
@@ -263,7 +262,7 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
                     }`}
                   >
                     <span>{f.label}</span>
-                  </a>
+                  </Link>
                 )
               })}
             </div>

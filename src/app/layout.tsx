@@ -4,6 +4,7 @@ import '../styles/globals.css'
 import { CartProvider } from '@/components/providers/CartProvider'
 import { SessionProvider } from '@/components/providers/SessionProvider'
 import FacebookPixel from '@/components/analytics/FacebookPixel'
+import { AnimatedBackground } from '@/components/ui/AnimatedBackground'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', weight: ['400', '500', '600', '700', '800'] })
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', weight: ['400', '600', '700', '800', '900'] })
@@ -242,7 +243,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </>
         )}
       </head>
-      <body className={`${inter.variable} ${playfair.variable} font-sans antialiased text-stone-900 overflow-x-hidden bg-[#FAF9F6] min-h-screen selection:bg-amber-100 selection:text-stone-950`}>
+      <body className={`${inter.variable} ${playfair.variable} font-sans antialiased text-stone-900 overflow-x-hidden bg-[#FAF9F6] min-h-screen selection:bg-amber-100 selection:text-stone-950 relative`}>
+        <AnimatedBackground />
         <FacebookPixel />
         <SessionProvider>
           <CartProvider>

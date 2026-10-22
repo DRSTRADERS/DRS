@@ -2,9 +2,11 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import ProductGrid from '@/components/product/ProductGrid'
+import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
+import { normalizeCoconutSubcategory } from '@/lib/constants'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -27,7 +29,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-export default async function CoconutProductsPage({ searchParams }: { searchParams: Record<string, string> }) {
+export default async function CoconutProductsPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const baseCategoryWhere = {
     isActive: true,
     OR: [
@@ -36,120 +38,113 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
     ]
   }
 
-  const sub = (searchParams.subcategory || '').toLowerCase().trim()
-  let where: any = { ...baseCategoryWhere }
+  const subParam = searchParams.subcategory
+  const activeSub = normalizeCoconutSubcategory(subParam)
+
+  const andConditions: any[] = [
+    { isActive: true },
+    baseCategoryWhere,
+  ]
   
-  if (sub) {
-    if (sub.includes('brick') || sub === 'cocopeat-bricks') {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: 'brick', mode: 'insensitive' } },
-              { subcategory: { in: ['5kg', '10kg', '20kg', 'bulk', 'cocopeat-bricks', 'Cocopeat Bricks'] } },
-              { title: { contains: 'brick', mode: 'insensitive' } },
-              { title: { contains: 'block', mode: 'insensitive' } },
-              { title: { contains: '5kg', mode: 'insensitive' } },
-              { title: { contains: '10kg', mode: 'insensitive' } },
-              { title: { contains: '20kg', mode: 'insensitive' } },
-            ]
-          }
+  if (activeSub) {
+    if (activeSub === 'cocopeat-bricks') {
+      andConditions.push({
+        OR: [
+          { subcategory: { in: ['Cocopeat Bricks', 'cocopeat-bricks', 'brick', 'bricks', 'block', 'blocks', '5kg', '10kg', '20kg', 'bulk'] } },
+          { subcategory: { contains: 'brick', mode: 'insensitive' } },
+          { subcategory: { contains: 'block', mode: 'insensitive' } },
+          { title: { contains: 'brick', mode: 'insensitive' } },
+          { title: { contains: 'block', mode: 'insensitive' } },
+          { title: { contains: '5kg', mode: 'insensitive' } },
+          { title: { contains: '10kg', mode: 'insensitive' } },
+          { title: { contains: '20kg', mode: 'insensitive' } },
+          { title: { contains: 'cocopeat', mode: 'insensitive' } },
         ]
-      }
-    } else if (sub.includes('powder') || sub === 'cocopeat-powder') {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: 'powder', mode: 'insensitive' } },
-              { title: { contains: 'powder', mode: 'insensitive' } },
-              { title: { contains: 'cocopeat', mode: 'insensitive' } },
-            ]
-          }
+      })
+    } else if (activeSub === 'cocopeat-powder') {
+      andConditions.push({
+        OR: [
+          { subcategory: { in: ['Cocopeat Powder', 'cocopeat-powder', 'powder'] } },
+          { subcategory: { contains: 'powder', mode: 'insensitive' } },
+          { title: { contains: 'powder', mode: 'insensitive' } },
         ]
-      }
-    } else if (sub === 'coconut' || sub === 'raw-coconut') {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { equals: 'coconut', mode: 'insensitive' } },
-              { title: { contains: 'fresh coconut', mode: 'insensitive' } },
-              { title: { contains: 'raw coconut', mode: 'insensitive' } },
-              { title: { contains: 'pooja coconut', mode: 'insensitive' } },
-              { title: { equals: 'coconut', mode: 'insensitive' } },
-            ]
-          }
+      })
+    } else if (activeSub === 'coconut') {
+      andConditions.push({
+        OR: [
+          { subcategory: { in: ['Coconut', 'coconut', 'raw-coconut', 'fresh-coconut'] } },
+          { subcategory: { equals: 'coconut', mode: 'insensitive' } },
+          { title: { contains: 'fresh coconut', mode: 'insensitive' } },
+          { title: { contains: 'raw coconut', mode: 'insensitive' } },
+          { title: { contains: 'pooja coconut', mode: 'insensitive' } },
+          { title: { equals: 'coconut', mode: 'insensitive' } },
+        ],
+        NOT: [
+          { title: { contains: 'oil', mode: 'insensitive' } },
+          { title: { contains: 'peat', mode: 'insensitive' } },
+          { title: { contains: 'scrubber', mode: 'insensitive' } },
+          { title: { contains: 'coir', mode: 'insensitive' } },
+          { subcategory: { contains: 'oil', mode: 'insensitive' } },
+          { subcategory: { contains: 'scrub', mode: 'insensitive' } },
         ]
-      }
-    } else if (sub.includes('oil') || sub === 'coconut-oil') {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: 'oil', mode: 'insensitive' } },
-              { title: { contains: 'oil', mode: 'insensitive' } },
-            ]
-          }
+      })
+    } else if (activeSub === 'coconut-oil') {
+      andConditions.push({
+        OR: [
+          { subcategory: { in: ['Coconut Oil', 'coconut-oil', 'oil'] } },
+          { subcategory: { contains: 'oil', mode: 'insensitive' } },
+          { title: { contains: 'oil', mode: 'insensitive' } },
         ]
-      }
-    } else if (sub.includes('scrub') || sub === 'coconut-scrubber') {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: 'scrubber', mode: 'insensitive' } },
-              { subcategory: { contains: 'coir', mode: 'insensitive' } },
-              { subcategory: { contains: 'scrub', mode: 'insensitive' } },
-              { title: { contains: 'scrubber', mode: 'insensitive' } },
-              { title: { contains: 'coir', mode: 'insensitive' } },
-              { title: { contains: 'scrub', mode: 'insensitive' } },
-            ]
-          }
+      })
+    } else if (activeSub === 'coconut-scrubber') {
+      andConditions.push({
+        OR: [
+          { subcategory: { in: ['Coconut Scrubber', 'coconut-scrubber', 'scrubber', 'coir'] } },
+          { subcategory: { contains: 'scrubber', mode: 'insensitive' } },
+          { subcategory: { contains: 'coir', mode: 'insensitive' } },
+          { subcategory: { contains: 'scrub', mode: 'insensitive' } },
+          { title: { contains: 'scrubber', mode: 'insensitive' } },
+          { title: { contains: 'coir', mode: 'insensitive' } },
+          { title: { contains: 'scrub', mode: 'insensitive' } },
         ]
-      }
+      })
     } else {
-      where = {
-        AND: [
-          baseCategoryWhere,
-          {
-            OR: [
-              { subcategory: { contains: sub, mode: 'insensitive' } },
-              { title: { contains: sub, mode: 'insensitive' } },
-            ]
-          }
+      andConditions.push({
+        OR: [
+          { subcategory: { contains: activeSub, mode: 'insensitive' } },
+          { title: { contains: activeSub, mode: 'insensitive' } },
         ]
-      }
+      })
     }
   }
 
-  let orderBy: any = [{ createdAt: 'desc' }, { isBestseller: 'desc' }]
-  if (searchParams.sort === 'price_asc') orderBy = { price: 'asc' }
-  if (searchParams.sort === 'price_desc') orderBy = { price: 'desc' }
-  if (searchParams.sort === 'newest') orderBy = { createdAt: 'desc' }
-  if (searchParams.sort === 'rating') orderBy = { rating: 'desc' }
-
-  if (searchParams.minPrice) where.price = { ...where.price, gte: parseFloat(searchParams.minPrice) }
-  if (searchParams.maxPrice) where.price = { ...where.price, lte: parseFloat(searchParams.maxPrice) }
-
-  const searchQuery = (searchParams.search || searchParams.q || '').trim()
+  const rawSearch = searchParams.search || searchParams.q
+  const searchQuery = (typeof rawSearch === 'string' ? rawSearch : Array.isArray(rawSearch) ? rawSearch[0] : '').trim()
   if (searchQuery) {
-    where.AND = [
-      ...(where.AND || [baseCategoryWhere]),
-      {
-        OR: [
-          { title: { contains: searchQuery, mode: 'insensitive' } },
-          { description: { contains: searchQuery, mode: 'insensitive' } },
-          { subcategory: { contains: searchQuery, mode: 'insensitive' } },
-          { tags: { contains: searchQuery, mode: 'insensitive' } },
-        ],
-      },
-    ]
+    andConditions.push({
+      OR: [
+        { title: { contains: searchQuery, mode: 'insensitive' } },
+        { description: { contains: searchQuery, mode: 'insensitive' } },
+        { subcategory: { contains: searchQuery, mode: 'insensitive' } },
+        { tags: { contains: searchQuery, mode: 'insensitive' } },
+      ],
+    })
+  }
+
+  let where: any = { AND: andConditions }
+
+  const sortParam = typeof searchParams.sort === 'string' ? searchParams.sort : ''
+  let orderBy: any = [{ createdAt: 'desc' }, { isBestseller: 'desc' }]
+  if (sortParam === 'price_asc') orderBy = { price: 'asc' }
+  if (sortParam === 'price_desc') orderBy = { price: 'desc' }
+  if (sortParam === 'newest') orderBy = { createdAt: 'desc' }
+  if (sortParam === 'rating') orderBy = { rating: 'desc' }
+
+  if (typeof searchParams.minPrice === 'string' && searchParams.minPrice) {
+    where.price = { ...where.price, gte: parseFloat(searchParams.minPrice) }
+  }
+  if (typeof searchParams.maxPrice === 'string' && searchParams.maxPrice) {
+    where.price = { ...where.price, lte: parseFloat(searchParams.maxPrice) }
   }
 
   let [products, banner] = await Promise.all([
@@ -167,16 +162,16 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
   ])
 
   // Fallback in-memory filter: guarantees zero lost products across PostgreSQL naming variations
-  if (sub && products.length === 0) {
+  if (activeSub && products.length === 0) {
     const allCoconuts = await prisma.product.findMany({ where: baseCategoryWhere, orderBy })
     products = allCoconuts.filter(p => {
       const s = (p.subcategory || '').toLowerCase()
       const t = (p.title || '').toLowerCase()
 
-      if (sub.includes('brick') || sub === 'cocopeat-bricks') {
+      if (activeSub === 'cocopeat-bricks') {
         return (
           s.includes('brick') ||
-          ['5kg', '10kg', '20kg', 'bulk', 'cocopeat-bricks'].includes(s) ||
+          ['5kg', '10kg', '20kg', 'bulk', 'cocopeat-bricks', 'cocopeat bricks'].includes(s) ||
           t.includes('brick') ||
           t.includes('block') ||
           t.includes('5 kg') ||
@@ -184,10 +179,11 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           t.includes('10 kg') ||
           t.includes('10kg') ||
           t.includes('20 kg') ||
-          t.includes('20kg')
+          t.includes('20kg') ||
+          t.includes('cocopeat')
         )
       }
-      if (sub.includes('powder') || sub === 'cocopeat-powder') {
+      if (activeSub === 'cocopeat-powder') {
         return (
           s.includes('powder') ||
           t.includes('powder') ||
@@ -198,20 +194,20 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
             !['5kg', '10kg', '20kg', 'bulk'].includes(s))
         )
       }
-      if (sub === 'coconut' || sub === 'raw-coconut') {
+      if (activeSub === 'coconut') {
         const isOil = s.includes('oil') || t.includes('oil')
         const isPeat = s.includes('peat') || t.includes('peat') || s.includes('brick') || s.includes('powder')
         const isScrubber = s.includes('scrub') || s.includes('coir') || t.includes('scrub') || t.includes('coir')
         if (isOil || isPeat || isScrubber) return false
         return s.includes('coconut') || t.includes('coconut')
       }
-      if (sub.includes('oil') || sub === 'coconut-oil') {
+      if (activeSub === 'coconut-oil') {
         return s.includes('oil') || t.includes('oil')
       }
-      if (sub.includes('scrub') || sub === 'coconut-scrubber') {
+      if (activeSub === 'coconut-scrubber') {
         return s.includes('scrubber') || s.includes('coir') || s.includes('scrub') || t.includes('scrubber') || t.includes('coir') || t.includes('scrub')
       }
-      return s.includes(sub) || t.includes(sub)
+      return s.includes(activeSub) || t.includes(activeSub)
     })
   }
 
@@ -256,8 +252,6 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
     { label: 'Coconut Scrubber', value: 'coconut-scrubber' },
   ]
 
-  const activeSub = (searchParams.subcategory || '').toLowerCase().trim()
-
   const bannerImg = banner?.image ? sanitizeBannerImage(banner) : null
 
   return (
@@ -274,7 +268,7 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
             <div className="absolute bottom-3 sm:bottom-4 md:bottom-6 left-0 right-0 flex justify-center z-10">
               <p className="text-white text-[10px] sm:text-xs md:text-sm font-medium bg-black/50 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full backdrop-blur-md shadow-lg border border-white/20">
-                Sourced from Salem, Tamil Nadu · {parsed.length} products · Pan-India Delivery
+                Sourced from Salem, Tamil Nadu · {parsed.length} {parsed.length === 1 ? 'Product' : 'Products'} · Pan-India Delivery
               </p>
             </div>
           </div>
@@ -294,16 +288,17 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           </div>
         )}
 
-        {/* Filter Navigation Bar (Horizontal Swipeable Pills) */}
+        {/* Filter Navigation Bar (Horizontal Swipeable Pills with smooth Link transitions) */}
         <div className="sticky top-[94px] lg:top-[80px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex gap-2 overflow-x-auto py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
               {filters.map(f => {
                 const isSelected = activeSub === f.value.toLowerCase()
                 return (
-                  <a 
+                  <Link 
                     key={f.value} 
                     href={f.value ? `/coconut-products?subcategory=${f.value}` : '/coconut-products'}
+                    scroll={false}
                     className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                       isSelected 
                         ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/25 scale-[1.02]' 
@@ -311,7 +306,7 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
                     }`}
                   >
                     <span>{f.label}</span>
-                  </a>
+                  </Link>
                 )
               })}
             </div>

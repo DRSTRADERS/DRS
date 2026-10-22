@@ -27,7 +27,23 @@ export async function GET(req: NextRequest) {
     ]
   }
   if (subcategory) {
-    where.subcategory = { contains: subcategory, mode: 'insensitive' }
+    const raw = subcategory.trim()
+    const withSpace = raw.replace(/-/g, ' ')
+    const withHyphen = raw.replace(/\s+/g, '-')
+    const subConditions = [
+      { subcategory: { contains: raw, mode: 'insensitive' } },
+      { subcategory: { contains: withSpace, mode: 'insensitive' } },
+      { subcategory: { contains: withHyphen, mode: 'insensitive' } },
+    ]
+    if (where.OR) {
+      where.AND = [
+        { OR: where.OR },
+        { OR: subConditions }
+      ]
+      delete where.OR
+    } else {
+      where.OR = subConditions
+    }
   }
   if (featured === 'true') where.isFeatured = true
   if (bestseller === 'true') where.isBestseller = true

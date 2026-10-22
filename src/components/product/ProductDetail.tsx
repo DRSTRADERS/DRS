@@ -109,14 +109,25 @@ export default function ProductDetail({ product, related }: Props) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
+      <nav className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-500 mb-6 flex-wrap">
         <Link href="/" className="hover:text-brand-600">Home</Link>
-        <ChevronRight className="w-4 h-4" />
-        <Link href={product.category === 'cocopeat' || product.category === 'coconut_products' ? '/coconut-products' : '/clothes'} className="hover:text-brand-600 capitalize">
-          {product.category === 'cocopeat' || product.category === 'coconut_products' ? 'Coconut Products' : 'Clothes'}
+        <ChevronRight className="w-3.5 h-3.5" />
+        <Link href={isClothes ? '/clothes' : '/coconut-products'} className="hover:text-brand-600 font-medium">
+          {isClothes ? 'Clothes' : 'Coconut Products'}
         </Link>
-        <ChevronRight className="w-4 h-4" />
-        <span className="text-gray-900 line-clamp-1">{product.title}</span>
+        {product.subcategory && (
+          <>
+            <ChevronRight className="w-3.5 h-3.5" />
+            <Link
+              href={isClothes ? `/clothes?subcategory=${encodeURIComponent(product.subcategory.toLowerCase())}` : `/coconut-products?subcategory=${encodeURIComponent(product.subcategory.toLowerCase().replace(/\s+/g, '-'))}`}
+              className="hover:text-brand-600 font-medium"
+            >
+              {product.subcategory}
+            </Link>
+          </>
+        )}
+        <ChevronRight className="w-3.5 h-3.5" />
+        <span className="text-gray-900 font-semibold line-clamp-1">{product.title}</span>
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
