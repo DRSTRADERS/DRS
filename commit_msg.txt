@@ -1,7 +1,0 @@
-fix: instant client subcategory filtering without page refresh
-
-- Extracted interactive catalog logic into client components ClothesCatalog and CoconutCatalog
-- Instantaneous 0ms subcategory switching on pill click (no server latency, no F5 refresh needed)
-- Synchronized browser URL bar via window.history.pushState without losing page state
-- Handled browser back/forward buttons (popstate) and Header dropdown navigation
-- Wrapped in Suspense boundaries for robust Next.js App Router SSR compatibility
