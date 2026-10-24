@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
@@ -110,7 +111,15 @@ export default async function ProductDetailPage({ params }: Props) {
       <Header />
       <main className="min-h-screen">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-        <ProductDetail product={serialized as any} related={relatedParsed as any} />
+        <Suspense
+          fallback={
+            <div className="max-w-7xl mx-auto px-4 py-20 flex items-center justify-center">
+              <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+            </div>
+          }
+        >
+          <ProductDetail product={serialized as any} related={relatedParsed as any} />
+        </Suspense>
       </main>
       <Footer />
       <WhatsAppButton />

@@ -5,7 +5,7 @@ import { isOwnerEmail } from '@/lib/adminAuth'
 
 export async function POST(req: Request) {
   try {
-    const { name, email, password } = await req.json()
+    const { name, email, phone, password } = await req.json()
 
     if (!name || !email || !password) {
       return NextResponse.json({ error: 'Name, email/phone, and password are required' }, { status: 400 })
@@ -16,9 +16,10 @@ export async function POST(req: Request) {
     }
 
     const cleanIdentifier = email.trim()
+    const cleanPhone = phone ? phone.toString().replace(/[^0-9]/g, '') : null
     const isEmail = cleanIdentifier.includes('@')
     const actualEmail = isEmail ? cleanIdentifier.toLowerCase() : `phone_${cleanIdentifier.replace(/[^0-9]/g, '')}@drstraders.local`
-    const actualPhone = isEmail ? null : cleanIdentifier.replace(/[^0-9]/g, '')
+    const actualPhone = cleanPhone || (isEmail ? null : cleanIdentifier.replace(/[^0-9]/g, ''))
 
     const existingUser = await prisma.user.findFirst({
       where: {

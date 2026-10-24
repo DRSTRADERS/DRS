@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect, Suspense, useCallback } from 'react'
+import { useSearchParams } from 'next/navigation'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
@@ -15,25 +16,45 @@ const STATUS_STEPS = [
 
 const STATUS_ORDER = ['placed', 'packed', 'shipped', 'out_for_delivery', 'delivered']
 
-export default function TrackOrderPage({ searchParams }: { searchParams: { orderId?: string } }) {
-  const [orderId, setOrderId] = useState(searchParams.orderId || '')
+function TrackOrderContent() {
+  const queryParams = useSearchParams()
+  const initialParamId = queryParams.get('orderId') || ''
+
+  const [orderId, setOrderId] = useState(initialParamId)
   const [phone, setPhone] = useState('')
   const [order, setOrder] = useState<any>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const trackOrder = async () => {
-    if (!orderId) { setError('Please enter Order ID'); return }
+  const trackOrderWithId = useCallback(async (idToTrack: string, phoneToTrack?: string) => {
+    if (!idToTrack || !idToTrack.trim()) {
+      setError('Please enter Order ID')
+      return
+    }
     setLoading(true)
     setError('')
     try {
-      const res = await fetch(`/api/track?orderId=${orderId}&phone=${phone}`)
+      const res = await fetch(`/api/track?orderId=${encodeURIComponent(idToTrack.trim())}&phone=${encodeURIComponent(phoneToTrack || '')}`)
       const data = await res.json()
-      if (data.error) { setError(data.error) }
-      else { setOrder(data.order) }
-    } catch { setError('Failed to fetch order. Please try again.') }
+      if (data.error) {
+        setError(data.error)
+      } else {
+        setOrder(data.order)
+      }
+    } catch {
+      setError('Failed to fetch order. Please try again.')
+    }
     setLoading(false)
-  }
+  }, [])
+
+  // Auto-fetch when orderId query param is present on mount or changes
+  useEffect(() => {
+    const qId = queryParams.get('orderId')
+    if (qId && qId.trim()) {
+      setOrderId(qId.trim())
+      trackOrderWithId(qId.trim())
+    }
+  }, [queryParams, trackOrderWithId])
 
   const currentStatusIndex = order ? STATUS_ORDER.indexOf(order.status) : -1
 
@@ -51,9 +72,24 @@ export default function TrackOrderPage({ searchParams }: { searchParams: { order
           </div>
           <div className="card p-6 mb-6">
             <div className="space-y-3">
-              <input placeholder="Order ID (e.g. DRS-XXXXX-XXXX) *" value={orderId} onChange={e => setOrderId(e.target.value.toUpperCase())} className="input-field" />
-              <input placeholder="Phone Number (optional)" value={phone} onChange={e => setPhone(e.target.value)} className="input-field" type="tel" />
-              <button onClick={trackOrder} disabled={loading} className="btn-primary w-full flex items-center justify-center gap-2">
+              <input
+                placeholder="Order ID (e.g. DRS-XXXXX-XXXX) *"
+                value={orderId}
+                onChange={e => setOrderId(e.target.value.toUpperCase())}
+                className="input-field"
+              />
+              <input
+                placeholder="Phone Number (optional)"
+                value={phone}
+                onChange={e => setPhone(e.target.value)}
+                className="input-field"
+                type="tel"
+              />
+              <button
+                onClick={() => trackOrderWithId(orderId, phone)}
+                disabled={loading}
+                className="btn-primary w-full flex items-center justify-center gap-2"
+              >
                 {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Tracking...</> : 'Track Order'}
               </button>
             </div>
@@ -124,5 +160,23 @@ export default function TrackOrderPage({ searchParams }: { searchParams: { order
       <Footer />
       <WhatsAppButton />
     </>
+  )
+}
+
+export default function TrackOrderPage() {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <Header />
+          <main className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="w-8 h-8 border-2 border-purple-600 border-t-transparent rounded-full animate-spin" />
+          </main>
+          <Footer />
+        </>
+      }
+    >
+      <TrackOrderContent />
+    </Suspense>
   )
 }

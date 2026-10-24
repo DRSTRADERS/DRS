@@ -420,126 +420,115 @@ html, body {
   animation: shakeError 0.4s ease-in-out;
 }
 
-/* ─── DRS TRADERS Animated Background Keyframes (GPU-Accelerated) ─── */
+/* ─── DRS TRADERS Animated Background Keyframes v2 (GPU-Accelerated, Premium) ─── */
+
+/* Legacy aura keyframes (retained for fallback references) */
 @keyframes auraDriftWine {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(40px, 35px, 0) scale(1.08);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(40px, 35px, 0) scale(1.08); }
 }
-
 @keyframes auraDriftEmerald {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-45px, 30px, 0) scale(1.1);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-45px, 30px, 0) scale(1.1); }
 }
-
 @keyframes auraDriftGold {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(35px, -40px, 0) scale(1.06);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(35px, -40px, 0) scale(1.06); }
 }
 
+/* Premium orb drift animations — larger, slower, richer motion */
+@keyframes premiumOrbDrift1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  30%       { transform: translate3d(55px, 40px, 0) scale(1.06); }
+  60%       { transform: translate3d(-30px, 65px, 0) scale(0.97); }
+}
+@keyframes premiumOrbDrift2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  35%       { transform: translate3d(-60px, 30px, 0) scale(1.08); }
+  70%       { transform: translate3d(25px, 55px, 0) scale(0.95); }
+}
+@keyframes premiumOrbDrift3 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  40%       { transform: translate3d(45px, -50px, 0) scale(1.05); }
+  75%       { transform: translate3d(-35px, -30px, 0) scale(1.02); }
+}
+@keyframes premiumOrbDrift4 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%       { transform: translate3d(-40px, 45px, 0) scale(1.07); }
+}
+
+/* Mote float animations (existing — unchanged for backward compat) */
 @keyframes moteFloat1 {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.55;
-  }
-  33% {
-    transform: translate3d(24px, -35px, 0) scale(1.2);
-    opacity: 0.85;
-  }
-  66% {
-    transform: translate3d(-18px, -65px, 0) scale(0.9);
-    opacity: 0.45;
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1);    opacity: 0.55; }
+  33%       { transform: translate3d(24px, -35px, 0) scale(1.2);  opacity: 0.85; }
+  66%       { transform: translate3d(-18px, -65px, 0) scale(0.9); opacity: 0.45; }
 }
-
 @keyframes moteFloat2 {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.5;
-  }
-  33% {
-    transform: translate3d(-30px, -45px, 0) scale(1.15);
-    opacity: 0.8;
-  }
-  66% {
-    transform: translate3d(20px, -75px, 0) scale(0.85);
-    opacity: 0.4;
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1);    opacity: 0.5; }
+  33%       { transform: translate3d(-30px, -45px, 0) scale(1.15); opacity: 0.8; }
+  66%       { transform: translate3d(20px, -75px, 0) scale(0.85);  opacity: 0.4; }
 }
-
 @keyframes moteFloat3 {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.45;
-  }
-  50% {
-    transform: translate3d(28px, -50px, 0) scale(1.25);
-    opacity: 0.75;
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1);   opacity: 0.45; }
+  50%       { transform: translate3d(28px, -50px, 0) scale(1.25); opacity: 0.75; }
 }
-
 @keyframes moteFloat4 {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate3d(-25px, -55px, 0) scale(1.15);
-    opacity: 0.85;
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1);   opacity: 0.55; }
+  50%       { transform: translate3d(-25px, -55px, 0) scale(1.15); opacity: 0.85; }
 }
 
+/* Premium shimmer beam pulse */
+@keyframes premiumBeamPulse1 {
+  0%, 100% { opacity: 0.8; transform: rotate(28deg) scaleY(1); }
+  50%       { opacity: 0.35; transform: rotate(28deg) scaleY(1.06); }
+}
+@keyframes premiumBeamPulse2 {
+  0%, 100% { opacity: 0.7; transform: rotate(-22deg) scaleY(1); }
+  50%       { opacity: 0.3; transform: rotate(-22deg) scaleY(1.08); }
+}
+
+/* Premium wave drift */
+@keyframes premiumWaveDrift1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+  50%       { transform: translate3d(25px, -12px, 0) scaleY(1.06); }
+}
+@keyframes premiumWaveDrift2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+  50%       { transform: translate3d(-20px, -8px, 0) scaleY(1.04); }
+}
+
+/* Premium top halo slow spin */
+@keyframes premiumHaloSpin {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to   { transform: translateX(-50%) rotate(360deg); }
+}
+
+/* Legacy zari wave drift (kept for existing references) */
 @keyframes zariWaveDrift {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scaleY(1);
-  }
-  50% {
-    transform: translate3d(30px, -15px, 0) scaleY(1.08);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+  50%       { transform: translate3d(30px, -15px, 0) scaleY(1.08); }
 }
 
-.animate-aura-wine {
-  animation: auraDriftWine 22s ease-in-out infinite;
-}
+/* ── Animation utility classes ── */
+.animate-aura-wine    { animation: auraDriftWine    22s ease-in-out infinite; }
+.animate-aura-emerald { animation: auraDriftEmerald 26s ease-in-out infinite; }
+.animate-aura-gold    { animation: auraDriftGold    20s ease-in-out infinite; }
+.animate-mote-1       { animation: moteFloat1       14s ease-in-out infinite; }
+.animate-mote-2       { animation: moteFloat2       17s ease-in-out infinite; }
+.animate-mote-3       { animation: moteFloat3       12s ease-in-out infinite; }
+.animate-mote-4       { animation: moteFloat4       19s ease-in-out infinite; }
+.animate-zari-drift   { animation: zariWaveDrift    18s ease-in-out infinite; }
 
-.animate-aura-emerald {
-  animation: auraDriftEmerald 26s ease-in-out infinite;
-}
-
-.animate-aura-gold {
-  animation: auraDriftGold 20s ease-in-out infinite;
-}
-
-.animate-mote-1 {
-  animation: moteFloat1 14s ease-in-out infinite;
-}
-
-.animate-mote-2 {
-  animation: moteFloat2 17s ease-in-out infinite;
-}
-
-.animate-mote-3 {
-  animation: moteFloat3 12s ease-in-out infinite;
-}
-
-.animate-mote-4 {
-  animation: moteFloat4 19s ease-in-out infinite;
-}
-
-.animate-zari-drift {
-  animation: zariWaveDrift 18s ease-in-out infinite;
-}
+/* Premium v2 classes */
+.animate-premium-orb-1   { animation: premiumOrbDrift1    28s ease-in-out infinite; }
+.animate-premium-orb-2   { animation: premiumOrbDrift2    32s ease-in-out infinite; }
+.animate-premium-orb-3   { animation: premiumOrbDrift3    24s ease-in-out infinite; }
+.animate-premium-orb-4   { animation: premiumOrbDrift4    36s ease-in-out infinite; }
+.animate-premium-beam-1  { animation: premiumBeamPulse1   10s ease-in-out infinite; }
+.animate-premium-beam-2  { animation: premiumBeamPulse2   13s ease-in-out infinite; }
+.animate-premium-wave-1  { animation: premiumWaveDrift1   22s ease-in-out infinite; }
+.animate-premium-wave-2  { animation: premiumWaveDrift2   18s ease-in-out infinite; }
+.animate-premium-halo    { animation: premiumHaloSpin    120s linear infinite; }
 
 /* ─── Defer Rendering Heavy Content (Modern Web Guidance) ─── */
 .content-visibility-auto {
@@ -560,7 +549,16 @@ html, body {
   .animate-mote-2,
   .animate-mote-3,
   .animate-mote-4,
-  .animate-zari-drift {
+  .animate-zari-drift,
+  .animate-premium-orb-1,
+  .animate-premium-orb-2,
+  .animate-premium-orb-3,
+  .animate-premium-orb-4,
+  .animate-premium-beam-1,
+  .animate-premium-beam-2,
+  .animate-premium-wave-1,
+  .animate-premium-wave-2,
+  .animate-premium-halo {
     animation: none !important;
     transform: none !important;
   }

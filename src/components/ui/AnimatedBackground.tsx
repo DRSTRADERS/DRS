@@ -3,167 +3,355 @@
 import { memo } from 'react'
 
 /**
- * AnimatedBackground — DRS TRADERS Authentic Dual-Brand Ambient Background
+ * AnimatedBackground — DRS TRADERS Premium Dual-Brand Ambient Background v2
  *
  * Visual Motifs:
- * 1. Salem Handloom Textiles: Floating golden silk zari threads, warm royal amber & wine glowing orbs.
- * 2. Tamil Nadu Coconut Agriculture: Floating emerald & golden nature motes, organic palm/coir weave lattice.
+ * 1. Salem Handloom Silk Heritage: Aurora-grade fuchsia/gold orbs, floating zari motes,
+ *    silk diagonal shimmer beams, diamond weave SVG lattice.
+ * 2. Tamil Nadu Coconut Agriculture: Lush emerald aurora nebulae, coir fiber shimmer,
+ *    floating organic botanical motes, flowing wave silhouette.
  *
- * Performance:
- * - 100% GPU compositor-accelerated: Uses translate3d and opacity only (will-change: transform).
- * - Zero Layout Shift (CLS = 0) with fixed inset-0 positioning and -z-10.
- * - Non-intrusive (pointer-events-none, delicate opacity between 0.03 and 0.08).
- * - Full accessibility support: animations disabled when prefers-reduced-motion is active.
+ * Premium enhancements over v1:
+ * - Larger, richer aurora orbs with layered multi-stop radial gradients
+ * - Cross-diagonal shimmer beam accents (premium brand "light ray" effect)
+ * - 12 floating motes (vs 8) with staggered glow & size variation
+ * - Conic gradient ring halo around brand center
+ * - More visible but still tasteful opacity (up to 0.10 max)
+ * - Denser SVG weave pattern with micro-diamond accents
+ *
+ * Performance (unchanged):
+ * - 100% GPU compositor-accelerated: translate3d & opacity only (will-change: transform).
+ * - CLS = 0 via fixed inset-0, -z-10, pointer-events-none.
+ * - prefers-reduced-motion: all animations disabled.
  */
 function AnimatedBackgroundComponent() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none bg-[#FAF9F6]"
+      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none"
+      style={{ background: 'linear-gradient(160deg, #FDF8FF 0%, #FAF9F6 40%, #F0FDF4 100%)' }}
     >
-      {/* ─── Layer 1: Ambient Luminous Brand Atmosphere Mesh ─── */}
-      {/* 1A. Salem Handloom Silk (Royal Fuchsia & Wine Aura) */}
+      {/* ══════════════════════════════════════════════════
+          LAYER 1 — Deep Aurora Nebulae (Premium Orb Mesh)
+         ══════════════════════════════════════════════════ */}
+
+      {/* 1A. Primary Brand Fuchsia Aurora — top-left hero anchor */}
       <div
-        className="absolute -top-32 -left-32 w-[520px] h-[520px] sm:w-[680px] sm:h-[680px] rounded-full opacity-[0.06] blur-[100px] animate-aura-wine will-change-transform"
+        className="absolute -top-48 -left-48 w-[700px] h-[700px] md:w-[900px] md:h-[900px] rounded-full will-change-transform animate-premium-orb-1"
         style={{
-          background: 'radial-gradient(circle, #c026d3 0%, #701a75 55%, transparent 75%)',
+          background: 'radial-gradient(circle at 40% 40%, rgba(192,38,211,0.18) 0%, rgba(147,51,234,0.10) 35%, rgba(112,26,117,0.05) 60%, transparent 80%)',
+          filter: 'blur(80px)',
         }}
       />
 
-      {/* 1B. Natural Coconut Agriculture (Lush Emerald & Forest Glow) */}
+      {/* 1B. Emerald Coconut Aurora — right mid (nature balance) */}
       <div
-        className="absolute top-1/4 -right-36 w-[480px] h-[480px] sm:w-[640px] sm:h-[640px] rounded-full opacity-[0.055] blur-[110px] animate-aura-emerald will-change-transform"
+        className="absolute top-[15%] -right-48 w-[600px] h-[600px] md:w-[800px] md:h-[800px] rounded-full will-change-transform animate-premium-orb-2"
         style={{
-          background: 'radial-gradient(circle, #10b981 0%, #065f46 60%, transparent 80%)',
+          background: 'radial-gradient(circle at 60% 45%, rgba(16,185,129,0.16) 0%, rgba(5,150,105,0.09) 40%, rgba(6,95,70,0.04) 65%, transparent 85%)',
+          filter: 'blur(90px)',
         }}
       />
 
-      {/* 1C. Salem Traditional Golden Zari (Pure Gold Radiance) */}
+      {/* 1C. Royal Gold Zari Aurora — bottom-left warm anchor */}
       <div
-        className="absolute bottom-1/4 -left-28 w-[500px] h-[500px] sm:w-[600px] sm:h-[600px] rounded-full opacity-[0.06] blur-[100px] animate-aura-gold will-change-transform"
+        className="absolute bottom-[10%] -left-36 w-[580px] h-[580px] md:w-[750px] md:h-[750px] rounded-full will-change-transform animate-premium-orb-3"
         style={{
-          background: 'radial-gradient(circle, #fbbf24 0%, #d97706 50%, transparent 75%)',
+          background: 'radial-gradient(circle at 35% 55%, rgba(245,158,11,0.15) 0%, rgba(217,119,6,0.08) 40%, rgba(180,83,9,0.04) 65%, transparent 80%)',
+          filter: 'blur(85px)',
         }}
       />
 
-      {/* 1D. Lower Agricultural Earth & Palm Ambient Glow */}
+      {/* 1D. Deep Violet Secondary Silk Glow — center right */}
       <div
-        className="absolute -bottom-32 right-1/4 w-[550px] h-[550px] sm:w-[720px] sm:h-[720px] rounded-full opacity-[0.045] blur-[120px] animate-aura-wine will-change-transform"
+        className="absolute top-[40%] right-[5%] w-[450px] h-[450px] md:w-[600px] md:h-[600px] rounded-full will-change-transform animate-premium-orb-4"
         style={{
-          background: 'radial-gradient(circle, #059669 0%, #022c22 65%, transparent 80%)',
-          animationDelay: '-8s',
+          background: 'radial-gradient(circle at 50% 50%, rgba(139,92,246,0.12) 0%, rgba(109,40,217,0.06) 45%, transparent 75%)',
+          filter: 'blur(75px)',
         }}
       />
 
-      {/* ─── Layer 2: Ultra-Lightweight SVG Handloom & Coir Weave Pattern ─── */}
+      {/* 1E. Forest Green Lower Palm Glow — bottom right */}
+      <div
+        className="absolute -bottom-24 right-[10%] w-[520px] h-[520px] md:w-[680px] md:h-[680px] rounded-full will-change-transform animate-premium-orb-2"
+        style={{
+          background: 'radial-gradient(circle at 45% 40%, rgba(34,197,94,0.12) 0%, rgba(21,128,61,0.07) 45%, transparent 75%)',
+          filter: 'blur(95px)',
+          animationDelay: '-10s',
+        }}
+      />
+
+      {/* 1F. Rose-Pink Silk Centre Accent — mid-page warmth */}
+      <div
+        className="absolute top-[55%] left-[20%] w-[380px] h-[380px] md:w-[500px] md:h-[500px] rounded-full will-change-transform animate-premium-orb-1"
+        style={{
+          background: 'radial-gradient(circle at 50% 50%, rgba(236,72,153,0.10) 0%, rgba(219,39,119,0.05) 50%, transparent 78%)',
+          filter: 'blur(70px)',
+          animationDelay: '-14s',
+        }}
+      />
+
+      {/* ══════════════════════════════════════════════════
+          LAYER 2 — Diagonal Shimmer Light Beams (Premium Silk Rays)
+         ══════════════════════════════════════════════════ */}
+
+      {/* 2A. Primary top-left to bottom-right silk ray */}
+      <div
+        className="absolute -top-20 -left-20 w-[3px] h-[130vh] will-change-transform animate-premium-beam-1"
+        style={{
+          background: 'linear-gradient(180deg, transparent 0%, rgba(245,158,11,0.18) 30%, rgba(192,38,211,0.14) 60%, transparent 100%)',
+          transform: 'rotate(28deg)',
+          transformOrigin: 'top left',
+          filter: 'blur(1.5px)',
+        }}
+      />
+
+      {/* 2B. Secondary right-to-left silk ray */}
+      <div
+        className="absolute -top-10 right-[25%] w-[2px] h-[120vh] will-change-transform animate-premium-beam-2"
+        style={{
+          background: 'linear-gradient(180deg, transparent 0%, rgba(16,185,129,0.16) 35%, rgba(245,158,11,0.12) 65%, transparent 100%)',
+          transform: 'rotate(-22deg)',
+          transformOrigin: 'top right',
+          filter: 'blur(1px)',
+        }}
+      />
+
+      {/* 2C. Tertiary center-right fuchsia ray */}
+      <div
+        className="absolute top-[20%] left-[55%] w-[1.5px] h-[90vh] will-change-transform animate-premium-beam-1"
+        style={{
+          background: 'linear-gradient(180deg, transparent 0%, rgba(217,70,239,0.14) 40%, rgba(139,92,246,0.10) 70%, transparent 100%)',
+          transform: 'rotate(15deg)',
+          transformOrigin: 'top center',
+          filter: 'blur(0.8px)',
+          animationDelay: '-7s',
+        }}
+      />
+
+      {/* ══════════════════════════════════════════════════
+          LAYER 3 — Premium SVG Weave Lattice (Denser Zari + Diamond)
+         ══════════════════════════════════════════════════ */}
       <svg
-        className="absolute inset-0 w-full h-full opacity-[0.022] mix-blend-multiply pointer-events-none"
+        className="absolute inset-0 w-full h-full pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         width="100%"
         height="100%"
+        style={{ opacity: 0.028 }}
       >
         <defs>
-          {/* Warp and Weft Zari Thread Pattern */}
-          <pattern
-            id="drs-zari-weave"
-            width="60"
-            height="60"
-            patternUnits="userSpaceOnUse"
-          >
-            {/* Fine horizontal warp lines (representing Salem handloom) */}
-            <path
-              d="M0 15h60 M0 30h60 M0 45h60 M0 60h60"
-              stroke="#b45309"
-              strokeWidth="0.75"
-              strokeDasharray="2 4"
-            />
-            {/* Fine vertical weft lines */}
-            <path
-              d="M15 0v60 M30 0v60 M45 0v60 M60 0v60"
-              stroke="#701a75"
-              strokeWidth="0.75"
-              strokeDasharray="2 4"
-            />
-            {/* Subtle diamond zari interlace accent */}
-            <path
-              d="M30 20 L40 30 L30 40 L20 30 Z"
-              fill="none"
-              stroke="#d97706"
-              strokeWidth="0.6"
-              opacity="0.8"
-            />
+          {/* Premium Dual Weave — horizontal zari warp + vertical coir weft + diamond interlace */}
+          <pattern id="drs-premium-weave" width="48" height="48" patternUnits="userSpaceOnUse">
+            {/* Horizontal warp (silk warm gold) */}
+            <path d="M0 12h48 M0 24h48 M0 36h48" stroke="#b45309" strokeWidth="0.6" strokeDasharray="3 5" />
+            {/* Vertical weft (fuchsia) */}
+            <path d="M12 0v48 M24 0v48 M36 0v48" stroke="#9d174d" strokeWidth="0.6" strokeDasharray="3 5" />
+            {/* Diamond zari accent — outer */}
+            <path d="M24 10 L38 24 L24 38 L10 24 Z" fill="none" stroke="#d97706" strokeWidth="0.7" />
+            {/* Diamond zari accent — inner mini */}
+            <path d="M24 17 L31 24 L24 31 L17 24 Z" fill="none" stroke="#c026d3" strokeWidth="0.5" />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#drs-zari-weave)" />
+        <rect width="100%" height="100%" fill="url(#drs-premium-weave)" />
       </svg>
 
-      {/* ─── Layer 3: Floating Golden Zari & Emerald Botanical Nature Motes ─── */}
+      {/* ══════════════════════════════════════════════════
+          LAYER 4 — 12 Floating Motes (Silk & Botanical)
+         ══════════════════════════════════════════════════ */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Mote 1: Golden Silk Zari Shimmer (Top-Left) */}
+
+        {/* ── Silk Zari Motes (Gold/Fuchsia) ── */}
+
+        {/* M1: Large Golden Zari — top-left */}
         <div
-          className="absolute top-[12%] left-[8%] w-3 h-3 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-200 opacity-60 shadow-[0_0_12px_rgba(245,158,11,0.6)] animate-mote-1 will-change-transform"
+          className="absolute top-[8%] left-[6%] w-4 h-4 rounded-full will-change-transform animate-mote-1"
+          style={{
+            background: 'radial-gradient(circle, #fbbf24, #f59e0b)',
+            boxShadow: '0 0 18px rgba(245,158,11,0.7), 0 0 35px rgba(245,158,11,0.3)',
+            opacity: 0.65,
+          }}
         />
 
-        {/* Mote 2: Emerald Palm Sprout Mote (Top-Right) */}
+        {/* M2: Medium Fuchsia Silk — top-center */}
         <div
-          className="absolute top-[18%] right-[14%] w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-emerald-500 to-green-300 opacity-55 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-mote-2 will-change-transform"
+          className="absolute top-[14%] left-[42%] w-3 h-3 rounded-full will-change-transform animate-mote-3"
+          style={{
+            background: 'radial-gradient(circle, #e879f9, #c026d3)',
+            boxShadow: '0 0 14px rgba(232,121,249,0.65), 0 0 28px rgba(192,38,211,0.3)',
+            opacity: 0.60,
+          }}
         />
 
-        {/* Mote 3: Rose Zari Filament Mote (Mid-Left) */}
+        {/* M3: Small Rose Zari — upper-right */}
         <div
-          className="absolute top-[42%] left-[16%] w-2 h-2 rounded-full bg-gradient-to-tr from-fuchsia-400 to-pink-300 opacity-45 shadow-[0_0_8px_rgba(217,70,239,0.5)] animate-mote-3 will-change-transform"
+          className="absolute top-[20%] right-[18%] w-2.5 h-2.5 rounded-full will-change-transform animate-mote-2"
+          style={{
+            background: 'radial-gradient(circle, #f9a8d4, #ec4899)',
+            boxShadow: '0 0 12px rgba(236,72,153,0.60)',
+            opacity: 0.55,
+            animationDelay: '-5s',
+          }}
         />
 
-        {/* Mote 4: Golden Cocopeat Coir Fiber Glow (Center) */}
+        {/* M4: Golden Speckle — mid-left */}
         <div
-          className="absolute top-[55%] right-[22%] w-3 h-3 rounded-full bg-gradient-to-tr from-amber-300 to-amber-500 opacity-60 shadow-[0_0_12px_rgba(245,158,11,0.65)] animate-mote-4 will-change-transform"
+          className="absolute top-[38%] left-[12%] w-2 h-2 rounded-full will-change-transform animate-mote-4"
+          style={{
+            background: 'radial-gradient(circle, #fde68a, #fbbf24)',
+            boxShadow: '0 0 10px rgba(251,191,36,0.65)',
+            opacity: 0.60,
+          }}
         />
 
-        {/* Mote 5: Emerald Agriculture Dewdrop (Mid-Right) */}
+        {/* M5: Violet Silk Gem — center */}
         <div
-          className="absolute top-[68%] left-[28%] w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-teal-400 to-emerald-300 opacity-50 shadow-[0_0_10px_rgba(20,184,166,0.5)] animate-mote-1 will-change-transform"
-          style={{ animationDelay: '-6s' }}
+          className="absolute top-[46%] left-[52%] w-3.5 h-3.5 rounded-full will-change-transform animate-mote-1"
+          style={{
+            background: 'radial-gradient(circle, #c4b5fd, #8b5cf6)',
+            boxShadow: '0 0 16px rgba(139,92,246,0.6), 0 0 30px rgba(139,92,246,0.25)',
+            opacity: 0.55,
+            animationDelay: '-11s',
+          }}
         />
 
-        {/* Mote 6: Rich Golden Zari Speckle (Bottom-Left) */}
+        {/* ── Botanical Coconut Motes (Emerald/Teal) ── */}
+
+        {/* M6: Large Emerald Palm Mote — mid-right */}
         <div
-          className="absolute top-[82%] left-[10%] w-3 h-3 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-100 opacity-55 shadow-[0_0_14px_rgba(251,191,36,0.7)] animate-mote-2 will-change-transform"
-          style={{ animationDelay: '-11s' }}
+          className="absolute top-[30%] right-[10%] w-4 h-4 rounded-full will-change-transform animate-mote-2"
+          style={{
+            background: 'radial-gradient(circle, #6ee7b7, #10b981)',
+            boxShadow: '0 0 18px rgba(16,185,129,0.65), 0 0 35px rgba(16,185,129,0.25)',
+            opacity: 0.60,
+          }}
         />
 
-        {/* Mote 7: Organic Coconut Sprout Spark (Bottom-Right) */}
+        {/* M7: Teal Dewdrop — mid-center-right */}
         <div
-          className="absolute top-[88%] right-[12%] w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-emerald-400 to-lime-300 opacity-50 shadow-[0_0_10px_rgba(52,211,153,0.55)] animate-mote-3 will-change-transform"
-          style={{ animationDelay: '-4s' }}
+          className="absolute top-[58%] right-[24%] w-2.5 h-2.5 rounded-full will-change-transform animate-mote-3"
+          style={{
+            background: 'radial-gradient(circle, #99f6e4, #14b8a6)',
+            boxShadow: '0 0 12px rgba(20,184,166,0.60)',
+            opacity: 0.55,
+            animationDelay: '-8s',
+          }}
         />
 
-        {/* Mote 8: Royal Magenta Textile Mote (Center-Top) */}
+        {/* M8: Lime Green Coir Spark — lower-left */}
         <div
-          className="absolute top-[28%] left-[48%] w-2 h-2 rounded-full bg-gradient-to-tr from-purple-400 to-fuchsia-300 opacity-40 shadow-[0_0_8px_rgba(192,38,211,0.45)] animate-mote-4 will-change-transform"
-          style={{ animationDelay: '-9s' }}
+          className="absolute top-[70%] left-[22%] w-3 h-3 rounded-full will-change-transform animate-mote-4"
+          style={{
+            background: 'radial-gradient(circle, #d9f99d, #84cc16)',
+            boxShadow: '0 0 14px rgba(132,204,22,0.60)',
+            opacity: 0.55,
+            animationDelay: '-3s',
+          }}
+        />
+
+        {/* M9: Deep Emerald Forest — lower-center */}
+        <div
+          className="absolute top-[78%] left-[48%] w-2 h-2 rounded-full will-change-transform animate-mote-2"
+          style={{
+            background: 'radial-gradient(circle, #6ee7b7, #059669)',
+            boxShadow: '0 0 10px rgba(5,150,105,0.60)',
+            opacity: 0.50,
+            animationDelay: '-15s',
+          }}
+        />
+
+        {/* M10: Golden Earth Coir Glow — bottom-left */}
+        <div
+          className="absolute top-[86%] left-[8%] w-3.5 h-3.5 rounded-full will-change-transform animate-mote-1"
+          style={{
+            background: 'radial-gradient(circle, #fde68a, #d97706)',
+            boxShadow: '0 0 16px rgba(217,119,6,0.65), 0 0 28px rgba(217,119,6,0.28)',
+            opacity: 0.60,
+            animationDelay: '-9s',
+          }}
+        />
+
+        {/* M11: Rose Fuchsia Bottom — bottom-right */}
+        <div
+          className="absolute top-[90%] right-[14%] w-2.5 h-2.5 rounded-full will-change-transform animate-mote-3"
+          style={{
+            background: 'radial-gradient(circle, #fbcfe8, #db2777)',
+            boxShadow: '0 0 12px rgba(219,39,119,0.60)',
+            opacity: 0.55,
+            animationDelay: '-6s',
+          }}
+        />
+
+        {/* M12: Emerald Micro-Spark — upper-far-left */}
+        <div
+          className="absolute top-[5%] left-[28%] w-2 h-2 rounded-full will-change-transform animate-mote-4"
+          style={{
+            background: 'radial-gradient(circle, #a7f3d0, #34d399)',
+            boxShadow: '0 0 10px rgba(52,211,153,0.55)',
+            opacity: 0.50,
+            animationDelay: '-13s',
+          }}
         />
       </div>
 
-      {/* ─── Layer 4: Delicate Golden Zari Wave Filaments (Salem Silk Silhouette) ─── */}
+      {/* ══════════════════════════════════════════════════
+          LAYER 5 — Dual Flowing Wave Silhouettes (Brand Colours)
+         ══════════════════════════════════════════════════ */}
+
+      {/* 5A. Primary silk wave — bottom anchor */}
       <svg
-        className="absolute -bottom-24 left-0 right-0 w-full h-80 opacity-[0.035] pointer-events-none animate-zari-drift will-change-transform"
-        viewBox="0 0 1440 320"
+        className="absolute -bottom-16 left-0 right-0 w-full will-change-transform animate-premium-wave-1"
+        viewBox="0 0 1440 220"
         fill="none"
         preserveAspectRatio="none"
         xmlns="http://www.w3.org/2000/svg"
+        style={{ height: '220px', opacity: 0.055 }}
       >
-        <path
-          d="M0,160 C320,300 480,40 800,180 C1120,320 1280,100 1440,200 L1440,320 L0,320 Z"
-          fill="url(#zari-wave-grad)"
-        />
         <defs>
-          <linearGradient id="zari-wave-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <linearGradient id="wave-grad-primary" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#f59e0b" />
-            <stop offset="50%" stopColor="#c026d3" />
+            <stop offset="33%" stopColor="#c026d3" />
+            <stop offset="67%" stopColor="#8b5cf6" />
             <stop offset="100%" stopColor="#10b981" />
           </linearGradient>
         </defs>
+        <path
+          d="M0,120 C200,180 400,40 720,130 C1040,220 1240,60 1440,140 L1440,220 L0,220 Z"
+          fill="url(#wave-grad-primary)"
+        />
       </svg>
+
+      {/* 5B. Secondary offset wave — slightly above primary */}
+      <svg
+        className="absolute -bottom-8 left-0 right-0 w-full will-change-transform animate-premium-wave-2"
+        viewBox="0 0 1440 160"
+        fill="none"
+        preserveAspectRatio="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ height: '160px', opacity: 0.038 }}
+      >
+        <defs>
+          <linearGradient id="wave-grad-secondary" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#10b981" />
+            <stop offset="50%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#c026d3" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,80 C360,160 580,20 900,100 C1220,180 1320,50 1440,90 L1440,160 L0,160 Z"
+          fill="url(#wave-grad-secondary)"
+        />
+      </svg>
+
+      {/* ══════════════════════════════════════════════════
+          LAYER 6 — Top Conic Gradient Halo Arc (Ultra-Premium Accent)
+         ══════════════════════════════════════════════════ */}
+      <div
+        className="absolute -top-[60%] left-1/2 -translate-x-1/2 w-[140vw] aspect-square rounded-full will-change-transform animate-premium-halo"
+        style={{
+          background: 'conic-gradient(from 200deg at 50% 50%, transparent 0deg, rgba(192,38,211,0.06) 60deg, rgba(245,158,11,0.05) 120deg, rgba(16,185,129,0.06) 180deg, transparent 240deg)',
+          filter: 'blur(40px)',
+        }}
+      />
     </div>
   )
 }
