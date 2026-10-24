@@ -241,6 +241,12 @@ export function formatSubcategoryName(sub?: string | null, category?: string | n
   }
 }
 
+function safeString(val: any): string {
+  if (Array.isArray(val)) return val.join(' ').toLowerCase()
+  if (typeof val === 'string') return val.toLowerCase()
+  return ''
+}
+
 /**
  * Deterministically classifies any clothes product into one of the 4 canonical slugs:
  * 'shirt' | 'saree' | 'pant' | 'vesti'
@@ -249,11 +255,11 @@ export function getCanonicalClothesSubcategory(product: {
   category?: string | null
   subcategory?: string | null
   title?: string | null
-  tags?: string | null
+  tags?: any
 }): 'shirt' | 'saree' | 'pant' | 'vesti' {
-  const sub = (product.subcategory || '').toLowerCase().trim()
-  const title = (product.title || '').toLowerCase()
-  const tags = (product.tags || '').toLowerCase()
+  const sub = safeString(product?.subcategory).trim()
+  const title = safeString(product?.title)
+  const tags = safeString(product?.tags)
 
   // 1. Direct subcategory check
   if (sub) {
@@ -280,11 +286,11 @@ export function getCanonicalCoconutSubcategory(product: {
   category?: string | null
   subcategory?: string | null
   title?: string | null
-  tags?: string | null
+  tags?: any
 }): 'cocopeat-bricks' | 'cocopeat-powder' | 'coconut' | 'coconut-oil' | 'coconut-scrubber' {
-  const sub = (product.subcategory || '').toLowerCase().trim()
-  const title = (product.title || '').toLowerCase()
-  const tags = (product.tags || '').toLowerCase()
+  const sub = safeString(product?.subcategory).trim()
+  const title = safeString(product?.title)
+  const tags = safeString(product?.tags)
 
   // 1. Direct subcategory check
   if (sub) {
