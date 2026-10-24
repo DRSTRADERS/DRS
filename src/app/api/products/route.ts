@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/adminAuth'
+import { normalizeClothesSubcategory, normalizeCoconutSubcategory } from '@/lib/constants'
 
 async function requireAdmin(req: NextRequest): Promise<boolean> {
   return verifyAdmin(req)
@@ -18,23 +19,51 @@ export async function GET(req: NextRequest) {
 
   const where: any = {}
   if (category) {
-    let catLower = category.toLowerCase()
+    let catLower = category.toLowerCase().trim()
     if (catLower === 'saree') catLower = 'clothes'
     if (catLower === 'cocopeat') catLower = 'coconut_products'
-    where.OR = [
-      { category: { equals: catLower, mode: 'insensitive' } },
-      { category: { equals: category, mode: 'insensitive' } },
-    ]
+    if (catLower === 'clothes') {
+      where.OR = [
+        { category: { in: ['clothes', 'saree', 'Clothes', 'Saree', 'CLOTHES', 'SAREE'] } },
+        { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti', 'silk', 'cotton', 'designer', 'linen', 'pattu', 'dhoti', 'veshti', 'trouser', 'chinos'] } }
+      ]
+    } else if (catLower === 'coconut_products' || catLower === 'coconut') {
+      where.OR = [
+        { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat', 'coconut', 'Coconut', 'COCONUT'] } },
+        { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
+      ]
+    } else {
+      where.OR = [
+        { category: { equals: catLower, mode: 'insensitive' } },
+        { category: { equals: category, mode: 'insensitive' } },
+      ]
+    }
   }
+
   if (subcategory) {
     const raw = subcategory.trim()
+    const normClothes = normalizeClothesSubcategory(raw)
+    const normCoco = normalizeCoconutSubcategory(raw)
     const withSpace = raw.replace(/-/g, ' ')
     const withHyphen = raw.replace(/\s+/g, '-')
-    const subConditions = [
+
+    const subConditions: any[] = [
       { subcategory: { contains: raw, mode: 'insensitive' } },
       { subcategory: { contains: withSpace, mode: 'insensitive' } },
       { subcategory: { contains: withHyphen, mode: 'insensitive' } },
     ]
+
+    if (normClothes === 'shirt') subConditions.push({ subcategory: { in: ['Shirt', 'shirt', 'SHIRT', 'shirts'] } })
+    if (normClothes === 'saree') subConditions.push({ subcategory: { in: ['Saree', 'saree', 'SAREE', 'sarees', 'silk', 'cotton', 'pattu', 'designer', 'linen'] } })
+    if (normClothes === 'pant') subConditions.push({ subcategory: { in: ['Pant', 'pant', 'PANT', 'pants', 'trouser', 'trousers', 'chino', 'chinos'] } })
+    if (normClothes === 'vesti') subConditions.push({ subcategory: { in: ['Vesti', 'vesti', 'VESTI', 'vestis', 'veshti', 'veshtis', 'dhoti', 'dhotis'] } })
+
+    if (normCoco === 'cocopeat-bricks') subConditions.push({ subcategory: { in: ['Cocopeat Bricks', 'cocopeat-bricks', '5kg', '10kg', '20kg', 'bulk', 'brick', 'block'] } })
+    if (normCoco === 'cocopeat-powder') subConditions.push({ subcategory: { in: ['Cocopeat Powder', 'cocopeat-powder', 'powder', 'loose-cocopeat'] } })
+    if (normCoco === 'coconut') subConditions.push({ subcategory: { in: ['Coconut', 'coconut', 'raw-coconut', 'fresh-coconut'] } })
+    if (normCoco === 'coconut-oil') subConditions.push({ subcategory: { in: ['Coconut Oil', 'coconut-oil', 'oil'] } })
+    if (normCoco === 'coconut-scrubber') subConditions.push({ subcategory: { in: ['Coconut Scrubber', 'coconut-scrubber', 'scrubber', 'coir'] } })
+
     if (where.OR) {
       where.AND = [
         { OR: where.OR },

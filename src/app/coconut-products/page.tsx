@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
-import { normalizeCoconutSubcategory } from '@/lib/constants'
+import { normalizeCoconutSubcategory, getCanonicalCoconutSubcategory } from '@/lib/constants'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -50,7 +50,7 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
     if (activeSub === 'cocopeat-bricks') {
       andConditions.push({
         OR: [
-          { subcategory: { in: ['Cocopeat Bricks', 'cocopeat-bricks', 'brick', 'bricks', 'block', 'blocks', '5kg', '10kg', '20kg', 'bulk'] } },
+          { subcategory: { in: ['Cocopeat Bricks', 'cocopeat-bricks', 'brick', 'bricks', 'block', 'blocks', '5kg', '10kg', '20kg', 'bulk', 'Cocopeat Block', 'Cocopeat Brick'] } },
           { subcategory: { contains: 'brick', mode: 'insensitive' } },
           { subcategory: { contains: 'block', mode: 'insensitive' } },
           { title: { contains: 'brick', mode: 'insensitive' } },
@@ -65,12 +65,14 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           { subcategory: { contains: 'oil', mode: 'insensitive' } },
           { subcategory: { contains: 'scrub', mode: 'insensitive' } },
           { title: { contains: 'powder', mode: 'insensitive' } },
+          { title: { contains: 'oil', mode: 'insensitive' } },
+          { title: { contains: 'scrubber', mode: 'insensitive' } },
         ]
       })
     } else if (activeSub === 'cocopeat-powder') {
       andConditions.push({
         OR: [
-          { subcategory: { in: ['Cocopeat Powder', 'cocopeat-powder', 'powder', 'loose-cocopeat'] } },
+          { subcategory: { in: ['Cocopeat Powder', 'cocopeat-powder', 'powder', 'loose-cocopeat', 'loose cocopeat'] } },
           { subcategory: { contains: 'powder', mode: 'insensitive' } },
           { title: { contains: 'powder', mode: 'insensitive' } },
           { tags: { contains: 'powder', mode: 'insensitive' } },
@@ -85,7 +87,7 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
     } else if (activeSub === 'coconut') {
       andConditions.push({
         OR: [
-          { subcategory: { in: ['Coconut', 'coconut', 'raw-coconut', 'fresh-coconut'] } },
+          { subcategory: { in: ['Coconut', 'coconut', 'raw-coconut', 'fresh-coconut', 'pooja-coconut', 'Raw Coconut', 'Fresh Coconut'] } },
           { subcategory: { equals: 'coconut', mode: 'insensitive' } },
           { title: { contains: 'fresh coconut', mode: 'insensitive' } },
           { title: { contains: 'raw coconut', mode: 'insensitive' } },
@@ -93,12 +95,6 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           { title: { equals: 'coconut', mode: 'insensitive' } },
         ],
         NOT: [
-          { title: { contains: 'oil', mode: 'insensitive' } },
-          { title: { contains: 'peat', mode: 'insensitive' } },
-          { title: { contains: 'brick', mode: 'insensitive' } },
-          { title: { contains: 'powder', mode: 'insensitive' } },
-          { title: { contains: 'scrubber', mode: 'insensitive' } },
-          { title: { contains: 'coir', mode: 'insensitive' } },
           { subcategory: { contains: 'oil', mode: 'insensitive' } },
           { subcategory: { contains: 'peat', mode: 'insensitive' } },
           { subcategory: { contains: 'brick', mode: 'insensitive' } },
@@ -109,16 +105,22 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
     } else if (activeSub === 'coconut-oil') {
       andConditions.push({
         OR: [
-          { subcategory: { in: ['Coconut Oil', 'coconut-oil', 'oil', 'virgin coconut oil'] } },
+          { subcategory: { in: ['Coconut Oil', 'coconut-oil', 'oil', 'virgin coconut oil', 'Virgin Coconut Oil'] } },
           { subcategory: { contains: 'oil', mode: 'insensitive' } },
           { title: { contains: 'oil', mode: 'insensitive' } },
           { tags: { contains: 'oil', mode: 'insensitive' } },
+        ],
+        NOT: [
+          { subcategory: { contains: 'peat', mode: 'insensitive' } },
+          { subcategory: { contains: 'brick', mode: 'insensitive' } },
+          { subcategory: { contains: 'powder', mode: 'insensitive' } },
+          { subcategory: { contains: 'scrub', mode: 'insensitive' } },
         ]
       })
     } else if (activeSub === 'coconut-scrubber') {
       andConditions.push({
         OR: [
-          { subcategory: { in: ['Coconut Scrubber', 'coconut-scrubber', 'scrubber', 'coir', 'brush'] } },
+          { subcategory: { in: ['Coconut Scrubber', 'coconut-scrubber', 'scrubber', 'coir', 'brush', 'Coir Scrubber'] } },
           { subcategory: { contains: 'scrubber', mode: 'insensitive' } },
           { subcategory: { contains: 'coir', mode: 'insensitive' } },
           { subcategory: { contains: 'scrub', mode: 'insensitive' } },
@@ -126,6 +128,12 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
           { title: { contains: 'coir', mode: 'insensitive' } },
           { title: { contains: 'scrub', mode: 'insensitive' } },
           { tags: { contains: 'scrubber', mode: 'insensitive' } },
+        ],
+        NOT: [
+          { subcategory: { contains: 'peat', mode: 'insensitive' } },
+          { subcategory: { contains: 'brick', mode: 'insensitive' } },
+          { subcategory: { contains: 'powder', mode: 'insensitive' } },
+          { subcategory: { contains: 'oil', mode: 'insensitive' } },
         ]
       })
     } else {
@@ -184,52 +192,7 @@ export default async function CoconutProductsPage({ searchParams }: { searchPara
   // Fallback in-memory filter: guarantees zero lost products across PostgreSQL naming variations
   if (activeSub && products.length === 0) {
     const allCoconuts = await prisma.product.findMany({ where: baseCategoryWhere, orderBy })
-    products = allCoconuts.filter(p => {
-      const s = (p.subcategory || '').toLowerCase()
-      const t = (p.title || '').toLowerCase()
-
-      if (activeSub === 'cocopeat-bricks') {
-        const isPowder = s.includes('powder') || t.includes('powder')
-        if (isPowder) return false
-        return (
-          s.includes('brick') ||
-          s.includes('block') ||
-          ['5kg', '10kg', '20kg', 'bulk', 'cocopeat-bricks', 'cocopeat bricks'].includes(s) ||
-          t.includes('brick') ||
-          t.includes('block') ||
-          t.includes('5 kg') ||
-          t.includes('5kg') ||
-          t.includes('10 kg') ||
-          t.includes('10kg') ||
-          t.includes('20 kg') ||
-          t.includes('20kg') ||
-          (t.includes('cocopeat') && !isPowder)
-        )
-      }
-      if (activeSub === 'cocopeat-powder') {
-        const isBrick = s.includes('brick') || s.includes('block') || t.includes('brick') || t.includes('block')
-        if (isBrick) return false
-        return (
-          s.includes('powder') ||
-          t.includes('powder') ||
-          (t.includes('cocopeat') && !isBrick && !['5kg', '10kg', '20kg', 'bulk'].includes(s))
-        )
-      }
-      if (activeSub === 'coconut') {
-        const isOil = s.includes('oil') || t.includes('oil')
-        const isPeat = s.includes('peat') || t.includes('peat') || s.includes('brick') || s.includes('powder') || t.includes('brick') || t.includes('powder')
-        const isScrubber = s.includes('scrub') || s.includes('coir') || t.includes('scrub') || t.includes('coir')
-        if (isOil || isPeat || isScrubber) return false
-        return s.includes('coconut') || t.includes('coconut')
-      }
-      if (activeSub === 'coconut-oil') {
-        return s.includes('oil') || t.includes('oil')
-      }
-      if (activeSub === 'coconut-scrubber') {
-        return s.includes('scrubber') || s.includes('coir') || s.includes('scrub') || t.includes('scrubber') || t.includes('coir') || t.includes('scrub')
-      }
-      return s.includes(activeSub) || t.includes(activeSub)
-    })
+    products = allCoconuts.filter(p => getCanonicalCoconutSubcategory(p) === activeSub)
   }
 
   const expandVariants = (items: any[]) => {

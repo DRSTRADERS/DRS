@@ -19,6 +19,7 @@ import {
   ExternalLink
 } from 'lucide-react'
 import { formatPrice, parseJSON, getDiscountPercent } from '@/lib/utils'
+import { normalizeClothesSubcategory, normalizeCoconutSubcategory } from '@/lib/constants'
 
 interface ProductItem {
   id: string
@@ -81,7 +82,9 @@ export default function AdminProductsClient({
 
     const matchesSubcategory = !selectedSubcategory
       ? true
-      : (p.subcategory || '').toLowerCase().includes(selectedSubcategory.toLowerCase())
+      : selectedCategory === 'clothes' || p.category === 'clothes' || p.category === 'saree'
+      ? normalizeClothesSubcategory(p.subcategory || '') === normalizeClothesSubcategory(selectedSubcategory)
+      : normalizeCoconutSubcategory(p.subcategory || '') === normalizeCoconutSubcategory(selectedSubcategory)
 
     const matchesSearch = !search.trim()
       ? true
@@ -211,21 +214,21 @@ export default function AdminProductsClient({
           {(selectedCategory === 'clothes'
             ? [
                 { label: 'All Clothes', value: '' },
-                { label: '👔 Shirt', value: 'Shirt' },
-                { label: '✨ Saree', value: 'Saree' },
-                { label: '👖 Pant', value: 'Pant' },
-                { label: '🥻 Vesti', value: 'Vesti' },
+                { label: '👔 Shirt', value: 'shirt' },
+                { label: '✨ Saree', value: 'saree' },
+                { label: '👖 Pant', value: 'pant' },
+                { label: '🥻 Vesti', value: 'vesti' },
               ]
             : [
                 { label: 'All Coconut', value: '' },
-                { label: '🧱 Cocopeat Bricks', value: 'Cocopeat Bricks' },
-                { label: '🌱 Cocopeat Powder', value: 'Cocopeat Powder' },
-                { label: '🥥 Coconut', value: 'Coconut' },
-                { label: '🪔 Coconut Oil', value: 'Coconut Oil' },
-                { label: '🧽 Coconut Scrubber', value: 'Coconut Scrubber' },
+                { label: '🧱 Cocopeat Bricks', value: 'cocopeat-bricks' },
+                { label: '🌱 Cocopeat Powder', value: 'cocopeat-powder' },
+                { label: '🥥 Coconut', value: 'coconut' },
+                { label: '🪔 Coconut Oil', value: 'coconut-oil' },
+                { label: '🧽 Coconut Scrubber', value: 'coconut-scrubber' },
               ]
           ).map((sub) => {
-            const isSubSelected = selectedSubcategory.toLowerCase() === sub.value.toLowerCase()
+            const isSubSelected = selectedSubcategory === sub.value
             return (
               <button
                 key={sub.value}

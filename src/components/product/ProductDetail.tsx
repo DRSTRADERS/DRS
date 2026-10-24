@@ -9,6 +9,7 @@ import ProductCard from '@/components/ui/ProductCard'
 import ProductReviewSection from '@/components/product/ProductReviewSection'
 import { trackAddToCart, trackViewContent } from '@/lib/fpixel'
 import { Product } from '@/types'
+import { normalizeClothesSubcategory, normalizeCoconutSubcategory, formatSubcategoryName } from '@/lib/constants'
 
 interface Review {
   id: string; name: string; rating: number; comment?: string; verified: boolean; createdAt: string
@@ -119,10 +120,14 @@ export default function ProductDetail({ product, related }: Props) {
           <>
             <ChevronRight className="w-3.5 h-3.5" />
             <Link
-              href={isClothes ? `/clothes?subcategory=${encodeURIComponent(product.subcategory.toLowerCase())}` : `/coconut-products?subcategory=${encodeURIComponent(product.subcategory.toLowerCase().replace(/\s+/g, '-'))}`}
+              href={
+                isClothes
+                  ? `/clothes?subcategory=${normalizeClothesSubcategory(product.subcategory)}`
+                  : `/coconut-products?subcategory=${normalizeCoconutSubcategory(product.subcategory)}`
+              }
               className="hover:text-brand-600 font-medium"
             >
-              {product.subcategory}
+              {formatSubcategoryName(product.subcategory, isClothes ? 'clothes' : 'coconut_products')}
             </Link>
           </>
         )}

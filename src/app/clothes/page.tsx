@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
-import { normalizeClothesSubcategory } from '@/lib/constants'
+import { normalizeClothesSubcategory, getCanonicalClothesSubcategory } from '@/lib/constants'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -55,12 +55,17 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
           { subcategory: { contains: 'shirt', mode: 'insensitive' } },
           { title: { contains: 'shirt', mode: 'insensitive' } },
           { tags: { contains: 'shirt', mode: 'insensitive' } },
+        ],
+        NOT: [
+          { subcategory: { in: ['Saree', 'saree', 'SAREE', 'sarees', 'Pant', 'pant', 'PANT', 'Vesti', 'vesti', 'VESTI', 'Dhoti', 'dhoti'] } },
+          { title: { contains: 'saree', mode: 'insensitive' } },
+          { title: { contains: 'pattu', mode: 'insensitive' } },
         ]
       })
     } else if (activeSub === 'saree') {
       andConditions.push({
         OR: [
-          { subcategory: { in: ['Saree', 'saree', 'SAREE', 'sarees', 'silk', 'designer', 'linen', 'cotton', 'pattu'] } },
+          { subcategory: { in: ['Saree', 'saree', 'SAREE', 'sarees', 'silk', 'designer', 'linen', 'cotton', 'pattu', 'Pure Silk', 'Silk Saree', 'Cotton Saree', 'Pattu Saree'] } },
           { subcategory: { contains: 'saree', mode: 'insensitive' } },
           { title: { contains: 'saree', mode: 'insensitive' } },
           { title: { contains: 'pattu', mode: 'insensitive' } },
@@ -69,10 +74,8 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
           { tags: { contains: 'saree', mode: 'insensitive' } },
         ],
         NOT: [
-          { subcategory: { in: ['Shirt', 'Pant', 'Vesti', 'shirt', 'pant', 'vesti'] } },
+          { subcategory: { in: ['Shirt', 'shirt', 'SHIRT', 'Pant', 'pant', 'PANT', 'Vesti', 'vesti', 'VESTI', 'Dhoti', 'dhoti'] } },
           { title: { contains: 'shirt', mode: 'insensitive' } },
-          { title: { contains: 'pant', mode: 'insensitive' } },
-          { title: { contains: 'trouser', mode: 'insensitive' } },
           { title: { contains: 'vesti', mode: 'insensitive' } },
           { title: { contains: 'dhoti', mode: 'insensitive' } },
         ]
@@ -87,6 +90,12 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
           { title: { contains: 'pant', mode: 'insensitive' } },
           { title: { contains: 'trouser', mode: 'insensitive' } },
           { tags: { contains: 'pant', mode: 'insensitive' } },
+        ],
+        NOT: [
+          { subcategory: { in: ['Saree', 'saree', 'SAREE', 'sarees', 'Shirt', 'shirt', 'SHIRT', 'Vesti', 'vesti', 'Dhoti', 'dhoti'] } },
+          { title: { contains: 'saree', mode: 'insensitive' } },
+          { title: { contains: 'shirt', mode: 'insensitive' } },
+          { title: { contains: 'pattu', mode: 'insensitive' } },
         ]
       })
     } else if (activeSub === 'vesti') {
@@ -101,6 +110,12 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
           { title: { contains: 'veshti', mode: 'insensitive' } },
           { tags: { contains: 'vesti', mode: 'insensitive' } },
           { tags: { contains: 'dhoti', mode: 'insensitive' } },
+        ],
+        NOT: [
+          { subcategory: { in: ['Saree', 'saree', 'SAREE', 'sarees', 'Shirt', 'shirt', 'SHIRT', 'Pant', 'pant', 'PANT'] } },
+          { title: { contains: 'saree', mode: 'insensitive' } },
+          { title: { contains: 'shirt', mode: 'insensitive' } },
+          { title: { contains: 'pattu', mode: 'insensitive' } },
         ]
       })
     } else {
@@ -161,37 +176,7 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
   // Fallback in-memory filter: guarantees zero lost products across PostgreSQL naming variations
   if (activeSub && products.length === 0) {
     const allClothes = await prisma.product.findMany({ where: baseCategoryWhere, orderBy })
-    products = allClothes.filter(p => {
-      const s = (p.subcategory || '').toLowerCase()
-      const t = (p.title || '').toLowerCase()
-      const tags = (p.tags || '').toLowerCase()
-      const c = (p.category || '').toLowerCase()
-
-      if (activeSub === 'shirt') {
-        return s.includes('shirt') || t.includes('shirt') || tags.includes('shirt')
-      }
-      if (activeSub === 'saree') {
-        const isOther = s.includes('shirt') || s.includes('pant') || s.includes('trouser') || s.includes('vesti') || s.includes('dhoti') ||
-                        t.includes('shirt') || t.includes('pant') || t.includes('trouser') || t.includes('vesti') || t.includes('dhoti')
-        if (isOther) return false
-        return (
-          s.includes('saree') ||
-          ['silk', 'designer', 'linen', 'cotton', 'pattu'].some(k => s.includes(k)) ||
-          t.includes('saree') ||
-          t.includes('pattu') ||
-          t.includes('silk') ||
-          c === 'saree' ||
-          tags.includes('saree')
-        )
-      }
-      if (activeSub === 'pant') {
-        return s.includes('pant') || s.includes('trouser') || s.includes('chino') || t.includes('pant') || t.includes('trouser')
-      }
-      if (activeSub === 'vesti') {
-        return s.includes('vesti') || s.includes('veshti') || s.includes('dhoti') || t.includes('vesti') || t.includes('dhoti') || t.includes('veshti')
-      }
-      return s.includes(activeSub) || t.includes(activeSub)
-    })
+    products = allClothes.filter(p => getCanonicalClothesSubcategory(p) === activeSub)
   }
 
   const expandVariants = (items: any[]) => {

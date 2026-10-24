@@ -1,0 +1,14 @@
+fix: resolve subcategory query isolation, normalization and breadcrumb routing
+
+- Fix subcategory isolation in Clothes and Coconut Products Prisma queries:
+  - Eliminate false positive leaks where sarees appeared under pants and vestis
+  - Fix aggressive NOT filters in saree queries that excluded elephant motif sarees
+  - Fix aggressive NOT filters in coconut queries that matched soil and coir
+  - Add explicit exclusion filters for shirt, pant, vesti, oil, scrubber and powder
+- Upgrade fallback in-memory filters to use deterministic canonical helpers:
+  - getCanonicalClothesSubcategory and getCanonicalCoconutSubcategory
+- Fix subcategory slug normalization in constants.ts
+- Add formatSubcategoryName helper to format clean, professional badge labels
+- Update ProductCard and ProductDetail breadcrumbs to route to canonical subcategories
+- Fix AdminProductsClient subcategory filter to isolate raw coconut from oil and scrubbers
+- Fix GET /api/products category and subcategory filtering and normalization

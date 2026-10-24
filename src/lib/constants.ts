@@ -179,17 +179,17 @@ export function normalizeCoconutSubcategory(raw?: string | string[]): string {
   if (!s) return ''
 
   // 1. Powder check FIRST so that 'cocopeat-powder' is never hijacked by generic 'cocopeat'
-  if (['cocopeat-powder', 'powder', 'loose-cocopeat', 'growing-medium'].some(k => s === k || s.includes('powder'))) {
+  if (['cocopeat-powder', 'powder', 'loose-cocopeat', 'growing-medium'].some(k => s === k || s.includes(k) || s.includes('powder'))) {
     return 'cocopeat-powder'
   }
 
   // 2. Oil check
-  if (['coconut-oil', 'oil', 'cold-pressed', 'virgin-coconut-oil'].some(k => s === k || s.includes('oil'))) {
+  if (['coconut-oil', 'oil', 'cold-pressed', 'virgin-coconut-oil'].some(k => s === k || s.includes(k) || s.includes('oil'))) {
     return 'coconut-oil'
   }
 
   // 3. Scrubber check
-  if (['coconut-scrubber', 'scrubber', 'scrubbers', 'scrub', 'coir', 'brush'].some(k => s === k || s.includes('scrub') || s.includes('coir'))) {
+  if (['coconut-scrubber', 'scrubber', 'scrubbers', 'scrub', 'coir', 'brush'].some(k => s === k || s.includes(k) || s.includes('scrub') || s.includes('coir'))) {
     return 'coconut-scrubber'
   }
 
@@ -203,9 +203,106 @@ export function normalizeCoconutSubcategory(raw?: string | string[]): string {
   }
 
   // 5. Raw Coconut check
-  if (['coconut', 'raw-coconut', 'fresh-coconut', 'coconuts', 'pooja-coconut'].some((k) => s === k || s.includes('coconut'))) {
+  if (['coconut', 'raw-coconut', 'fresh-coconut', 'coconuts', 'pooja-coconut'].some((k) => s === k || s.includes(k))) {
     return 'coconut'
   }
 
   return s
+}
+
+/**
+ * Returns a clean, human-readable display label for any subcategory string or slug
+ */
+export function formatSubcategoryName(sub?: string | null, category?: string | null): string {
+  if (!sub) {
+    const isClothes = category === 'clothes' || category === 'saree'
+    return isClothes ? 'Clothes' : 'Coconut Products'
+  }
+  const isClothes = 
+    category === 'clothes' || 
+    category === 'saree' ||
+    ['shirt', 'saree', 'pant', 'vesti'].includes(normalizeClothesSubcategory(sub))
+
+  if (isClothes) {
+    const slug = normalizeClothesSubcategory(sub)
+    if (slug === 'shirt') return 'Shirt'
+    if (slug === 'saree') return 'Saree'
+    if (slug === 'pant') return 'Pant'
+    if (slug === 'vesti') return 'Vesti'
+    return sub
+  } else {
+    const slug = normalizeCoconutSubcategory(sub)
+    if (slug === 'cocopeat-bricks') return 'Cocopeat Bricks'
+    if (slug === 'cocopeat-powder') return 'Cocopeat Powder'
+    if (slug === 'coconut') return 'Coconut'
+    if (slug === 'coconut-oil') return 'Coconut Oil'
+    if (slug === 'coconut-scrubber') return 'Coconut Scrubber'
+    return sub
+  }
+}
+
+/**
+ * Deterministically classifies any clothes product into one of the 4 canonical slugs:
+ * 'shirt' | 'saree' | 'pant' | 'vesti'
+ */
+export function getCanonicalClothesSubcategory(product: {
+  category?: string | null
+  subcategory?: string | null
+  title?: string | null
+  tags?: string | null
+}): 'shirt' | 'saree' | 'pant' | 'vesti' {
+  const sub = (product.subcategory || '').toLowerCase().trim()
+  const title = (product.title || '').toLowerCase()
+  const tags = (product.tags || '').toLowerCase()
+
+  // 1. Direct subcategory check
+  if (sub) {
+    if (sub.includes('shirt')) return 'shirt'
+    if (['pant', 'trouser', 'chino'].some(k => sub.includes(k))) return 'pant'
+    if (['vesti', 'veshti', 'dhoti'].some(k => sub.includes(k))) return 'vesti'
+    if (['saree', 'silk', 'pattu', 'cotton', 'designer', 'linen', 'kanchipuram', 'banarasi'].some(k => sub.includes(k))) return 'saree'
+  }
+
+  // 2. Title & tags check (using word boundaries to avoid matching "elephant" as "pant")
+  if (/\b(shirts?)\b/i.test(title) || tags.includes('shirt')) return 'shirt'
+  if (/\b(pants?|trousers?|chinos?)\b/i.test(title) || tags.includes('pant')) return 'pant'
+  if (/\b(vestis?|veshtis?|dhotis?)\b/i.test(title) || tags.includes('vesti') || tags.includes('dhoti')) return 'vesti'
+  
+  // Default for clothes
+  return 'saree'
+}
+
+/**
+ * Deterministically classifies any coconut product into one of the 5 canonical slugs:
+ * 'cocopeat-bricks' | 'cocopeat-powder' | 'coconut' | 'coconut-oil' | 'coconut-scrubber'
+ */
+export function getCanonicalCoconutSubcategory(product: {
+  category?: string | null
+  subcategory?: string | null
+  title?: string | null
+  tags?: string | null
+}): 'cocopeat-bricks' | 'cocopeat-powder' | 'coconut' | 'coconut-oil' | 'coconut-scrubber' {
+  const sub = (product.subcategory || '').toLowerCase().trim()
+  const title = (product.title || '').toLowerCase()
+  const tags = (product.tags || '').toLowerCase()
+
+  // 1. Direct subcategory check
+  if (sub) {
+    if (['powder', 'loose'].some(k => sub.includes(k))) return 'cocopeat-powder'
+    if (sub.includes('oil')) return 'coconut-oil'
+    if (['scrub', 'coir', 'brush'].some(k => sub.includes(k))) return 'coconut-scrubber'
+    if (['brick', 'block', '5kg', '10kg', '20kg', 'bulk'].some(k => sub.includes(k))) return 'cocopeat-bricks'
+    if (sub === 'coconut' || sub === 'raw-coconut' || sub === 'fresh-coconut' || sub === 'raw coconut') return 'coconut'
+    if (sub.includes('cocopeat')) return 'cocopeat-bricks'
+  }
+
+  // 2. Title & tags check
+  if (/\b(powders?|loose)\b/i.test(title) || tags.includes('powder')) return 'cocopeat-powder'
+  if (/\b(oils?|chekku|virgin\s+oil)\b/i.test(title) || tags.includes('oil')) return 'coconut-oil'
+  if (/\b(scrubbers?|scrubs?|coir\s+scrub|brushes?)\b/i.test(title) || tags.includes('scrub') || tags.includes('coir')) return 'coconut-scrubber'
+  if (/\b(bricks?|blocks?|5kg|10kg|20kg|bulk)\b/i.test(title)) return 'cocopeat-bricks'
+  if (/\b(coconuts?)\b/i.test(title) && !title.includes('oil') && !title.includes('peat') && !title.includes('scrub')) return 'coconut'
+
+  // Default for coconut products
+  return 'cocopeat-bricks'
 }
