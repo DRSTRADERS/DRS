@@ -1,8 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { useSearchParams } from 'next/navigation'
-import Link from 'next/link'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import ProductGrid from '@/components/product/ProductGrid'
 import { normalizeClothesSubcategory, getCanonicalClothesSubcategory } from '@/lib/constants'
 
@@ -19,16 +18,19 @@ export default function ClothesCatalog({
   bannerTitle,
   initialSubcategory = '',
 }: ClothesCatalogProps) {
+  const router = useRouter()
+  const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [activeSub, setActiveSub] = useState<string>(() =>
-    normalizeClothesSubcategory(initialSubcategory || searchParams?.get('subcategory') || '')
-  )
 
-  // Synchronize when searchParams changes (e.g. user clicks Header dropdown or external link)
+  const currentUrlSub = normalizeClothesSubcategory(
+    searchParams?.get('subcategory') || initialSubcategory || ''
+  )
+  const [activeSub, setActiveSub] = useState<string>(currentUrlSub)
+
+  // Keep activeSub in sync whenever searchParams changes (e.g. Header dropdown links or external navigation)
   useEffect(() => {
-    const paramVal = searchParams?.get('subcategory')
-    const canonical = normalizeClothesSubcategory(paramVal || '')
-    setActiveSub(canonical)
+    const urlSub = normalizeClothesSubcategory(searchParams?.get('subcategory') || '')
+    setActiveSub(urlSub)
   }, [searchParams])
 
   // Synchronize with browser Back and Forward buttons (popstate)
@@ -36,8 +38,8 @@ export default function ClothesCatalog({
     const handlePopState = () => {
       try {
         const urlParams = new URLSearchParams(window.location.search)
-        const currentSub = normalizeClothesSubcategory(urlParams.get('subcategory') || '')
-        setActiveSub(currentSub)
+        const popSub = normalizeClothesSubcategory(urlParams.get('subcategory') || '')
+        setActiveSub(popSub)
       } catch (err) {
         console.error('popstate handling error:', err)
       }
@@ -56,19 +58,20 @@ export default function ClothesCatalog({
 
   const handleSelectSub = (val: string) => {
     const canonical = normalizeClothesSubcategory(val)
+    // 1. Instant 0ms state update (immediate UI response)
     setActiveSub(canonical)
 
-    try {
-      const url = new URL(window.location.href)
-      if (canonical) {
-        url.searchParams.set('subcategory', canonical)
-      } else {
-        url.searchParams.delete('subcategory')
-      }
-      window.history.pushState({ subcategory: canonical }, '', url.toString())
-    } catch (e) {
-      console.error('History pushState error:', e)
+    // 2. Build updated query URL and update Next.js router
+    const params = new URLSearchParams(searchParams ? searchParams.toString() : '')
+    if (canonical) {
+      params.set('subcategory', canonical)
+    } else {
+      params.delete('subcategory')
     }
+    const qs = params.toString()
+    const targetUrl = qs ? `${pathname}?${qs}` : pathname
+
+    router.replace(targetUrl, { scroll: false })
   }
 
   const searchQuery = (searchParams?.get('search') || searchParams?.get('q') || '').trim().toLowerCase()
@@ -124,13 +127,10 @@ export default function ClothesCatalog({
             {filters.map((f) => {
               const isSelected = activeSub === f.value.toLowerCase()
               return (
-                <Link
+                <button
                   key={f.value}
-                  href={f.value ? `/clothes?subcategory=${f.value}` : '/clothes'}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    handleSelectSub(f.value)
-                  }}
+                  type="button"
+                  onClick={() => handleSelectSub(f.value)}
                   className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-purple-900 text-white shadow-md shadow-purple-900/25 scale-[1.02]'
@@ -138,7 +138,7 @@ export default function ClothesCatalog({
                   }`}
                 >
                   <span>{f.label}</span>
-                </Link>
+                </button>
               )
             })}
           </div>

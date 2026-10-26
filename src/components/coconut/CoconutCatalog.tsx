@@ -1,8 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { useSearchParams } from 'next/navigation'
-import Link from 'next/link'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import ProductGrid from '@/components/product/ProductGrid'
 import { normalizeCoconutSubcategory, getCanonicalCoconutSubcategory } from '@/lib/constants'
 
@@ -19,16 +18,19 @@ export default function CoconutCatalog({
   bannerTitle,
   initialSubcategory = '',
 }: CoconutCatalogProps) {
+  const router = useRouter()
+  const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [activeSub, setActiveSub] = useState<string>(() =>
-    normalizeCoconutSubcategory(initialSubcategory || searchParams?.get('subcategory') || '')
-  )
 
-  // Synchronize when searchParams changes (e.g. user clicks Header dropdown or external link)
+  const currentUrlSub = normalizeCoconutSubcategory(
+    searchParams?.get('subcategory') || initialSubcategory || ''
+  )
+  const [activeSub, setActiveSub] = useState<string>(currentUrlSub)
+
+  // Keep activeSub in sync whenever searchParams changes (e.g. Header dropdown links or external navigation)
   useEffect(() => {
-    const paramVal = searchParams?.get('subcategory')
-    const canonical = normalizeCoconutSubcategory(paramVal || '')
-    setActiveSub(canonical)
+    const urlSub = normalizeCoconutSubcategory(searchParams?.get('subcategory') || '')
+    setActiveSub(urlSub)
   }, [searchParams])
 
   // Synchronize with browser Back and Forward buttons (popstate)
@@ -36,8 +38,8 @@ export default function CoconutCatalog({
     const handlePopState = () => {
       try {
         const urlParams = new URLSearchParams(window.location.search)
-        const currentSub = normalizeCoconutSubcategory(urlParams.get('subcategory') || '')
-        setActiveSub(currentSub)
+        const popSub = normalizeCoconutSubcategory(urlParams.get('subcategory') || '')
+        setActiveSub(popSub)
       } catch (err) {
         console.error('popstate handling error:', err)
       }
@@ -57,19 +59,20 @@ export default function CoconutCatalog({
 
   const handleSelectSub = (val: string) => {
     const canonical = normalizeCoconutSubcategory(val)
+    // 1. Instant 0ms state update (immediate UI response)
     setActiveSub(canonical)
 
-    try {
-      const url = new URL(window.location.href)
-      if (canonical) {
-        url.searchParams.set('subcategory', canonical)
-      } else {
-        url.searchParams.delete('subcategory')
-      }
-      window.history.pushState({ subcategory: canonical }, '', url.toString())
-    } catch (e) {
-      console.error('History pushState error:', e)
+    // 2. Build updated query URL and update Next.js router
+    const params = new URLSearchParams(searchParams ? searchParams.toString() : '')
+    if (canonical) {
+      params.set('subcategory', canonical)
+    } else {
+      params.delete('subcategory')
     }
+    const qs = params.toString()
+    const targetUrl = qs ? `${pathname}?${qs}` : pathname
+
+    router.replace(targetUrl, { scroll: false })
   }
 
   const searchQuery = (searchParams?.get('search') || searchParams?.get('q') || '').trim().toLowerCase()
@@ -141,13 +144,10 @@ export default function CoconutCatalog({
             {filters.map((f) => {
               const isSelected = activeSub === f.value.toLowerCase()
               return (
-                <Link
+                <button
                   key={f.value}
-                  href={f.value ? `/coconut-products?subcategory=${f.value}` : '/coconut-products'}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    handleSelectSub(f.value)
-                  }}
+                  type="button"
+                  onClick={() => handleSelectSub(f.value)}
                   className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/25 scale-[1.02]'
@@ -155,7 +155,7 @@ export default function CoconutCatalog({
                   }`}
                 >
                   <span>{f.label}</span>
-                </Link>
+                </button>
               )
             })}
           </div>
