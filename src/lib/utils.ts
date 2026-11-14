@@ -3,11 +3,12 @@ export function cn(...inputs: (string | undefined | null | false)[]) {
 }
 
 export function formatPrice(price: number): string {
+  const safe = typeof price === 'number' && !isNaN(price) ? price : 0
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 0,
-  }).format(price)
+  }).format(safe)
 }
 
 export function generateOrderId(): string {
@@ -17,7 +18,9 @@ export function generateOrderId(): string {
 }
 
 export function getDeliveryEstimate(days: string = '5-7'): string {
-  const [minDays, maxDays] = days.split('-').map(Number)
+  const parts = (days || '5-7').split('-').map(Number)
+  const minDays = isNaN(parts[0]) ? 5 : parts[0]
+  const maxDays = isNaN(parts[1]) ? 7 : parts[1]
   const minDate = new Date()
   minDate.setDate(minDate.getDate() + (minDays || 5))
   const maxDate = new Date()

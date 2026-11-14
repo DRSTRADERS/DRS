@@ -12,35 +12,45 @@ import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } f
 import FadeIn from '@/components/ui/FadeIn'
 
 export const dynamic = 'force-dynamic'
-export const revalidate = 0
 
 export default async function HomePage() {
-  const [sareeBestsellers, cocopeatProducts, banners] = await Promise.all([
-    prisma.product.findMany({
-      where: {
-        OR: [
-          { category: { in: ['clothes', 'saree', 'Clothes', 'Saree', 'CLOTHES', 'SAREE'] } },
-          { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti', 'silk', 'cotton', 'designer', 'linen', 'pattu', 'dhoti', 'veshti', 'trouser', 'chinos'] } }
-        ],
-        isActive: true
-      },
-      orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
-    }),
-    prisma.product.findMany({
-      where: {
-        OR: [
-          { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat', 'coconut', 'Coconut', 'COCONUT'] } },
-          { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
-        ],
-        isActive: true
-      },
-      orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
-    }),
-    prisma.banner.findMany({
-      where: { isActive: true, type: 'hero' },
-      orderBy: { order: 'asc' },
-    }),
-  ])
+  let sareeBestsellers: any[] = []
+  let cocopeatProducts: any[] = []
+  let banners: any[] = []
+
+  try {
+    const results = await Promise.all([
+      prisma.product.findMany({
+        where: {
+          OR: [
+            { category: { in: ['clothes', 'saree', 'Clothes', 'Saree', 'CLOTHES', 'SAREE'] } },
+            { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti', 'silk', 'cotton', 'designer', 'linen', 'pattu', 'dhoti', 'veshti', 'trouser', 'chinos'] } }
+          ],
+          isActive: true
+        },
+        orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
+      }),
+      prisma.product.findMany({
+        where: {
+          OR: [
+            { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat', 'coconut', 'Coconut', 'COCONUT'] } },
+            { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
+          ],
+          isActive: true
+        },
+        orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
+      }),
+      prisma.banner.findMany({
+        where: { isActive: true, type: 'hero' },
+        orderBy: { order: 'asc' },
+      }),
+    ])
+    sareeBestsellers = results[0]
+    cocopeatProducts = results[1]
+    banners = results[2]
+  } catch (dbErr) {
+    console.error('HomePage: Database query fallback triggered:', dbErr)
+  }
 
   const expandVariants = (products: any[]) => {
     const expanded = []
@@ -49,16 +59,18 @@ export default async function HomePage() {
       expanded.push({ ...p, variants: [] })
       
       // Push any additional variations as separate products
-      if (p.variants && p.variants.length > 0) {
+      if (p.variants && Array.isArray(p.variants) && p.variants.length > 0) {
         for (const v of p.variants) {
+          if (!v) continue
+          const variantName = v.label || v.color || v.packSize || 'Option'
           expanded.push({
             ...p,
-            title: `${p.title} - ${v.label || v.color || v.packSize}`,
+            title: `${p.title} - ${variantName}`,
             price: v.price || p.price,
             mrp: v.mrp || p.mrp,
             stock: v.stock !== undefined ? v.stock : p.stock,
             images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
-            slug: `${p.slug}?v=${encodeURIComponent(v.label || v.color || v.packSize || '')}`,
+            slug: `${p.slug}?v=${encodeURIComponent(variantName)}`,
             variants: [],
           })
         }

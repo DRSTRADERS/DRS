@@ -26,20 +26,25 @@ export default function CheckoutPage() {
 
   const subtotal = getSubtotal()
   const total = getTotal()
-  const shippingFee = shippingMethod === 'express' ? 149 : (total >= 999 ? 0 : 79)
+  const shippingFee = shippingMethod === 'express' ? 149 : (subtotal >= 999 ? 0 : 79)
   const finalTotal = total + shippingFee
   const [isClient, setIsClient] = useState(false)
 
   useEffect(() => { 
     setIsClient(true)
-    if (items.length === 0 && isClient) router.push('/cart') 
-    if (items.length > 0) {
+  }, [])
+
+  useEffect(() => {
+    if (!isClient) return
+    if (items.length === 0) {
+      router.push('/cart')
+    } else {
       trackInitiateCheckout({
         value: finalTotal,
         num_items: items.length,
       })
     }
-  }, [items, router, isClient, finalTotal])
+  }, [items.length, isClient, router, finalTotal])
 
   if (!isClient) return null
 
@@ -143,8 +148,8 @@ export default function CheckoutPage() {
       rzp.open()
     } catch (err: any) { 
       alert(err?.message || 'Something went wrong processing your order. Please try again.') 
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   return (

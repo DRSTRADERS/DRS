@@ -392,7 +392,7 @@ export default function Header() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="sm:hidden overflow-hidden pb-3"
+                className="md:hidden overflow-hidden pb-3"
               >
                 <form onSubmit={handleSearchSubmit} className="relative">
                   <Search className="w-4 h-4 text-purple-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

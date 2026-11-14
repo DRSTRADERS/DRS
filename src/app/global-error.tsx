@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import Link from 'next/link';
 
 export default function RootGlobalError({
   error,
@@ -32,12 +31,12 @@ export default function RootGlobalError({
             >
               Reload Page
             </button>
-            <Link
+            <a
               href="/"
               className="px-5 py-2.5 rounded-lg bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition"
             >
               Return Home
-            </Link>
+            </a>
           </div>
         </div>
       </body>

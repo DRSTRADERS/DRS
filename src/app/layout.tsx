@@ -136,6 +136,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     }
   }
 
+  // Sanitize Google Analytics ID to prevent script injection
+  const safeGaId = /^[A-Za-z0-9_-]+$/.test(gaMeasurementId) ? gaMeasurementId : ''
+
   const jsonLdStore = {
     '@context': 'https://schema.org',
     '@type': 'Store',
@@ -237,21 +240,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebsite) }}
         />
-        {gaMeasurementId && (
+        {safeGaId && (
           <>
-            <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`} />
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${safeGaId}`} />
             <script
               dangerouslySetInnerHTML={{
                 __html: `window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${gaMeasurementId}');`,
+                gtag('config', '${safeGaId}');`,
               }}
             />
           </>
         )}
       </head>
-      <body className={`${inter.variable} ${playfair.variable} font-sans antialiased text-stone-900 overflow-x-hidden bg-[#FAF9F6] min-h-screen selection:bg-amber-100 selection:text-stone-950 relative`}>
+      <body className="font-sans antialiased text-stone-900 overflow-x-hidden bg-[#FAF9F6] min-h-screen selection:bg-amber-100 selection:text-stone-950 relative">
         <AnimatedBackground />
         <FacebookPixel />
         <SessionProvider>

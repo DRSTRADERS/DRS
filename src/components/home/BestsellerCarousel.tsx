@@ -37,7 +37,7 @@ export default function BestsellerCarousel({ title, products, theme }: Props) {
         window.removeEventListener('resize', checkScroll)
       }
     }
-  }, [products])
+  }, [products?.length, theme])
 
   const scroll = (dir: 'left' | 'right') => {
     if (scrollRef.current) {

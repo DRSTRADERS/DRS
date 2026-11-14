@@ -132,7 +132,7 @@ export const STORE_PHONE = '+91 6374966736'
 export const STORE_WHATSAPP = '916374966736'
 export const STORE_EMAIL = 'drstraders07@gmail.com'
 export const STORE_LOCATION = 'Salem, Tamil Nadu, India'
-export const STORE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.in'
+export const STORE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in'
 
 /**
  * Normalizes any variation of clothes subcategory (e.g. "silk", "cotton", "Saree", "shirts")

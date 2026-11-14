@@ -9,7 +9,6 @@ const nextConfig = {
     },
   },
   images: {
-    domains: ['images.unsplash.com', 'via.placeholder.com', 'localhost'],
     remotePatterns: [
       { protocol: 'https', hostname: '**' },
       { protocol: 'http', hostname: '**' },
@@ -21,7 +20,6 @@ const nextConfig = {
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
   compress: true,
-  swcMinify: true,
   poweredByHeader: false,
   async headers() {
     return [

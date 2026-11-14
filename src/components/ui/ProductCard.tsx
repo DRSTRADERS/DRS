@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { Star, ShoppingBag, Heart, Check, ArrowRight } from 'lucide-react'
 import { Product } from '@/types'
@@ -17,6 +17,13 @@ export default function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCartStore()
   const [isWishlisted, setIsWishlisted] = useState(false)
   const [addedToCart, setAddedToCart] = useState(false)
+  const timerRef = useRef<NodeJS.Timeout | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
+  }, [])
 
   const images = parseJSON<string[]>(product.images, [])
   const variants = parseJSON<any[]>(product.variants, [])
@@ -49,7 +56,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       currency: 'INR',
     })
     setAddedToCart(true)
-    setTimeout(() => setAddedToCart(false), 2000)
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => setAddedToCart(false), 2000)
   }
 
   return (
@@ -145,8 +153,8 @@ export default function ProductCard({ product }: ProductCardProps) {
                 </span>
               </>
             ) : (
-              <span className="text-[10px] sm:text-[11px] font-medium text-stone-400">
-                ★ 5.0 (Salem Direct)
+              <span className="text-[10px] sm:text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">
+                Direct from Salem
               </span>
             )}
           </div>
@@ -161,9 +169,9 @@ export default function ProductCard({ product }: ProductCardProps) {
                 {formatPrice(product.mrp)}
               </span>
             )}
-            {discount > 0 && (
+            {discount > 0 && product.mrp && (
               <span className="text-[10px] sm:text-[11px] font-semibold text-emerald-700">
-                Save {formatPrice(product.mrp! - product.price)}
+                Save {formatPrice(product.mrp - product.price)}
               </span>
             )}
           </div>

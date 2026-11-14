@@ -22,7 +22,7 @@ export default function CartPage() {
 
   const subtotal = getSubtotal()
   const total = getTotal()
-  const shippingFee = total >= 999 ? 0 : 79
+  const shippingFee = subtotal >= 999 ? 0 : 79
   const finalTotal = total + shippingFee
 
   const applyCouponCode = async () => {

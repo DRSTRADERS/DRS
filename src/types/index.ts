@@ -27,11 +27,18 @@ export interface Product {
 }
 
 export interface Variant {
+  label?: string
   color?: string
   pattern?: string
   packSize?: string
   grade?: string
-  [key: string]: string | undefined
+  price?: number
+  mrp?: number
+  stock?: number
+  images?: string[]
+  image?: string
+  isBase?: boolean
+  [key: string]: any
 }
 
 export interface CartItem {
