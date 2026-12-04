@@ -60,38 +60,49 @@ export default async function ClothesPage({ searchParams }: { searchParams: Reco
   const subParam = searchParams?.subcategory
   const activeSub = normalizeClothesSubcategory(subParam)
 
-  const [products, clothesBanner] = await Promise.all([
-    prisma.product.findMany({
-      where: baseCategoryWhere,
-      orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }]
-    }),
-    prisma.banner.findFirst({
-      where: {
-        isActive: true,
-        OR: [
-          { type: 'clothes' },
-          { type: 'saree' },
-          { type: 'category' }
-        ]
-      },
-      orderBy: { updatedAt: 'desc' }
-    })
-  ])
+  let products: any[] = []
+  let clothesBanner: any = null
+
+  try {
+    const res = await Promise.all([
+      prisma.product.findMany({
+        where: baseCategoryWhere,
+        orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }]
+      }),
+      prisma.banner.findFirst({
+        where: {
+          isActive: true,
+          OR: [
+            { type: 'clothes' },
+            { type: 'saree' },
+            { type: 'category' }
+          ]
+        },
+        orderBy: { updatedAt: 'desc' }
+      })
+    ])
+    products = res[0]
+    clothesBanner = res[1]
+  } catch (dbErr) {
+    console.error('ClothesPage: DB fallback triggered:', dbErr)
+  }
 
   const expandVariants = (items: any[]) => {
     const expanded = []
     for (const p of items) {
       expanded.push({ ...p, variants: [] })
-      if (p.variants && p.variants.length > 0) {
+      if (p.variants && Array.isArray(p.variants) && p.variants.length > 0) {
         for (const v of p.variants) {
+          if (!v) continue
+          const variantName = v.label || v.color || v.packSize || 'Option'
           expanded.push({
             ...p,
-            title: `${p.title} - ${v.label || v.color || v.packSize}`,
+            title: `${p.title} - ${variantName}`,
             price: v.price || p.price,
             mrp: v.mrp || p.mrp,
             stock: v.stock !== undefined ? v.stock : p.stock,
             images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
-            slug: `${p.slug}?v=${encodeURIComponent(v.label || v.color || v.packSize || '')}`,
+            slug: `${p.slug}?v=${encodeURIComponent(variantName)}`,
             variants: [],
           })
         }

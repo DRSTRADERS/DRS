@@ -64,7 +64,7 @@ export default function CheckoutPage() {
         customerName: contact.name, customerPhone: contact.phone, customerEmail: contact.email,
         shippingAddr: { ...shipping, name: contact.name, phone: contact.phone },
         items: items.map(i => ({ productId: i.productId, title: i.title, image: i.image, variant: i.variant ? JSON.stringify(i.variant) : null, price: i.price, quantity: i.quantity, total: i.price * i.quantity })),
-        subtotal, shippingFee, discount, total: finalTotal, couponCode, paymentMode, gstInvoice, gstNumber,
+        subtotal, shippingFee, shippingMethod, discount, total: finalTotal, couponCode, paymentMode, gstInvoice, gstNumber,
       }
       const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderData) })
       const data = await res.json()

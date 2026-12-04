@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { sendOtpEmail, isEmailConfigured } from '@/lib/email'
+import { sendOtpEmail } from '@/lib/email'
 import { sendOtpSms } from '@/lib/sms'
 import { sendWhatsAppText } from '@/lib/whatsapp'
+import { OWNER_EMAILS } from '@/lib/auth'
 import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
 import { getAuthSecret } from '@/lib/authSecret'
@@ -13,12 +14,13 @@ const otpRateLimitMap = new Map<string, { count: number; firstAttempt: number }>
 
 function checkRateLimit(key: string): boolean {
   const now = Date.now()
-  const record = otpRateLimitMap.get(key)
-  if (!record) {
-    otpRateLimitMap.set(key, { count: 1, firstAttempt: now })
-    return true
+  if (otpRateLimitMap.size > 500) {
+    Array.from(otpRateLimitMap.entries()).forEach(([k, v]) => {
+      if (now - v.firstAttempt > 10 * 60 * 1000) otpRateLimitMap.delete(k)
+    })
   }
-  if (now - record.firstAttempt > 10 * 60 * 1000) {
+  const record = otpRateLimitMap.get(key)
+  if (!record || now - record.firstAttempt > 10 * 60 * 1000) {
     otpRateLimitMap.set(key, { count: 1, firstAttempt: now })
     return true
   }
@@ -29,109 +31,144 @@ function checkRateLimit(key: string): boolean {
   return true
 }
 
+function isOwnerInput(raw: string, cleanPhone: string): boolean {
+  const lower = raw.trim().toLowerCase()
+  return (
+    OWNER_EMAILS.includes(lower) ||
+    (cleanPhone.length >= 10 && cleanPhone.slice(-10) === '6374966736')
+  )
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json()
+    const body = await req.json().catch(() => ({}))
     const { identifier } = body
 
-    if (!identifier || typeof identifier !== 'string') {
+    if (!identifier || typeof identifier !== 'string' || !identifier.trim()) {
       return NextResponse.json({ error: 'Please enter your registered email or phone number' }, { status: 400 })
     }
 
-    const cleanIdentifier = identifier.trim().toLowerCase()
-    if (!checkRateLimit(cleanIdentifier)) {
-      return NextResponse.json({ 
-        error: 'Too many OTP requests. Please wait a few minutes before trying again.' 
-      }, { status: 429 })
-    }
-    const isEmail = cleanIdentifier.includes('@')
+    const rawIdentifier = identifier.trim()
+    const cleanIdentifier = rawIdentifier.toLowerCase()
     const cleanPhone = cleanIdentifier.replace(/[^0-9]/g, '')
+    const phone10 = cleanPhone.length >= 10 ? cleanPhone.slice(-10) : cleanPhone
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
 
-    // Find user by email or phone
+    if (!checkRateLimit(`ip:${clientIp}`) || !checkRateLimit(`id:${cleanIdentifier}`)) {
+      return NextResponse.json(
+        { error: 'Too many OTP requests. Please wait 10 minutes before trying again.' },
+        { status: 429 }
+      )
+    }
+
+    const isEmail = cleanIdentifier.includes('@')
+    const isOwner = isOwnerInput(rawIdentifier, cleanPhone)
+
+    const searchCriteria: any[] = [
+      { email: rawIdentifier },
+      { email: cleanIdentifier },
+    ]
+
+    if (cleanPhone) {
+      searchCriteria.push(
+        { phone: cleanPhone },
+        { phone: phone10 },
+        { phone: `+91${phone10}` },
+        { phone: `91${phone10}` },
+        { email: cleanPhone },
+        { email: `phone_${cleanPhone}@drstraders.local` },
+        { email: `phone_${phone10}@drstraders.local` }
+      )
+    }
+
+    if (isOwner) {
+      searchCriteria.push(
+        { email: 'drstraders07@gmail.com' },
+        { email: 'admin@drstraders.com' },
+        { email: 'rameshganesan338@gmail.com' },
+        { phone: '6374966736' }
+      )
+    }
+
     const user = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { email: cleanIdentifier },
-          ...(cleanPhone ? [
-            { phone: cleanPhone },
-            { phone: cleanPhone.slice(-10) },
-            { email: cleanPhone },
-            { email: `phone_${cleanPhone}@drstraders.local` },
-            { email: `phone_${cleanPhone.slice(-10)}@drstraders.local` },
-          ] : [])
-        ]
-      }
+      where: { OR: searchCriteria },
     })
 
     if (!user) {
-      return NextResponse.json({ error: 'No account found with this email or mobile number.' }, { status: 404 })
+      return NextResponse.json(
+        { error: 'No account found with this email or mobile number.' },
+        { status: 404 }
+      )
     }
 
-    // Generate secure 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString()
+    // Generate cryptographically secure 6-digit OTP
+    const otp = crypto.randomInt(100000, 1000000).toString()
     const otpHash = await bcrypt.hash(otp, 8)
     const expiresAt = Date.now() + 10 * 60 * 1000 // 10 minutes
+    // Password fingerprint ensures one-time use (token becomes invalid immediately after password changes)
+    const pwdFp = crypto.createHash('sha256').update(user.password).digest('hex').slice(0, 16)
 
-    // Create cryptographically signed token
-    const payload = `${user.id}|${user.email}|${otpHash}|${expiresAt}`
-    const signature = crypto.createHmac('sha256', authSecret).update(payload).digest('hex')
-    const resetToken = Buffer.from(`${payload}|${signature}`).toString('base64url')
+    const payloadJson = JSON.stringify({
+      uid: user.id,
+      oh: otpHash,
+      exp: expiresAt,
+      fp: pwdFp,
+    })
+    const payloadB64 = Buffer.from(payloadJson, 'utf8').toString('base64url')
+    const signature = crypto.createHmac('sha256', authSecret).update(payloadB64).digest('hex')
+    const resetToken = `${payloadB64}.${signature}`
 
     // Mask identifier for user display
     let masked = ''
-    const userHasRealEmail = user.email && !user.email.endsWith('@drstraders.local')
-    const userPhone = user.phone || (cleanPhone ? cleanPhone.slice(-10) : null)
+    const userHasRealEmail = Boolean(user.email && !user.email.endsWith('@drstraders.local'))
+    const userPhone = user.phone || (phone10.length === 10 ? phone10 : null)
 
     if (isEmail || userHasRealEmail) {
       const emailToMask = userHasRealEmail ? user.email : cleanIdentifier
       const [name, domain] = emailToMask.split('@')
       masked = `${name.slice(0, 2)}***@${domain || 'mail.com'}`
     } else {
-      const p = userPhone || cleanPhone
+      const p = userPhone || phone10 || '******'
       masked = `+91 ${p.slice(0, 2)}******${p.slice(-2)}`
     }
 
-    // =========================================================================
-    // Real Delivery Execution: Email, SMS, and WhatsApp
-    // =========================================================================
+    // Real Delivery Execution: Email, SMS, and WhatsApp (never treat simulation as live delivery!)
     let emailDelivered = false
     let smsDelivered = false
     let waDelivered = false
     let deliveryNotice = ''
 
-    // 1. Send Email if user has a real email address
     if (userHasRealEmail) {
       const emailRes = await sendOtpEmail({
         to: user.email,
         otp,
         customerName: user.name || undefined,
       })
-      if (emailRes.success) {
+      if (emailRes.success && !emailRes.simulated) {
         emailDelivered = true
         deliveryNotice = `Verification OTP sent to your email: ${masked}`
-      } else {
-        console.warn('[Delivery] Email sending notice:', emailRes.error)
+      } else if (emailRes.error) {
+        console.warn('[OTP Delivery] Email notice:', emailRes.error)
       }
     }
 
-    // 2. Send SMS / WhatsApp if user has a phone number
     if (userPhone) {
-      // Try SMS
       const smsRes = await sendOtpSms({
         phone: userPhone,
         otp,
       })
-      if (smsRes.success) {
+      if (smsRes.success && !smsRes.simulated) {
         smsDelivered = true
-        deliveryNotice = `Verification OTP sent via SMS to ${masked}`
+        deliveryNotice = deliveryNotice
+          ? `${deliveryNotice} and via SMS`
+          : `Verification OTP sent via SMS to ${masked}`
       }
 
-      // Try WhatsApp Cloud API
       const waRes = await sendWhatsAppText({
         to: userPhone,
         body: `🔐 *DRS TRADERS Security Verification*\n\nYour password reset OTP code is: *${otp}*\n\n⏳ Valid for 10 minutes. Please do not share this code with anyone.\n\n_DRS TRADERS | Salem, Tamil Nadu_`,
       })
-      if (waRes.success) {
+      if (waRes.success && !waRes.simulated) {
         waDelivered = true
         if (!deliveryNotice) {
           deliveryNotice = `Verification OTP sent to your WhatsApp at ${masked}`
@@ -139,11 +176,10 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Fallback notice if neither live gateway was active
     const isLiveDelivered = emailDelivered || smsDelivered || waDelivered
 
-    if (!deliveryNotice) {
-      deliveryNotice = `OTP generated for ${masked}.`
+    if (!isLiveDelivered) {
+      deliveryNotice = `Automated Email/SMS gateways are not configured yet. Please verify via official WhatsApp Support (+91 6374966736) or configure Gmail/Fast2SMS keys in Admin > Settings.`
     }
 
     return NextResponse.json({
@@ -156,7 +192,9 @@ export async function POST(req: NextRequest) {
       emailDelivered,
       smsDelivered,
       waDelivered,
-      whatsappSupportUrl: `https://wa.me/916374966736?text=Hi%20DRS%20TRADERS%2C%20please%20send%20my%20password%20reset%20code%20for%20account%20${encodeURIComponent(user.email || cleanIdentifier)}`,
+      whatsappSupportUrl: `https://wa.me/916374966736?text=${encodeURIComponent(
+        `Hi DRS TRADERS, I need help resetting my password for account: ${masked}`
+      )}`,
     })
   } catch (error: any) {
     console.error('send-otp error:', error)

@@ -2,6 +2,7 @@ import { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import GoogleProvider from 'next-auth/providers/google'
 import bcrypt from 'bcryptjs'
+import crypto from 'crypto'
 import { prisma } from './prisma'
 import { getAuthSecret } from './authSecret'
 
@@ -88,12 +89,10 @@ const providers: any[] = [
         throw new Error(`Account temporarily locked due to multiple failed login attempts. Please try again in ${lockCheck.remainingMinutes} minutes.`)
       }
 
-      // 1. Build search criteria
+      // 1. Build search criteria strictly on unique identifiers (email or phone — never non-unique display name)
       const searchCriteria: any[] = [
         { email: rawInput },
         { email: lowerInput },
-        { name: rawInput },
-        { name: lowerInput },
       ]
 
       if (cleanPhone) {
@@ -123,25 +122,30 @@ const providers: any[] = [
         }
       })
       
-      // Auto-provision non-existing customer if valid email or mobile is entered
+      // Auto-provision non-existing customer only for valid email or 10-digit phone (never owner accounts)
       if (!user) {
-        // Disallow auto-provisioning owner accounts through login
         if (isOwner) {
+          recordFailedLogin(rawInput)
           return null
         }
 
-        const isEmail = rawInput.includes('@')
-        const isPhone = cleanPhone.length >= 10
-        if (!isEmail && !isPhone) {
+        const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lowerInput)
+        const isValidPhone = /^[6-9]\d{9}$/.test(phone10) || cleanPhone.length >= 10
+        if (!isValidEmail && !isValidPhone) {
           return null
         }
 
-        const userEmail = isEmail 
-          ? lowerInput 
-          : (cleanPhone ? `phone_${cleanPhone.slice(-10)}@drstraders.local` : `user_${Date.now()}@drstraders.local`)
-        const userPhone = isPhone ? cleanPhone.slice(-10) : (cleanPhone || null)
-        const userName = isEmail ? rawInput.split('@')[0] : (cleanPhone ? `Customer ${cleanPhone.slice(-10)}` : rawInput)
-        const hashedPassword = await bcrypt.hash(credentials.password.trim(), 12)
+        const rawPwd = (credentials.password || '').trim()
+        if (rawPwd.length < 6) {
+          throw new Error('Password must be at least 6 characters long.')
+        }
+
+        const userEmail = isValidEmail
+          ? lowerInput
+          : `phone_${phone10}@drstraders.local`
+        const userPhone = isValidPhone ? phone10 : null
+        const userName = isValidEmail ? rawInput.split('@')[0] : `Customer ${phone10}`
+        const hashedPassword = await bcrypt.hash(rawPwd, 12)
         
         user = await prisma.user.create({
           data: {
@@ -219,7 +223,7 @@ export const authOptions: NextAuthOptions = {
           where: { email: user.email as string }
         })
         if (!existingUser) {
-          const randomPassword = await bcrypt.hash(Math.random().toString(36).slice(-10), 10)
+          const randomPassword = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12)
           const newUser = await prisma.user.create({
             data: {
               email: user.email as string,

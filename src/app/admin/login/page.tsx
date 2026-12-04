@@ -1,38 +1,232 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Loader2, Lock, Mail, Eye, EyeOff, ArrowLeft, ShieldCheck } from 'lucide-react'
+import {
+  Loader2,
+  Lock,
+  Mail,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  ShieldCheck,
+  KeyRound,
+  Send,
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle,
+  MessageCircle,
+  Phone,
+  Check,
+} from 'lucide-react'
+
+type AdminAuthMode = 'login' | 'forgot-step1' | 'forgot-step2' | 'forgot-success'
 
 export default function AdminLoginPage() {
+  const [mode, setMode] = useState<AdminAuthMode>('login')
+
+  // Login state
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const router = useRouter()
+
+  // OTP Forgot Password state
+  const [forgotIdentifier, setForgotIdentifier] = useState('')
+  const [forgotLoading, setForgotLoading] = useState(false)
+  const [forgotError, setForgotError] = useState<string | null>(null)
+  const [resetToken, setResetToken] = useState('')
+  const [maskedTarget, setMaskedTarget] = useState('')
+  const [deliveryInfo, setDeliveryInfo] = useState<{
+    message?: string
+    isLiveDelivered?: boolean
+    emailDelivered?: boolean
+    smsDelivered?: boolean
+    waDelivered?: boolean
+    whatsappSupportUrl?: string
+  } | null>(null)
+
+  const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
+  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([])
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showNewPassword, setShowNewPassword] = useState(false)
+  const [resetLoading, setResetLoading] = useState(false)
+  const [resendTimer, setResendTimer] = useState(30)
+  const [canResend, setCanResend] = useState(false)
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout
+    if (mode === 'forgot-step2' && resendTimer > 0) {
+      interval = setInterval(() => {
+        setResendTimer((prev) => prev - 1)
+      }, 1000)
+    } else if (resendTimer === 0) {
+      setCanResend(true)
+    }
+    return () => clearInterval(interval)
+  }, [mode, resendTimer])
+
+  const switchMode = (nextMode: AdminAuthMode) => {
+    setError('')
+    setForgotError(null)
+    setMode(nextMode)
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError('')
-    const result = await signIn('credentials', { 
-      email: email.trim(), 
-      password, 
-      redirect: false 
+
+    const result = await signIn('credentials', {
+      email: email.trim(),
+      password,
+      redirect: false,
     })
+
     if (result?.error) {
-      setError('Invalid admin credentials. Please verify your email/phone and password.')
+      const msg =
+        result.error !== 'CredentialsSignin'
+          ? result.error
+          : 'Invalid admin credentials. Please verify your email/phone and password.'
+      setError(msg)
       setLoading(false)
-    } else {
-      window.location.href = '/admin'
+      return
+    }
+
+    // Verify user actually holds admin role before redirecting to /admin
+    try {
+      const sessionRes = await fetch('/api/auth/session')
+      const sessionData = await sessionRes.json()
+      if (sessionData?.user?.role !== 'admin') {
+        setError('This account does not have Administrator privileges. Please sign in at the Customer portal.')
+        setLoading(false)
+        return
+      }
+    } catch {
+      // Proceed to /admin; middleware enforces role check server-side
+    }
+
+    window.location.href = '/admin'
+  }
+
+  const handleRequestOtp = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    if (forgotLoading) return
+    if (!forgotIdentifier.trim()) {
+      setForgotError('Please enter your admin email address or mobile number.')
+      return
+    }
+
+    setForgotLoading(true)
+    setForgotError(null)
+
+    try {
+      const res = await fetch('/api/auth/forgot-password/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: forgotIdentifier.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to send OTP')
+
+      setResetToken(data.resetToken)
+      setMaskedTarget(data.maskedIdentifier)
+      setDeliveryInfo({
+        message: data.message,
+        isLiveDelivered: data.isLiveDelivered,
+        emailDelivered: data.emailDelivered,
+        smsDelivered: data.smsDelivered,
+        waDelivered: data.waDelivered,
+        whatsappSupportUrl: data.whatsappSupportUrl,
+      })
+      setResendTimer(30)
+      setCanResend(false)
+      setOtpDigits(['', '', '', '', '', ''])
+      setMode('forgot-step2')
+
+      setTimeout(() => {
+        otpInputRefs.current[0]?.focus()
+      }, 150)
+    } catch (err: any) {
+      setForgotError(err.message || 'Unable to send OTP. Please try again.')
+    } finally {
+      setForgotLoading(false)
     }
   }
 
+  const handleOtpChange = (index: number, value: string) => {
+    if (!/^\d*$/.test(value)) return
+    const next = [...otpDigits]
+    next[index] = value.slice(-1)
+    setOtpDigits(next)
+    if (value && index < 5) otpInputRefs.current[index + 1]?.focus()
+  }
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
+      otpInputRefs.current[index - 1]?.focus()
+    }
+  }
+
+  const handleOtpPaste = (e: React.ClipboardEvent) => {
+    e.preventDefault()
+    const pasted = e.clipboardData.getData('text').trim()
+    if (/^\d{6}$/.test(pasted)) {
+      setOtpDigits(pasted.split(''))
+      otpInputRefs.current[5]?.focus()
+    }
+  }
+
+  const handleVerifyAndReset = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setForgotError(null)
+    const otpCode = otpDigits.join('')
+    if (otpCode.length !== 6) {
+      setForgotError('Please enter all 6 digits of the OTP code.')
+      return
+    }
+    if (newPassword.length < 6) {
+      setForgotError('Password must be at least 6 characters long.')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setForgotError('Passwords do not match. Please verify.')
+      return
+    }
+
+    setResetLoading(true)
+    try {
+      const res = await fetch('/api/auth/forgot-password/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resetToken,
+          otp: otpCode,
+          newPassword,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to reset password')
+
+      setEmail(forgotIdentifier.trim())
+      setPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      setMode('forgot-success')
+    } catch (err: any) {
+      setForgotError(err.message || 'Verification failed. Please check OTP and try again.')
+    } finally {
+      setResetLoading(false)
+    }
+  }
+
+  const isOtpComplete = otpDigits.every((d) => d.length === 1)
+
   return (
-    <div className="min-h-screen bg-[#0C0817] flex items-center justify-center px-4 relative overflow-hidden">
+    <div className="min-h-screen bg-[#0C0817] flex items-center justify-center px-4 py-8 relative overflow-hidden">
       {/* Ambient background glows */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-900/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -40,14 +234,14 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md relative z-10">
         <div className="bg-stone-900/80 backdrop-blur-2xl border border-stone-800 rounded-3xl p-8 sm:p-10 shadow-2xl">
           {/* Header & Logo */}
-          <div className="text-center mb-8">
+          <div className="text-center mb-7">
             <Link href="/" className="inline-block group mb-4">
               <div className="w-20 h-20 mx-auto rounded-2xl bg-black border-2 border-amber-500/40 p-1 flex items-center justify-center shadow-lg group-hover:scale-105 group-hover:border-amber-400 transition-all">
-                <Image 
-                  src="/logo.jpg" 
-                  alt="DRS TRADERS" 
-                  width={72} 
-                  height={72} 
+                <Image
+                  src="/logo.jpg"
+                  alt="DRS TRADERS"
+                  width={72}
+                  height={72}
                   className="w-full h-full object-contain rounded-xl"
                   priority
                 />
@@ -59,81 +253,332 @@ export default function AdminLoginPage() {
             <div className="flex items-center justify-center gap-1.5 mt-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
               <p className="text-amber-400/90 text-xs font-semibold uppercase tracking-wider">
-                Admin Control Portal
+                {mode === 'login' ? 'Admin Control Portal' : 'Admin OTP Password Reset'}
               </p>
             </div>
             <p className="text-stone-400 text-xs mt-1">
-              Authorized management access for store administration
+              {mode === 'login'
+                ? 'Authorized management access for store administration'
+                : 'Verify your identity via 6-digit OTP'}
             </p>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-stone-300 uppercase tracking-wider mb-2">
-                Email or Mobile Number
-              </label>
-              <div className="relative">
-                <input 
-                  type="text" 
-                  placeholder="admin@drstraders.com or 6374966736" 
-                  value={email} 
-                  onChange={e => setEmail(e.target.value)} 
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck="false"
-                  required 
-                  className="w-full pl-10 pr-4 py-3 bg-stone-950/70 border border-stone-800 rounded-xl text-white placeholder-stone-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all" 
-                />
-                <Mail className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          {/* MODE 1: ADMIN LOGIN */}
+          {mode === 'login' && (
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-stone-300 uppercase tracking-wider mb-2">
+                  Email or Mobile Number
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="admin@drstraders.com or 6374966736"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck="false"
+                    required
+                    className="w-full pl-10 pr-4 py-3 bg-stone-950/70 border border-stone-800 rounded-xl text-white placeholder-stone-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all"
+                  />
+                  <Mail className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-xs font-medium text-stone-300 uppercase tracking-wider mb-2">
-                Password
-              </label>
-              <div className="relative">
-                <input 
-                  type={showPassword ? 'text' : 'password'} 
-                  placeholder="••••••••" 
-                  value={password} 
-                  onChange={e => setPassword(e.target.value)} 
-                  required 
-                  className="w-full pl-10 pr-10 py-3 bg-stone-950/70 border border-stone-800 rounded-xl text-white placeholder-stone-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all" 
-                />
-                <Lock className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-medium text-stone-300 uppercase tracking-wider">
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotIdentifier(email)
+                      switchMode('forgot-step1')
+                    }}
+                    className="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1 transition-colors"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" />
+                    <span>Forgot password / OTP?</span>
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="w-full pl-10 pr-10 py-3 bg-stone-950/70 border border-stone-800 rounded-xl text-white placeholder-stone-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all"
+                  />
+                  <Lock className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="p-1 text-stone-400 hover:text-white transition-colors absolute right-3 top-1/2 -translate-y-1/2"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div className="p-3 bg-red-950/40 border border-red-900/60 rounded-xl text-xs text-red-300 font-medium flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3.5 px-4 saree-gradient hover:opacity-95 text-white font-bold text-sm rounded-2xl transition-all shadow-lg shadow-fuchsia-600/30 hover:shadow-fuchsia-600/50 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-white" />
+                    <span>Verifying Credentials...</span>
+                  </>
+                ) : (
+                  <span>Access Admin Console</span>
+                )}
+              </button>
+            </form>
+          )}
+
+          {/* MODE 2: REQUEST OTP */}
+          {mode === 'forgot-step1' && (
+            <form onSubmit={handleRequestOtp} className="space-y-4">
+              <div className="flex items-center justify-between mb-1">
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="p-1 text-stone-400 hover:text-white transition-colors absolute right-3 top-1/2 -translate-y-1/2"
+                  onClick={() => switchMode('login')}
+                  className="text-xs text-stone-400 hover:text-white flex items-center gap-1"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
                 </button>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-semibold">
+                  Step 1 of 2
+                </span>
               </div>
-            </div>
 
-            {error && (
-              <div className="p-3 bg-red-950/40 border border-red-900/60 rounded-xl text-xs text-red-300 font-medium text-center">
-                {error}
-              </div>
-            )}
-
-            <button 
-              type="submit" 
-              disabled={loading} 
-              className="w-full py-3.5 px-4 saree-gradient hover:opacity-95 text-white font-bold text-sm rounded-2xl transition-all shadow-lg shadow-fuchsia-600/30 hover:shadow-fuchsia-600/50 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
-                  <span>Verifying Credentials...</span>
-                </>
-              ) : (
-                <span>Access Admin Console</span>
+              {forgotError && (
+                <div className="p-3 bg-red-950/40 border border-red-900/60 rounded-xl text-xs text-red-300 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                  <span>{forgotError}</span>
+                </div>
               )}
-            </button>
-          </form>
+
+              <div>
+                <label className="block text-xs font-medium text-stone-300 uppercase tracking-wider mb-2">
+                  Registered Admin Email or Mobile
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    required
+                    value={forgotIdentifier}
+                    onChange={(e) => setForgotIdentifier(e.target.value)}
+                    placeholder="drstraders07@gmail.com or 6374966736"
+                    className="w-full pl-10 pr-4 py-3 bg-stone-950/70 border border-stone-800 rounded-xl text-white placeholder-stone-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                  />
+                  {forgotIdentifier.includes('@') ? (
+                    <Mail className="w-4 h-4 text-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  ) : (
+                    <Phone className="w-4 h-4 text-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={forgotLoading}
+                className="w-full py-3.5 px-4 saree-gradient text-white font-bold text-sm rounded-2xl flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {forgotLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Sending OTP...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    <span>Send 6-Digit OTP</span>
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+
+          {/* MODE 3: VERIFY OTP & SET NEW PASSWORD */}
+          {mode === 'forgot-step2' && (
+            <form onSubmit={handleVerifyAndReset} className="space-y-4">
+              <div className="flex items-center justify-between mb-1">
+                <button
+                  type="button"
+                  onClick={() => switchMode('forgot-step1')}
+                  className="text-xs text-stone-400 hover:text-white flex items-center gap-1"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> Change Destination
+                </button>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-semibold">
+                  Step 2 of 2
+                </span>
+              </div>
+
+              {deliveryInfo?.isLiveDelivered ? (
+                <div className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/35 text-emerald-200 text-xs flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                  <span>{deliveryInfo.message}</span>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-xs space-y-2">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                    <span>
+                      {deliveryInfo?.message || `Live Email/SMS gateways are not active for ${maskedTarget}.`}
+                    </span>
+                  </div>
+                  {deliveryInfo?.whatsappSupportUrl && (
+                    <a
+                      href={deliveryInfo.whatsappSupportUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Verify via WhatsApp (+91 6374966736)</span>
+                    </a>
+                  )}
+                </div>
+              )}
+
+              {forgotError && (
+                <div className="p-3 bg-red-950/40 border border-red-900/60 rounded-xl text-xs text-red-300 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                  <span>{forgotError}</span>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-medium text-stone-300 uppercase tracking-wider mb-2 text-center">
+                  Enter 6-Digit OTP ({maskedTarget})
+                </label>
+                <div className="flex justify-between gap-2" onPaste={handleOtpPaste}>
+                  {otpDigits.map((digit, idx) => (
+                    <input
+                      key={idx}
+                      ref={(el) => {
+                        otpInputRefs.current[idx] = el
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      value={digit}
+                      onChange={(e) => handleOtpChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                      className={`w-11 h-12 text-center text-lg font-bold rounded-xl text-white border bg-stone-950/70 focus:outline-none focus:ring-2 focus:ring-amber-500 ${
+                        isOtpComplete ? 'border-emerald-500' : digit ? 'border-amber-500/70' : 'border-stone-700'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="text-center mt-2.5">
+                  {canResend ? (
+                    <button
+                      type="button"
+                      disabled={forgotLoading}
+                      onClick={() => handleRequestOtp()}
+                      className="text-xs text-amber-400 hover:text-amber-300 font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${forgotLoading ? 'animate-spin' : ''}`} />
+                      <span>{forgotLoading ? 'Resending...' : 'Resend OTP Code'}</span>
+                    </button>
+                  ) : (
+                    <span className="text-xs text-stone-500 font-mono">Resend code in {resendTimer}s</span>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-stone-300 uppercase tracking-wider mb-1.5">
+                  New Admin Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showNewPassword ? 'text' : 'password'}
+                    required
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    className="w-full pl-10 pr-10 py-3 bg-stone-950/70 border border-stone-800 rounded-xl text-white text-sm"
+                  />
+                  <Lock className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    className="p-1 text-stone-400 hover:text-white absolute right-3 top-1/2 -translate-y-1/2"
+                  >
+                    {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-stone-300 uppercase tracking-wider mb-1.5">
+                  Confirm New Password
+                </label>
+                <input
+                  type={showNewPassword ? 'text' : 'password'}
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-type password"
+                  className="w-full px-4 py-3 bg-stone-950/70 border border-stone-800 rounded-xl text-white text-sm"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={resetLoading}
+                className="w-full py-3.5 px-4 saree-gradient text-white font-bold text-sm rounded-2xl flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {resetLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Updating Password...</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>Verify OTP & Save Password</span>
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+
+          {/* MODE 4: SUCCESS */}
+          {mode === 'forgot-success' && (
+            <div className="text-center py-4 space-y-4">
+              <div className="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-7 h-7" />
+              </div>
+              <h2 className="text-lg font-bold text-white">Password Updated!</h2>
+              <p className="text-xs text-stone-400">
+                Your admin password has been securely updated. You can now access the Admin Console.
+              </p>
+              <button
+                type="button"
+                onClick={() => switchMode('login')}
+                className="w-full py-3.5 px-4 saree-gradient text-white font-bold text-sm rounded-2xl"
+              >
+                Sign In to Admin Console
+              </button>
+            </div>
+          )}
 
           {/* Footer Navigation */}
           <div className="mt-8 pt-6 border-t border-stone-800/80 flex items-center justify-between text-xs text-stone-400">

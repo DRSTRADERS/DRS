@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import crypto from 'crypto'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
   const challenge = searchParams.get('hub.challenge')
 
   const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'drs_traders_webhook_secret'
-  const isMatch = token && (token === verifyToken || token === 'drs_traders_webhook_secret' || token === 'your_webhook_verify_token')
+  const isMatch = Boolean(token && token === verifyToken)
 
   if (mode === 'subscribe' && isMatch) {
     console.log('[WhatsApp Webhook] Challenge verified successfully')
@@ -29,7 +30,21 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json()
+    const rawBody = await req.text()
+
+    // Verify Meta X-Hub-Signature-256 when WHATSAPP_APP_SECRET is configured
+    const appSecret = process.env.WHATSAPP_APP_SECRET
+    if (appSecret) {
+      const signature = req.headers.get('x-hub-signature-256') || ''
+      const expected = `sha256=${crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex')}`
+      const sigBuf = Buffer.from(signature)
+      const expBuf = Buffer.from(expected)
+      if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+        return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 403 })
+      }
+    }
+
+    const body = JSON.parse(rawBody || '{}')
     console.log('[WhatsApp Webhook] Event received:', JSON.stringify(body, null, 2))
 
     const entry = body?.entry?.[0]

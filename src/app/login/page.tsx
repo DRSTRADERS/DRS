@@ -88,7 +88,9 @@ const itemStaggerVariants = {
 function LoginFormContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('callbackUrl') || '/'
+  const rawCallbackUrl = searchParams.get('callbackUrl') || '/'
+  // Prevent Open Redirect attacks: allow only same-origin relative paths
+  const callbackUrl = rawCallbackUrl.startsWith('/') && !rawCallbackUrl.startsWith('//') ? rawCallbackUrl : '/'
 
   // Page mode: 'login' | 'forgot-step1' | 'forgot-step2' | 'forgot-success'
   const [mode, setMode] = useState<'login' | 'forgot-step1' | 'forgot-step2' | 'forgot-success'>('login')
@@ -146,6 +148,8 @@ function LoginFormContent() {
 
   // Navigation mode transitions
   const changeMode = (newMode: 'login' | 'forgot-step1' | 'forgot-step2' | 'forgot-success', direction: number) => {
+    setError('')
+    setForgotError(null)
     setSlideDirection(direction)
     setMode(newMode)
   }
@@ -177,7 +181,11 @@ function LoginFormContent() {
     })
 
     if (res?.error) {
-      setError('Invalid email/mobile or password. Please verify your credentials.')
+      const msg =
+        res.error !== 'CredentialsSignin'
+          ? res.error
+          : 'Invalid email/mobile or password. Please verify your credentials.'
+      setError(msg)
       setLoading(false)
     } else {
       // Check session to determine admin vs customer destination
@@ -221,6 +229,7 @@ function LoginFormContent() {
   // Request OTP handler
   const handleRequestOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
+    if (forgotLoading) return
     if (!forgotIdentifier.trim()) {
       setForgotError('Please enter your registered email address or mobile number.')
       return
@@ -903,10 +912,12 @@ function LoginFormContent() {
                           {canResend ? (
                             <button
                               type="button"
+                              disabled={forgotLoading}
                               onClick={() => handleRequestOtp()}
-                              className="text-xs text-fuchsia-400 hover:text-pink-300 font-semibold transition-colors flex items-center gap-1 mx-auto cursor-pointer"
+                              className="text-xs text-fuchsia-400 hover:text-pink-300 font-semibold transition-colors flex items-center gap-1 mx-auto cursor-pointer disabled:opacity-50"
                             >
-                              <RefreshCw className="w-3.5 h-3.5" /> Resend OTP Code
+                              <RefreshCw className={`w-3.5 h-3.5 ${forgotLoading ? 'animate-spin' : ''}`} />
+                              <span>{forgotLoading ? 'Sending OTP...' : 'Resend OTP Code'}</span>
                             </button>
                           ) : (
                             <span className="text-xs text-gray-500 font-mono">

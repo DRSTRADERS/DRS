@@ -40,7 +40,12 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     if (!product) {
       return NextResponse.json({ error: `Product not found (identifier: "${target}")` }, { status: 404 })
     }
-    return NextResponse.json({ product })
+    const isAdmin = await requireAdmin(req)
+    if (!isAdmin && !product.isActive) {
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+    }
+    const safeProduct = isAdmin ? product : (({ cost: _cost, ...rest }) => rest)(product)
+    return NextResponse.json({ product: safeProduct })
   } catch (error: any) {
     console.error('Error fetching product:', error)
     return NextResponse.json({ error: error.message || 'Failed to fetch product' }, { status: 500 })

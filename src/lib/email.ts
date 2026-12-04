@@ -1,6 +1,16 @@
 import nodemailer from 'nodemailer'
 import { prisma } from '@/lib/prisma'
 
+function escapeHtml(raw: any): string {
+  if (raw === null || raw === undefined) return ''
+  return String(raw)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+}
+
 export interface SendEmailParams {
   to: string
   subject: string
@@ -206,8 +216,8 @@ export async function sendOrderConfirmationEmail({
   const itemsHtml = items.map((item: any) => `
     <tr>
       <td style="padding: 12px 8px; border-bottom: 1px solid #f3f4f6; font-size: 13px; color: #111827;">
-        <strong>${item.title}</strong>
-        ${item.variant ? `<div style="font-size: 11px; color: #6b7280; margin-top: 2px;">Variant: ${typeof item.variant === 'string' ? item.variant : JSON.stringify(item.variant)}</div>` : ''}
+        <strong>${escapeHtml(item.title)}</strong>
+        ${item.variant ? `<div style="font-size: 11px; color: #6b7280; margin-top: 2px;">Variant: ${escapeHtml(typeof item.variant === 'string' ? item.variant : JSON.stringify(item.variant))}</div>` : ''}
       </td>
       <td style="padding: 12px 8px; border-bottom: 1px solid #f3f4f6; font-size: 13px; color: #374151; text-align: center;">
         x${item.quantity}
@@ -231,7 +241,7 @@ export async function sendOrderConfirmationEmail({
     
     <div style="padding: 28px 24px;">
       <p style="font-size: 15px; color: #1f2937; margin: 0 0 16px;">
-        Hello <strong>${name}</strong>,
+        Hello <strong>${escapeHtml(name)}</strong>,
       </p>
       <p style="font-size: 13px; color: #4b5563; line-height: 1.6; margin: 0 0 20px;">
         Thank you for shopping with <strong>DRS TRADERS</strong>! We are delighted to confirm that your order has been received and is now being carefully prepared by our team in Salem, Tamil Nadu.
@@ -298,10 +308,10 @@ export async function sendOrderConfirmationEmail({
       <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-bottom: 24px;">
         <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #6b7280; margin-bottom: 6px;">Delivery Address</div>
         <div style="font-size: 13px; color: #1f2937; line-height: 1.5;">
-          <strong>${shippingAddr.name || name}</strong><br>
-          ${shippingAddr.line1 || ''} ${shippingAddr.line2 || ''}<br>
-          ${shippingAddr.city || ''}, ${shippingAddr.state || ''} - <strong>${shippingAddr.pincode || ''}</strong><br>
-          📱 Phone: ${shippingAddr.phone || order.customerPhone}
+          <strong>${escapeHtml(shippingAddr.name || name)}</strong><br>
+          ${escapeHtml(shippingAddr.line1 || '')} ${escapeHtml(shippingAddr.line2 || '')}<br>
+          ${escapeHtml(shippingAddr.city || '')}, ${escapeHtml(shippingAddr.state || '')} - <strong>${escapeHtml(shippingAddr.pincode || '')}</strong><br>
+          📱 Phone: ${escapeHtml(shippingAddr.phone || order.customerPhone)}
         </div>
       </div>
 
@@ -347,7 +357,7 @@ export async function sendOwnerOrderAlertEmail({
     try { shippingAddr = JSON.parse(shippingAddr) } catch { shippingAddr = {} }
   }
 
-  const itemsList = items.map((i: any) => `• ${i.title} (x${i.quantity}) - ₹${i.price * i.quantity}`).join('<br>')
+  const itemsList = items.map((i: any) => `• ${escapeHtml(i.title)} (x${i.quantity}) - ₹${i.price * i.quantity}`).join('<br>')
 
   const html = `
 <!DOCTYPE html>
@@ -356,13 +366,13 @@ export async function sendOwnerOrderAlertEmail({
   <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e5e7eb;">
     <div style="background: #111827; padding: 24px; text-align: center; color: white;">
       <h2 style="margin: 0; color: #fbbf24; font-size: 20px;">🚨 NEW CUSTOMER ORDER</h2>
-      <p style="margin: 4px 0 0; font-size: 13px; color: #9ca3af;">Order Number: ${order.orderNumber}</p>
+      <p style="margin: 4px 0 0; font-size: 13px; color: #9ca3af;">Order Number: ${escapeHtml(order.orderNumber)}</p>
     </div>
     <div style="padding: 24px; font-size: 14px; color: #1f2937; line-height: 1.6;">
-      <p><strong>Customer Name:</strong> ${order.customerName}</p>
-      <p><strong>Phone:</strong> <a href="tel:${order.customerPhone}" style="color: #059669; font-weight: bold;">+91 ${order.customerPhone}</a> (<a href="https://wa.me/91${order.customerPhone.replace(/[^0-9]/g, '')}" style="color: #25d366;">WhatsApp Chat</a>)</p>
-      <p><strong>Email:</strong> ${order.customerEmail || 'Not provided'}</p>
-      <p><strong>Total Amount:</strong> <span style="font-size: 18px; font-weight: bold; color: #c026d3;">₹${(order.total || 0).toLocaleString('en-IN')}</span> (${(order.paymentMode || 'COD').toUpperCase()})</p>
+      <p><strong>Customer Name:</strong> ${escapeHtml(order.customerName)}</p>
+      <p><strong>Phone:</strong> <a href="tel:${escapeHtml(order.customerPhone)}" style="color: #059669; font-weight: bold;">+91 ${escapeHtml(order.customerPhone)}</a> (<a href="https://wa.me/91${escapeHtml((order.customerPhone || '').replace(/[^0-9]/g, ''))}" style="color: #25d366;">WhatsApp Chat</a>)</p>
+      <p><strong>Email:</strong> ${escapeHtml(order.customerEmail || 'Not provided')}</p>
+      <p><strong>Total Amount:</strong> <span style="font-size: 18px; font-weight: bold; color: #c026d3;">₹${(order.total || 0).toLocaleString('en-IN')}</span> (${escapeHtml((order.paymentMode || 'COD').toUpperCase())})</p>
       
       <div style="background: #f9fafb; padding: 14px; border-radius: 10px; margin: 16px 0;">
         <strong>Items:</strong><br>
@@ -371,7 +381,7 @@ export async function sendOwnerOrderAlertEmail({
 
       <div style="background: #f9fafb; padding: 14px; border-radius: 10px; margin: 16px 0;">
         <strong>Shipping Address:</strong><br>
-        ${shippingAddr.line1 || ''}, ${shippingAddr.city || ''}, ${shippingAddr.state || ''} - ${shippingAddr.pincode || ''}
+        ${escapeHtml(shippingAddr.line1 || '')}, ${escapeHtml(shippingAddr.city || '')}, ${escapeHtml(shippingAddr.state || '')} - ${escapeHtml(shippingAddr.pincode || '')}
       </div>
 
       <div style="text-align: center; margin-top: 24px;">
@@ -424,7 +434,7 @@ export async function sendOrderShippedEmail({
     
     <div style="padding: 28px 24px;">
       <p style="font-size: 15px; color: #1f2937; margin: 0 0 16px;">
-        Hello <strong>${name}</strong>,
+        Hello <strong>${escapeHtml(name)}</strong>,
       </p>
       <p style="font-size: 13px; color: #4b5563; line-height: 1.6; margin: 0 0 20px;">
         Great news! Your package for Order <strong>#${order.orderNumber}</strong> has been handed over to our courier partner and is en route to your delivery address.
@@ -545,13 +555,13 @@ export async function sendContactFormEmail({
       <p style="margin: 4px 0 0; font-size: 12px; color: #bfdbfe;">DRS TRADERS Lead Alert</p>
     </div>
     <div style="padding: 24px; font-size: 14px; color: #1f2937; line-height: 1.6;">
-      <p><strong>Name:</strong> ${name}</p>
-      <p><strong>Phone:</strong> <a href="tel:${phone}" style="color: #2563eb; font-weight: bold;">${phone}</a> (<a href="https://wa.me/91${phone.replace(/[^0-9]/g, '')}" style="color: #25d366;">WhatsApp</a>)</p>
-      ${email ? `<p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>` : ''}
+      <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+      <p><strong>Phone:</strong> <a href="tel:${escapeHtml(phone)}" style="color: #2563eb; font-weight: bold;">${escapeHtml(phone)}</a> (<a href="https://wa.me/91${escapeHtml(phone.replace(/[^0-9]/g, ''))}" style="color: #25d366;">WhatsApp</a>)</p>
+      ${email ? `<p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>` : ''}
       
       <div style="background: #f9fafb; border-left: 4px solid #2563eb; padding: 14px; border-radius: 4px; margin: 18px 0;">
         <strong style="display: block; font-size: 11px; text-transform: uppercase; color: #6b7280; margin-bottom: 4px;">Message:</strong>
-        "${message.replace(/\n/g, '<br>')}"
+        "${escapeHtml(message).replace(/\n/g, '<br>')}"
       </div>
     </div>
     <div style="background: #f9fafb; padding: 14px; text-align: center; font-size: 11px; color: #9ca3af; border-top: 1px solid #f3f4f6;">
@@ -580,7 +590,7 @@ export async function sendOtpEmail({
   to: string
   otp: string
   customerName?: string
-}): Promise<{ success: boolean; error?: string }> {
+}): Promise<{ success: boolean; messageId?: string; simulated?: boolean; error?: string }> {
   const html = `
 <!DOCTYPE html>
 <html>

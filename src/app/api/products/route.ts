@@ -76,7 +76,13 @@ export async function GET(req: NextRequest) {
   }
   if (featured === 'true') where.isFeatured = true
   if (bestseller === 'true') where.isBestseller = true
-  if (active !== 'false') where.isActive = true
+
+  const isAdmin = await requireAdmin(req)
+  if (isAdmin && active === 'false') {
+    where.isActive = false
+  } else if (!isAdmin || active !== 'false') {
+    where.isActive = true
+  }
 
   const [products, total] = await Promise.all([
     prisma.product.findMany({
@@ -88,7 +94,11 @@ export async function GET(req: NextRequest) {
     prisma.product.count({ where }),
   ])
 
-  return NextResponse.json({ products, total, page, limit })
+  const safeProducts = isAdmin
+    ? products
+    : products.map(({ cost: _cost, ...rest }) => rest)
+
+  return NextResponse.json({ products: safeProducts, total, page, limit })
 }
 
 export async function POST(req: NextRequest) {

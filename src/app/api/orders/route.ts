@@ -107,15 +107,40 @@ export async function POST(req: NextRequest) {
 
     // 1. Fetch site settings for verified shipping fees
     const settings = await prisma.siteSettings.findMany({
-      where: { key: { in: ['shipping_standard_fee', 'shipping_free_above', 'whatsapp_notifications_enabled', 'whatsapp_owner_number', 'shipping_standard_days'] } },
+      where: {
+        key: {
+          in: [
+            'shipping_standard_fee',
+            'shipping_express_fee',
+            'shipping_free_above',
+            'cod_enabled',
+            'whatsapp_notifications_enabled',
+            'whatsapp_owner_number',
+            'shipping_standard_days',
+          ],
+        },
+      },
     })
     const settingsMap = Object.fromEntries(settings.map(s => [s.key, s.value]))
     const standardFee = parseFloat(settingsMap.shipping_standard_fee || '79')
+    const expressFee = parseFloat(settingsMap.shipping_express_fee || '149')
     const freeAbove = parseFloat(settingsMap.shipping_free_above || '999')
+
+    if (body.paymentMode === 'cod' && settingsMap.cod_enabled === 'false') {
+      return NextResponse.json({ error: 'Cash on Delivery is currently disabled. Please pay online.' }, { status: 400 })
+    }
 
     // 2. Cryptographically / Server-side recalculate and verify all product prices
     let verifiedSubtotal = 0
-    const verifiedItems = []
+    const verifiedItems: Array<{
+      productId: string
+      title: string
+      image: string
+      variant: any
+      price: number
+      quantity: number
+      total: number
+    }> = []
 
     for (const clientItem of body.items) {
       const dbProduct = await prisma.product.findUnique({
@@ -132,16 +157,24 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: `Insufficient stock for "${dbProduct.title}"` }, { status: 400 })
       }
 
-      // Determine verified price (base product vs variant)
+      // Determine verified price & stock (base product vs variant)
       let verifiedPrice = dbProduct.price
       if (clientItem.variant) {
+        const parsedClientVar = typeof clientItem.variant === 'string'
+          ? parseJSON<any>(clientItem.variant, null)
+          : clientItem.variant
         const variants = parseJSON<any[]>(dbProduct.variants, [])
-        const matchedVariant = variants.find(v => 
+        const matchedVariant = variants.find(v =>
           JSON.stringify(v) === (typeof clientItem.variant === 'string' ? clientItem.variant : JSON.stringify(clientItem.variant)) ||
-          (v.label && (v.label === clientItem.variant.label || v.color === clientItem.variant.color))
+          (v.label && parsedClientVar && (v.label === parsedClientVar.label || v.color === parsedClientVar.color || v.packSize === parsedClientVar.packSize))
         )
-        if (matchedVariant && matchedVariant.price) {
-          verifiedPrice = matchedVariant.price
+        if (matchedVariant) {
+          if (matchedVariant.stock !== undefined && Number(matchedVariant.stock) < quantity) {
+            return NextResponse.json({ error: `Insufficient stock for selected option of "${dbProduct.title}"` }, { status: 400 })
+          }
+          if (matchedVariant.price) {
+            verifiedPrice = Number(matchedVariant.price)
+          }
         }
       }
 
@@ -159,22 +192,24 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    // 3. Server-side calculate shipping fee
-    const verifiedShippingFee = verifiedSubtotal >= freeAbove ? 0 : standardFee
+    // 3. Server-side calculate shipping fee (respects Express vs Standard)
+    const isExpress = body.shippingMethod === 'express'
+    const verifiedShippingFee = isExpress ? expressFee : (verifiedSubtotal >= freeAbove ? 0 : standardFee)
 
-    // 4. Server-side validate coupon code
+    // 4. Server-side validate coupon code (including maxUses enforcement)
     let verifiedDiscount = 0
     let verifiedCouponCode: string | null = null
 
-    if (body.couponCode) {
+    if (body.couponCode && typeof body.couponCode === 'string') {
       const coupon = await prisma.coupon.findUnique({
         where: { code: body.couponCode.toUpperCase().trim() }
       })
-      if (coupon && coupon.isActive && (!coupon.expiresAt || new Date(coupon.expiresAt) > new Date())) {
+      const withinUsageLimit = !coupon?.maxUses || coupon.usedCount < coupon.maxUses
+      if (coupon && coupon.isActive && withinUsageLimit && (!coupon.expiresAt || new Date(coupon.expiresAt) > new Date())) {
         if (!coupon.minOrder || verifiedSubtotal >= coupon.minOrder) {
           verifiedCouponCode = coupon.code
           if (coupon.type === 'percentage') {
-            verifiedDiscount = (verifiedSubtotal * coupon.value) / 100
+            verifiedDiscount = Math.round((verifiedSubtotal * coupon.value) / 100)
           } else {
             verifiedDiscount = coupon.value
           }
@@ -194,49 +229,60 @@ export async function POST(req: NextRequest) {
 
     const orderNumber = generateOrderId()
 
-    // 6. Create order with server-verified prices and sanitized data
-    const order = await prisma.order.create({
-      data: {
-        orderNumber,
-        customerName: cleanCustomerName,
-        customerPhone: cleanCustomerPhone,
-        customerEmail: cleanCustomerEmail,
-        shippingAddr: JSON.stringify(cleanShippingAddr),
-        subtotal: verifiedSubtotal,
-        shippingFee: verifiedShippingFee,
-        discount: verifiedDiscount,
-        total: verifiedTotal,
-        couponCode: verifiedCouponCode,
-        paymentMode: body.paymentMode === 'cod' ? 'cod' : 'razorpay',
-        paymentStatus: 'pending',
-        gstInvoice: Boolean(body.gstInvoice),
-        gstNumber: cleanGstNumber,
-        items: {
-          create: verifiedItems,
+    // 6. Atomically create order, decrement stock (with gte guard), and increment coupon usage
+    const order = await prisma.$transaction(async (tx) => {
+      for (const item of verifiedItems) {
+        const updated = await tx.product.updateMany({
+          where: { id: item.productId, stock: { gte: item.quantity }, isActive: true },
+          data: { stock: { decrement: item.quantity } },
+        })
+        if (updated.count === 0) {
+          throw new Error(`INSUFFICIENT_STOCK:${item.title}`)
+        }
+      }
+
+      if (verifiedCouponCode) {
+        await tx.coupon.updateMany({
+          where: { code: verifiedCouponCode },
+          data: { usedCount: { increment: 1 } },
+        })
+      }
+
+      return tx.order.create({
+        data: {
+          orderNumber,
+          customerName: cleanCustomerName,
+          customerPhone: cleanCustomerPhone,
+          customerEmail: cleanCustomerEmail,
+          shippingAddr: JSON.stringify(cleanShippingAddr),
+          subtotal: verifiedSubtotal,
+          shippingFee: verifiedShippingFee,
+          discount: verifiedDiscount,
+          total: verifiedTotal,
+          couponCode: verifiedCouponCode,
+          paymentMode: body.paymentMode === 'cod' ? 'cod' : 'razorpay',
+          paymentStatus: 'pending',
+          gstInvoice: Boolean(body.gstInvoice),
+          gstNumber: cleanGstNumber,
+          items: {
+            create: verifiedItems,
+          },
+          statusHistory: {
+            create: [{ status: 'placed', note: 'Order placed successfully' }],
+          },
         },
-        statusHistory: {
-          create: [{ status: 'placed', note: 'Order placed successfully' }],
-        },
-      },
-      include: { items: true },
+        include: { items: true },
+      })
     })
 
-    // 7. Decrement product stock safely
-    for (const item of verifiedItems) {
-      await prisma.product.update({
-        where: { id: item.productId },
-        data: { stock: { decrement: item.quantity } },
-      })
-    }
-
-    // 8. Trigger Multi-Channel Notifications (WhatsApp + SMS + Email) asynchronously
+    // 7. Trigger Multi-Channel Notifications asynchronously with sanitized details
     notifyOrderPlaced({
       id: order.id,
       orderNumber: order.orderNumber,
-      customerName: body.customerName,
-      customerPhone: body.customerPhone,
-      customerEmail: body.customerEmail,
-      shippingAddr: body.shippingAddr,
+      customerName: cleanCustomerName,
+      customerPhone: cleanCustomerPhone,
+      customerEmail: cleanCustomerEmail,
+      shippingAddr: cleanShippingAddr,
       items: verifiedItems,
       subtotal: verifiedSubtotal,
       shippingFee: verifiedShippingFee,
@@ -248,6 +294,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ order }, { status: 201 })
   } catch (error: any) {
+    if (typeof error?.message === 'string' && error.message.startsWith('INSUFFICIENT_STOCK:')) {
+      const title = error.message.replace('INSUFFICIENT_STOCK:', '')
+      return NextResponse.json({ error: `Insufficient stock for "${title}"` }, { status: 400 })
+    }
     console.error('Order Creation Security Error:', error)
     return NextResponse.json({ error: 'Failed to process order securely' }, { status: 500 })
   }

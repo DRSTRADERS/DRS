@@ -25,14 +25,26 @@ function RealQRCode({ data }: { data: string }) {
 }
 
 export default async function PrintLabelPage({ params, searchParams }: { params: { id: string }, searchParams: Record<string, string> }) {
-  const order = await prisma.order.findUnique({
-    where: { id: params.id },
-    include: { items: true },
-  })
+  const [order, gstSetting] = await Promise.all([
+    prisma.order.findUnique({
+      where: { id: params.id },
+      include: { items: true },
+    }),
+    prisma.siteSettings.findUnique({
+      where: { key: 'gst_number' },
+    }),
+  ])
 
   if (!order) notFound()
 
+  const sellerGstin = gstSetting?.value || '33HVZPM3036F1Z7'
+  const sellerPan = sellerGstin.length >= 12 ? sellerGstin.slice(2, 12) : 'HVZPM3036F'
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in').replace(/\/$/, '')
+  const driverToken = getDriverToken(order.id)
+  const driverPortalUrl = `${appUrl}/driver/orders/${order.id}?token=${driverToken}`
+
   const addr = parseJSON<Record<string, string>>(order.shippingAddr as string, {})
+  const stateCodeStr = (addr.state || 'TN').trim().substring(0, 2).toUpperCase()
   const sender = searchParams.sender || 'DRS TRADERS, 8/166, Unnamed Road,, Salem, Tamil Nadu,\n636306, Puduppalayam , mariyamman temple, , mariyamman temple,\nEDAPPADI - 636306'
   const dateStr = order.createdAt.toISOString().split('T')[0]
   
@@ -74,8 +86,8 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
                 <img src="/logo.jpg" alt="DRS TRADERS" className="h-10 object-contain" />
               </div>
               <div className="flex justify-center mb-4 cursor-pointer" title="Click to preview the Mobile Driver Portal!">
-                <a href={`/driver/orders/${order.id}?token=${getDriverToken(order.id)}`} target="_blank">
-                  <RealQRCode data={`${process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in'}/driver/orders/${order.id}?token=${getDriverToken(order.id)}`} />
+                <a href={`/driver/orders/${order.id}?token=${driverToken}`} target="_blank">
+                  <RealQRCode data={driverPortalUrl} />
                 </a>
               </div>
               <div className="flex justify-between font-bold text-[10px]">
@@ -101,13 +113,13 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
                 {addr.line1}<br/>
                 {addr.line2 ? <>{addr.line2}<br/></> : ''}
                 {addr.landmark ? <>Near {addr.landmark}<br/></> : ''}
-                {addr.city} - {addr.pincode}, IN-{addr.state.substring(0,2).toUpperCase()}
+                {addr.city} - {addr.pincode}, IN-{stateCodeStr}
               </div>
               <div className="font-bold mt-1">Ph: {order.customerPhone}</div>
             </div>
             <div className="p-2 text-[9px] leading-tight bg-gray-50 border-b-2 border-black">
               <strong>Sold By:</strong> {sender.replace(/\n/g, ', ')}<br/>
-              <strong>GSTIN:</strong> 33HVZPM3036F1Z7
+              <strong>GSTIN:</strong> {sellerGstin}
             </div>
             
             {/* SKU Table inside Right block */}
@@ -159,11 +171,11 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
           </div>
           <div className="flex gap-4">
             <div className="text-[10px] text-right">
-              <div><strong>GSTIN:</strong> 33HVZPM3036F1Z7</div>
-              <div><strong>PAN:</strong> HVZPM3036F</div>
+              <div><strong>GSTIN:</strong> {sellerGstin}</div>
+              <div><strong>PAN:</strong> {sellerPan}</div>
             </div>
             <div>
-              <RealQRCode data={`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/driver/orders/${order.id}`} />
+              <RealQRCode data={driverPortalUrl} />
             </div>
           </div>
         </div>
@@ -173,7 +185,7 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
           <div className="flex-1">
             <h3 className="font-bold mb-1 text-sm border-b border-gray-400 pb-1">Sold By</h3>
             <p className="whitespace-pre-wrap leading-relaxed">{sender}</p>
-            <p className="font-bold mt-1">GST: 33HVZPM3036F1Z7</p>
+            <p className="font-bold mt-1">GST: {sellerGstin}</p>
           </div>
           <div className="flex-1">
             <h3 className="font-bold mb-1 text-sm border-b border-gray-400 pb-1">Billing Address</h3>
@@ -182,7 +194,7 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
               {addr.line1}<br/>
               {addr.line2 ? <>{addr.line2}<br/></> : ''}
               {addr.landmark ? <>Near {addr.landmark}<br/></> : ''}
-              {addr.city} - {addr.pincode}, IN-{addr.state.substring(0,2).toUpperCase()}
+              {addr.city} - {addr.pincode}, IN-{stateCodeStr}
             </p>
           </div>
           <div className="flex-1">
@@ -192,7 +204,7 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
               {addr.line1}<br/>
               {addr.line2 ? <>{addr.line2}<br/></> : ''}
               {addr.landmark ? <>Near {addr.landmark}<br/></> : ''}
-              {addr.city} - {addr.pincode}, IN-{addr.state.substring(0,2).toUpperCase()}
+              {addr.city} - {addr.pincode}, IN-{stateCodeStr}
             </p>
           </div>
         </div>
