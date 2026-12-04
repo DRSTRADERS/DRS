@@ -93,6 +93,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: result.success,
       messageId: result.messageId,
+      simulated: result.simulated,
       error: result.error,
       configured: isWhatsAppConfigured(),
     })

@@ -13,20 +13,19 @@ import {
   Smartphone
 } from 'lucide-react'
 import CommunicationsTester from '@/components/admin/CommunicationsTester'
-import { getNotificationChannelsStatus } from '@/lib/notifications'
+import { getLiveNotificationChannelsStatus } from '@/lib/notifications'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export default async function AdminWhatsAppPage() {
-  const [templates, logs, totalSent, totalFailed] = await Promise.all([
+  const [templates, logs, totalSent, totalFailed, channelStatus] = await Promise.all([
     prisma.whatsAppTemplate.findMany({ orderBy: { name: 'asc' } }),
     prisma.whatsAppLog.findMany({ orderBy: { createdAt: 'desc' }, take: 30 }),
     prisma.whatsAppLog.count({ where: { status: 'sent' } }),
     prisma.whatsAppLog.count({ where: { status: 'failed' } }),
+    getLiveNotificationChannelsStatus(),
   ])
-
-  const channelStatus = getNotificationChannelsStatus()
   const totalLogs = totalSent + totalFailed
   const successRate = totalLogs > 0 ? Math.round((totalSent / totalLogs) * 100) : 100
 

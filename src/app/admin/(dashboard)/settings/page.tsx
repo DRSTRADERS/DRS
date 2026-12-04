@@ -460,8 +460,17 @@ export default function AdminSettingsPage() {
                   placeholder="xxxx xxxx xxxx xxxx"
                   className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-sm transition-all bg-white font-mono"
                 />
-                <p className="text-[11px] text-gray-400 mt-1">
-                  Generate in Google Account &gt; Security &gt; 2-Step Verification &gt; App Passwords.
+                <p className="text-[11px] text-gray-500 mt-1.5 leading-relaxed">
+                  1. Enable 2-Step Verification on your Google Account. 2. Open{' '}
+                  <a
+                    href="https://myaccount.google.com/apppasswords"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-purple-700 font-bold underline hover:text-purple-900"
+                  >
+                    Google App Passwords ↗
+                  </a>{' '}
+                  to create a 16-letter password and paste it above (free, unlimited OTP &amp; order emails).
                 </p>
               </div>
             </div>

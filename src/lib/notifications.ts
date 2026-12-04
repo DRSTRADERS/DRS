@@ -13,6 +13,7 @@ import {
   buildDeliveredMessage,
   buildContactAlertMessage,
   isWhatsAppConfigured,
+  getWhatsAppConfig,
   sanitizeWhatsAppPhone,
 } from '@/lib/whatsapp'
 import {
@@ -20,6 +21,7 @@ import {
   sendOrderShippedSms,
   sendOrderDeliveredSms,
   isSmsConfigured,
+  getSmsConfig,
 } from '@/lib/sms'
 import {
   sendOrderConfirmationEmail,
@@ -28,6 +30,7 @@ import {
   sendOrderDeliveredEmail,
   sendContactFormEmail,
   isEmailConfigured,
+  getEmailConfig,
 } from '@/lib/email'
 import { getDeliveryEstimate } from '@/lib/utils'
 
@@ -327,8 +330,34 @@ export async function notifyContactInquiry(lead: {
 }
 
 /**
- * Diagnostic status for all 3 channels
+ * Diagnostic status for all 3 channels (reads both Database SiteSettings and Environment Variables)
  */
+export async function getLiveNotificationChannelsStatus() {
+  const [wa, sms, email] = await Promise.all([
+    getWhatsAppConfig(),
+    getSmsConfig(),
+    getEmailConfig(),
+  ])
+
+  return {
+    whatsapp: {
+      configured: wa.isConfigured && !wa.isSimulation,
+      phoneId: wa.phoneId ? 'Configured' : 'Missing',
+      token: wa.token ? 'Configured' : 'Missing',
+    },
+    sms: {
+      configured: sms.isConfigured && !sms.isSimulation,
+      fast2sms: sms.isFast2sms,
+      twilio: sms.isTwilio,
+    },
+    email: {
+      configured: email.isConfigured && !email.isSimulation,
+      smtp: Boolean(email.host && !email.user.includes('@gmail.com')),
+      gmail: Boolean(email.isConfigured && (email.user.includes('@gmail.com') || !email.host)),
+    },
+  }
+}
+
 export function getNotificationChannelsStatus() {
   return {
     whatsapp: {
