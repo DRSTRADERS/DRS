@@ -15,7 +15,8 @@ import {
   ExternalLink, 
   Sparkles,
   ShieldCheck,
-  ChevronRight
+  ChevronRight,
+  FileSpreadsheet
 } from 'lucide-react'
 import { useState } from 'react'
 
@@ -23,6 +24,7 @@ const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
   { href: '/admin/products', label: 'Product Catalog', icon: Package, badge: 'Inventory' },
   { href: '/admin/orders', label: 'Customer Orders', icon: ShoppingBag, badge: 'Live' },
+  { href: '/admin/gst-reports', label: 'GST Reports', icon: FileSpreadsheet, badge: 'GSTR-1/3B' },
   { href: '/admin/banners', label: 'Hero Banners', icon: ImageIcon },
   { href: '/admin/whatsapp', label: 'Alerts & Messages', icon: MessageSquare, badge: 'Multi-Channel' },
   { href: '/admin/settings', label: 'Store Settings', icon: Settings },

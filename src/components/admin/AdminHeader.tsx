@@ -13,6 +13,7 @@ export default function AdminHeader() {
     if (pathname.startsWith('/admin/products')) return 'Product Inventory & Catalog'
     if (pathname.startsWith('/admin/orders/')) return 'Order Full Details'
     if (pathname.startsWith('/admin/orders')) return 'Customer Orders'
+    if (pathname.startsWith('/admin/gst-reports')) return 'GST Reports (GSTR-1 & GSTR-3B)'
     if (pathname.startsWith('/admin/banners')) return 'Store Banners & Promotions'
     if (pathname.startsWith('/admin/whatsapp')) return 'WhatsApp Notifications'
     if (pathname.startsWith('/admin/settings')) return 'Store Configuration'

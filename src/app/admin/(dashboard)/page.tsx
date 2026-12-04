@@ -14,7 +14,8 @@ import {
   Truck,
   Plus,
   ChevronRight,
-  ShieldCheck
+  ShieldCheck,
+  FileSpreadsheet
 } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
@@ -133,6 +134,13 @@ export default async function AdminDashboard() {
             >
               <span>View All Orders</span>
               <ChevronRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/admin/gst-reports"
+              className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm shadow-lg transition-all hover:scale-105 active:scale-95"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>GSTR-1 / 3B Reports</span>
             </Link>
           </div>
         </div>
