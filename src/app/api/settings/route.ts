@@ -11,7 +11,23 @@ export async function GET(req: NextRequest) {
 
   const settings = await prisma.siteSettings.findMany()
   const map = Object.fromEntries(settings.map((s) => [s.key, s.value]))
-  return NextResponse.json({ settings: map })
+  const envStatus = {
+    emailConfigured: Boolean(
+      (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) ||
+        (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
+    ),
+    smsConfigured: Boolean(
+      (process.env.FAST2SMS_API_KEY && !process.env.FAST2SMS_API_KEY.includes('your_')) ||
+        (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_PHONE_NUMBER)
+    ),
+    whatsappConfigured: Boolean(
+      process.env.WHATSAPP_PHONE_NUMBER_ID &&
+        process.env.WHATSAPP_ACCESS_TOKEN &&
+        !process.env.WHATSAPP_ACCESS_TOKEN.includes('your_')
+    ),
+    googleConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+  }
+  return NextResponse.json({ settings: map, envStatus })
 }
 
 export async function POST(req: NextRequest) {

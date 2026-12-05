@@ -111,13 +111,16 @@ export async function POST(req: NextRequest) {
       : null
     const targetPhone = isPhone ? phone10 : existingUser?.phone || null
 
-    let masked = ''
-    if (targetEmail && (channel === 'email' || isEmail)) {
-      const [name, domain] = targetEmail.split('@')
-      masked = `${name.slice(0, 2)}***@${domain || 'mail.com'}`
-    } else if (targetPhone) {
-      masked = `+91 ${targetPhone.slice(0, 2)}******${targetPhone.slice(-2)}`
-    }
+    const maskedEmail = targetEmail
+      ? (() => {
+          const [name, domain] = targetEmail.split('@')
+          return `${name.slice(0, 2)}***@${domain || 'mail.com'}`
+        })()
+      : ''
+    const maskedPhone = targetPhone
+      ? `+91 ${targetPhone.slice(0, 2)}******${targetPhone.slice(-2)}`
+      : ''
+    let masked = isEmail ? maskedEmail || maskedPhone : maskedPhone || maskedEmail
 
     let emailDelivered = false
     let smsDelivered = false
@@ -132,7 +135,8 @@ export async function POST(req: NextRequest) {
       })
       if (emailRes.success && !emailRes.simulated) {
         emailDelivered = true
-        deliveryNotice = `Login OTP sent to your email: ${masked}`
+        masked = maskedEmail || masked
+        deliveryNotice = `Login OTP sent to your email: ${maskedEmail}`
       }
     }
 
@@ -141,9 +145,10 @@ export async function POST(req: NextRequest) {
         const smsRes = await sendOtpSms({ phone: targetPhone, otp })
         if (smsRes.success && !smsRes.simulated) {
           smsDelivered = true
+          masked = maskedPhone || masked
           deliveryNotice = deliveryNotice
-            ? `${deliveryNotice} and SMS`
-            : `Login OTP sent via SMS to ${masked}`
+            ? `${deliveryNotice} and SMS (${maskedPhone})`
+            : `Login OTP sent via SMS to ${maskedPhone}`
         }
       }
       if (channel === 'auto' || channel === 'whatsapp') {
@@ -153,8 +158,9 @@ export async function POST(req: NextRequest) {
         })
         if (waRes.success && !waRes.simulated) {
           waDelivered = true
+          masked = maskedPhone || masked
           if (!deliveryNotice) {
-            deliveryNotice = `Login OTP sent to WhatsApp at ${masked}`
+            deliveryNotice = `Login OTP sent to WhatsApp at ${maskedPhone}`
           }
         }
       }
@@ -163,8 +169,9 @@ export async function POST(req: NextRequest) {
     const isLiveDelivered = emailDelivered || smsDelivered || waDelivered
 
     if (!isLiveDelivered) {
-      deliveryNotice =
-        'Live Email/SMS/WhatsApp gateway keys are not configured yet in Admin → Store Settings. Use password login or configure Gmail/Fast2SMS/WhatsApp keys first.'
+      deliveryNotice = isPhone
+        ? 'SMS / WhatsApp keys are not configured yet in Admin Settings. Try logging in with your Email address (Email OTP is active!) or use Password login.'
+        : 'Selected OTP channel is not configured yet in Admin → Store Settings. Use Email OTP or Password login instead.'
     }
 
     return NextResponse.json({

@@ -25,6 +25,12 @@ import {
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({})
+  const [envStatus, setEnvStatus] = useState<{
+    emailConfigured?: boolean
+    smsConfigured?: boolean
+    whatsappConfigured?: boolean
+    googleConfigured?: boolean
+  }>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -47,6 +53,7 @@ export default function AdminSettingsPage() {
       .then(r => r.json())
       .then(d => {
         setSettings(d.settings || {})
+        setEnvStatus(d.envStatus || {})
         setLoading(false)
       })
       .catch(() => setLoading(false))
@@ -163,7 +170,7 @@ export default function AdminSettingsPage() {
             {
               id: 'email-setup',
               title: 'Email OTP & Invoices',
-              ready: Boolean(settings.gmail_app_password?.trim()),
+              ready: Boolean(settings.gmail_app_password?.trim() || envStatus.emailConfigured),
               hint: 'Free & unlimited via Gmail 16-letter App Password',
               link: 'https://myaccount.google.com/apppasswords',
               linkLabel: 'Get App Password ↗',
@@ -172,7 +179,7 @@ export default function AdminSettingsPage() {
             {
               id: 'sms-setup',
               title: 'SMS OTP (India)',
-              ready: Boolean(settings.fast2sms_api_key?.trim()),
+              ready: Boolean(settings.fast2sms_api_key?.trim() || envStatus.smsConfigured),
               hint: 'Fast2SMS Authorization API Key (+91 OTP)',
               link: 'https://www.fast2sms.com/dashboard/dev-api',
               linkLabel: 'Open Fast2SMS ↗',
@@ -181,7 +188,10 @@ export default function AdminSettingsPage() {
             {
               id: 'whatsapp-setup',
               title: 'WhatsApp OTP',
-              ready: Boolean(settings.whatsapp_access_token?.trim() && settings.whatsapp_phone_number_id?.trim()),
+              ready: Boolean(
+                (settings.whatsapp_access_token?.trim() && settings.whatsapp_phone_number_id?.trim()) ||
+                  envStatus.whatsappConfigured
+              ),
               hint: 'Meta WhatsApp Cloud Phone ID & System Token',
               link: 'https://developers.facebook.com/apps/',
               linkLabel: 'Meta Developers ↗',
@@ -190,7 +200,10 @@ export default function AdminSettingsPage() {
             {
               id: 'google-setup',
               title: 'Google One-Tap Login',
-              ready: Boolean(settings.google_client_id?.trim() && settings.google_client_secret?.trim()),
+              ready: Boolean(
+                (settings.google_client_id?.trim() && settings.google_client_secret?.trim()) ||
+                  envStatus.googleConfigured
+              ),
               hint: 'Google Cloud OAuth Client ID & Secret',
               link: 'https://console.cloud.google.com/apis/credentials',
               linkLabel: 'Google Console ↗',
