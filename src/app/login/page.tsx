@@ -211,6 +211,20 @@ function LoginFormContent() {
         setLoginOtpLoading(false)
         return
       }
+      if (!data.isLiveDelivered) {
+        setLoginOtpSent(false)
+        setLoginOtpDelivery({
+          message: data.message,
+          isLiveDelivered: false,
+          whatsappSupportUrl: data.whatsappSupportUrl,
+        })
+        setError(
+          data.message ||
+            'Live Email/SMS/WhatsApp keys are not configured yet. Please sign in with Password or configure your keys in Admin → Store Settings.'
+        )
+        setLoginOtpLoading(false)
+        return
+      }
       setLoginOtpToken(data.otpToken)
       setLoginOtpMasked(data.maskedIdentifier || target)
       setLoginOtpDelivery({
@@ -880,6 +894,34 @@ function LoginFormContent() {
                       <p className="text-[11px] text-center text-stone-400 leading-relaxed">
                         New customers with a mobile or email are verified automatically — no separate password required.
                       </p>
+                      {loginMethod === 'otp' && error && loginOtpDelivery && !loginOtpDelivery.isLiveDelivered && (
+                        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!email && otpIdentifier) setEmail(otpIdentifier)
+                                setLoginMethod('password')
+                                setError('')
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition-colors cursor-pointer"
+                            >
+                              Use Password Login Instead
+                            </button>
+                            {loginOtpDelivery.whatsappSupportUrl && (
+                              <a
+                                href={loginOtpDelivery.whatsappSupportUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-emerald-300 font-semibold underline hover:text-emerald-200"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                <span>WhatsApp Help</span>
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </form>
                     ) : (
                     <form onSubmit={handleVerifyLoginOtp} className="space-y-4">
