@@ -61,7 +61,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <div className="group relative bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full">
+    <div className="group relative bg-white/88 backdrop-blur-md rounded-2xl border border-stone-200/75 hover:border-amber-400/70 overflow-hidden shadow-sm hover:shadow-[0_20px_45px_-12px_rgba(162,28,175,0.16)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full">
       {/* Top Floating Badges */}
       <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
         {product.isBestseller && (
@@ -118,7 +118,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       </Link>
 
       {/* Product Details Section */}
-      <div className="p-2.5 sm:p-4 md:p-5 flex flex-col flex-1 justify-between bg-white">
+      <div className="p-2.5 sm:p-4 md:p-5 flex flex-col flex-1 justify-between bg-white/80">
         <div>
           {/* Product Title */}
           <Link href={`/products/${product.slug}`}>

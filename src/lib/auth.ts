@@ -66,14 +66,107 @@ function recordSuccessfulLogin(identifier: string): void {
   failedLoginAttempts.delete(key)
 }
 
+const usedLoginOtpJtis = new Map<string, number>()
+
 const providers: any[] = [
   CredentialsProvider({
     name: 'credentials',
     credentials: {
       email: { label: 'Email or Phone', type: 'text' },
       password: { label: 'Password', type: 'password' },
+      otpToken: { label: 'OTP Token', type: 'text' },
+      otp: { label: 'OTP Code', type: 'text' },
     },
     async authorize(credentials) {
+      // Branch A: Passwordless 6-Digit OTP Sign-In
+      if (credentials?.otpToken && credentials?.otp) {
+        const otpToken = credentials.otpToken.trim()
+        const cleanOtp = credentials.otp.trim()
+        if (!/^\d{6}$/.test(cleanOtp)) {
+          throw new Error('Please enter a valid 6-digit OTP code.')
+        }
+
+        const dotIdx = otpToken.indexOf('.')
+        if (dotIdx === -1) throw new Error('Invalid OTP session token.')
+        const payloadB64 = otpToken.slice(0, dotIdx)
+        const sig = otpToken.slice(dotIdx + 1)
+
+        const expectedSig = crypto.createHmac('sha256', authSecret).update(payloadB64).digest('hex')
+        const sigBuf = Buffer.from(sig)
+        const expBuf = Buffer.from(expectedSig)
+        if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+          throw new Error('Invalid OTP session signature.')
+        }
+
+        let parsed: { id: string; uid?: string | null; oh: string; exp: number; jti: string }
+        try {
+          parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'))
+        } catch {
+          throw new Error('Malformed OTP session.')
+        }
+
+        if (!parsed.exp || Date.now() > parsed.exp) {
+          throw new Error('OTP code has expired. Please request a new code.')
+        }
+        if (usedLoginOtpJtis.has(parsed.jti)) {
+          throw new Error('This OTP code has already been used. Please request a new code.')
+        }
+
+        const lockCheckOtp = checkLoginAttempt(parsed.id)
+        if (!lockCheckOtp.allowed) {
+          throw new Error(`Too many failed attempts. Try again in ${lockCheckOtp.remainingMinutes} minutes.`)
+        }
+
+        const otpMatch = await bcrypt.compare(cleanOtp, parsed.oh)
+        if (!otpMatch) {
+          recordFailedLogin(parsed.id)
+          throw new Error('Incorrect 6-digit OTP code. Please check and try again.')
+        }
+
+        // Prevent OTP replay
+        const now = Date.now()
+        if (usedLoginOtpJtis.size > 500) {
+          Array.from(usedLoginOtpJtis.entries()).forEach(([k, exp]) => {
+            if (now > exp) usedLoginOtpJtis.delete(k)
+          })
+        }
+        usedLoginOtpJtis.set(parsed.jti, parsed.exp)
+        recordSuccessfulLogin(parsed.id)
+
+        const rawId = parsed.id.trim()
+        const lowerId = rawId.toLowerCase()
+        const digits = rawId.replace(/[^0-9]/g, '')
+        const p10 = digits.length >= 10 ? digits.slice(-10) : digits
+
+        let otpUser = parsed.uid
+          ? await prisma.user.findUnique({ where: { id: parsed.uid } })
+          : await prisma.user.findFirst({
+              where: {
+                OR: [
+                  { email: lowerId },
+                  ...(p10 ? [{ phone: p10 }, { phone: `+91${p10}` }, { email: `phone_${p10}@drstraders.local` }] : []),
+                ],
+              },
+            })
+
+        if (!otpUser) {
+          if (isOwnerIdentifier(rawId)) return null
+          const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lowerId)
+          const randomPwd = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12)
+          otpUser = await prisma.user.create({
+            data: {
+              email: isValidEmail ? lowerId : `phone_${p10}@drstraders.local`,
+              phone: !isValidEmail && p10 ? p10 : null,
+              name: isValidEmail ? rawId.split('@')[0] : `Customer ${p10}`,
+              password: randomPwd,
+              role: 'customer',
+            },
+          })
+        }
+
+        return { id: otpUser.id, email: otpUser.email, name: otpUser.name, role: otpUser.role }
+      }
+
       if (!credentials?.email || !credentials?.password) return null
       
       const rawInput = (credentials.email || '').trim()

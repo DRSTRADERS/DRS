@@ -4,14 +4,14 @@ import { CLOTHES_SUBCATEGORIES, COCONUT_SUBCATEGORIES } from '@/lib/constants'
 
 export default function CategoryGrid() {
   return (
-    <section className="pt-3 pb-8 sm:py-12 bg-white/70 border-y border-stone-200/50">
+    <section className="pt-3 pb-8 sm:py-12 bg-white/40 backdrop-blur-sm border-y border-amber-200/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* The Two Main Category Hero Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           
           {/* 1. CLOTHES SHOWCASE CARD */}
-          <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 bg-gradient-to-br from-[#1a0826] via-[#2d0f3b] to-[#12051b] text-white shadow-xl flex flex-col justify-between min-h-[260px] border border-fuchsia-900/30">
+          <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 bg-gradient-to-br from-[#1f072d] via-[#3a0d47] to-[#12041d] text-white shadow-2xl shadow-fuchsia-950/20 flex flex-col justify-between min-h-[260px] border border-amber-400/30 hover:border-amber-300/60 transition-all duration-300">
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-3">
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/30 backdrop-blur-md">
@@ -52,7 +52,7 @@ export default function CategoryGrid() {
           </div>
 
           {/* 2. COCONUT PRODUCTS SHOWCASE CARD */}
-          <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 bg-gradient-to-br from-[#06241a] via-[#0b3829] to-[#041a13] text-white shadow-xl flex flex-col justify-between min-h-[260px] border border-emerald-900/30">
+          <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 bg-gradient-to-br from-[#05291d] via-[#0b4230] to-[#031912] text-white shadow-2xl shadow-emerald-950/20 flex flex-col justify-between min-h-[260px] border border-emerald-400/30 hover:border-emerald-300/60 transition-all duration-300">
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-3">
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 backdrop-blur-md">

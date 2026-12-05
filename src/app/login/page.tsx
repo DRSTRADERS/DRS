@@ -30,7 +30,8 @@ import {
   Truck,
   Check,
   MessageCircle,
-  ShoppingBag
+  ShoppingBag,
+  Smartphone
 } from 'lucide-react'
 
 // Fluid spring physics configurations for Apple/Linear-grade motion
@@ -95,6 +96,28 @@ function LoginFormContent() {
   // Page mode: 'login' | 'forgot-step1' | 'forgot-step2' | 'forgot-success'
   const [mode, setMode] = useState<'login' | 'forgot-step1' | 'forgot-step2' | 'forgot-success'>('login')
   const [slideDirection, setSlideDirection] = useState(1)
+  const initialMethod = searchParams.get('method') === 'otp' ? 'otp' : 'password'
+  const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>(initialMethod)
+
+  // Passwordless OTP Login state
+  const [otpIdentifier, setOtpIdentifier] = useState('')
+  const [otpChannel, setOtpChannel] = useState<'auto' | 'whatsapp' | 'sms' | 'email'>('auto')
+  const [loginOtpToken, setLoginOtpToken] = useState('')
+  const [loginOtpMasked, setLoginOtpMasked] = useState('')
+  const [loginOtpDigits, setLoginOtpDigits] = useState(['', '', '', '', '', ''])
+  const loginOtpRefs = useRef<(HTMLInputElement | null)[]>([])
+  const [loginOtpSent, setLoginOtpSent] = useState(false)
+  const [loginOtpLoading, setLoginOtpLoading] = useState(false)
+  const [loginOtpVerifying, setLoginOtpVerifying] = useState(false)
+  const [loginOtpResendTimer, setLoginOtpResendTimer] = useState(30)
+  const [loginOtpDelivery, setLoginOtpDelivery] = useState<{
+    message?: string
+    isLiveDelivered?: boolean
+    emailDelivered?: boolean
+    smsDelivered?: boolean
+    waDelivered?: boolean
+    whatsappSupportUrl?: string
+  } | null>(null)
 
   // Login form state
   const [email, setEmail] = useState('')
@@ -154,7 +177,130 @@ function LoginFormContent() {
     setMode(newMode)
   }
 
-  // Resend OTP countdown
+  // Resend OTP countdown (Passwordless Login)
+  useEffect(() => {
+    if (!loginOtpSent || loginOtpResendTimer <= 0) return
+    const timer = setInterval(() => {
+      setLoginOtpResendTimer(prev => (prev > 0 ? prev - 1 : 0))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [loginOtpSent, loginOtpResendTimer])
+
+  // Send Passwordless Login OTP
+  const handleSendLoginOtp = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    if (loginOtpLoading) return
+    const target = (otpIdentifier || email).trim()
+    if (!target) {
+      setError('Please enter your mobile number (+91) or email address.')
+      return
+    }
+    setOtpIdentifier(target)
+    setError('')
+    setLoginOtpLoading(true)
+
+    try {
+      const res = await fetch('/api/auth/login-otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: target, channel: otpChannel }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || 'Could not send OTP. Please check your mobile/email and try again.')
+        setLoginOtpLoading(false)
+        return
+      }
+      setLoginOtpToken(data.otpToken)
+      setLoginOtpMasked(data.maskedIdentifier || target)
+      setLoginOtpDelivery({
+        message: data.message,
+        isLiveDelivered: data.isLiveDelivered,
+        emailDelivered: data.emailDelivered,
+        smsDelivered: data.smsDelivered,
+        waDelivered: data.waDelivered,
+        whatsappSupportUrl: data.whatsappSupportUrl,
+      })
+      setLoginOtpDigits(['', '', '', '', '', ''])
+      setLoginOtpSent(true)
+      setLoginOtpResendTimer(30)
+      setTimeout(() => loginOtpRefs.current[0]?.focus(), 120)
+    } catch {
+      setError('Network error while sending OTP. Please try again.')
+    } finally {
+      setLoginOtpLoading(false)
+    }
+  }
+
+  // Verify Passwordless Login OTP via NextAuth Credentials
+  const handleVerifyLoginOtp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const code = loginOtpDigits.join('')
+    if (code.length !== 6) {
+      setError('Please enter the complete 6-digit OTP code.')
+      return
+    }
+    setError('')
+    setLoginOtpVerifying(true)
+    try {
+      const res = await signIn('credentials', {
+        redirect: false,
+        otpToken: loginOtpToken,
+        otp: code,
+      })
+      if (res?.error) {
+        setError(
+          res.error !== 'CredentialsSignin'
+            ? res.error
+            : 'Invalid or expired OTP code. Please double-check and try again.'
+        )
+        setLoginOtpVerifying(false)
+        return
+      }
+
+      try {
+        const sessionRes = await fetch('/api/auth/session')
+        const sessionData = await sessionRes.json()
+        const isAdmin = sessionData?.user?.role === 'admin'
+        if (isAdmin && (callbackUrl === '/' || !callbackUrl || callbackUrl.includes('/login'))) {
+          window.location.href = '/admin'
+          return
+        }
+      } catch {}
+      window.location.href = callbackUrl
+    } catch {
+      setError('Failed to verify OTP. Please try again.')
+      setLoginOtpVerifying(false)
+    }
+  }
+
+  const handleLoginOtpChange = (index: number, value: string) => {
+    if (!/^\d*$/.test(value)) return
+    const next = [...loginOtpDigits]
+    if (value.length > 1) {
+      const pasted = value.slice(0, 6).split('')
+      pasted.forEach((digit, idx) => {
+        if (index + idx < 6) next[index + idx] = digit
+      })
+      setLoginOtpDigits(next)
+      const nextFocus = Math.min(index + pasted.length, 5)
+      loginOtpRefs.current[nextFocus]?.focus()
+      return
+    }
+    next[index] = value
+    setLoginOtpDigits(next)
+    if (value && index < 5) {
+      loginOtpRefs.current[index + 1]?.focus()
+    }
+  }
+
+  const handleLoginOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !loginOtpDigits[index] && index > 0) {
+      loginOtpRefs.current[index - 1]?.focus()
+    }
+  }
+
+  // Resend OTP countdown (Forgot Password)
   useEffect(() => {
     let interval: NodeJS.Timeout
     if (mode === 'forgot-step2' && resendTimer > 0) {
@@ -526,8 +672,43 @@ function LoginFormContent() {
                     exit="exit"
                     className="relative z-10"
                   >
-                    <div className="text-center mb-5">
+                    <div className="text-center mb-4">
                       <h2 className="text-base font-semibold text-gray-100">Welcome Back</h2>
+                    </div>
+
+                    {/* Method Switcher: Password vs Passwordless SMS/WhatsApp/Email OTP */}
+                    <div className="grid grid-cols-2 gap-1.5 p-1 mb-5 rounded-xl bg-white/[0.05] border border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLoginMethod('password')
+                          setError('')
+                        }}
+                        className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                          loginMethod === 'password'
+                            ? 'saree-gradient text-white shadow-md shadow-fuchsia-600/30'
+                            : 'text-stone-400 hover:text-white'
+                        }`}
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>Password</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLoginMethod('otp')
+                          if (!otpIdentifier && email) setOtpIdentifier(email)
+                          setError('')
+                        }}
+                        className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                          loginMethod === 'otp'
+                            ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-600/30'
+                            : 'text-stone-400 hover:text-white'
+                        }`}
+                      >
+                        <Smartphone className="w-3.5 h-3.5" />
+                        <span>SMS / WhatsApp OTP</span>
+                      </button>
                     </div>
 
                     {error && (
@@ -541,6 +722,7 @@ function LoginFormContent() {
                       </motion.div>
                     )}
 
+                    {loginMethod === 'password' ? (
                     <form onSubmit={handleLogin} className="space-y-4">
                       {/* Email / Mobile Field */}
                       <motion.div custom={0} variants={itemStaggerVariants} initial="hidden" animate="visible">
@@ -627,6 +809,193 @@ function LoginFormContent() {
                         </motion.button>
                       </motion.div>
                     </form>
+                    ) : !loginOtpSent ? (
+                    <form onSubmit={handleSendLoginOtp} className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-300 mb-1.5 uppercase tracking-wider">
+                          Mobile Number (+91) or Email
+                        </label>
+                        <div className="relative group">
+                          <input
+                            type="text"
+                            required
+                            value={otpIdentifier}
+                            onChange={e => setOtpIdentifier(e.target.value)}
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck="false"
+                            placeholder="9876543210 or you@example.com"
+                            className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition-all duration-200 cursor-text"
+                          />
+                          <Smartphone className="w-4 h-4 text-gray-400 group-focus-within:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors duration-200 pointer-events-none" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">
+                          Receive OTP Via
+                        </label>
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {([
+                            { id: 'auto', label: 'Fastest' },
+                            { id: 'whatsapp', label: 'WhatsApp' },
+                            { id: 'sms', label: 'SMS' },
+                            { id: 'email', label: 'Email' },
+                          ] as const).map(ch => (
+                            <button
+                              key={ch.id}
+                              type="button"
+                              onClick={() => setOtpChannel(ch.id)}
+                              className={`py-2 px-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                                otpChannel === ch.id
+                                  ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200 shadow-sm'
+                                  : 'bg-white/[0.03] border-white/10 text-stone-400 hover:text-white hover:border-white/20'
+                              }`}
+                            >
+                              {ch.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <motion.button
+                        type="submit"
+                        disabled={loginOtpLoading}
+                        whileHover={{ scale: 1.015 }}
+                        whileTap={{ scale: 0.985 }}
+                        className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/35 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                      >
+                        {loginOtpLoading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>Sending OTP...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-4 h-4" />
+                            <span>Send Instant Login OTP</span>
+                          </>
+                        )}
+                      </motion.button>
+                      <p className="text-[11px] text-center text-stone-400 leading-relaxed">
+                        New customers with a mobile or email are verified automatically — no separate password required.
+                      </p>
+                    </form>
+                    ) : (
+                    <form onSubmit={handleVerifyLoginOtp} className="space-y-4">
+                      <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-stone-300">
+                            Code sent to <strong className="text-white">{loginOtpMasked}</strong>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLoginOtpSent(false)
+                              setError('')
+                            }}
+                            className="text-fuchsia-400 hover:text-pink-300 font-semibold text-[11px] cursor-pointer"
+                          >
+                            Change
+                          </button>
+                        </div>
+
+                        {loginOtpDelivery?.isLiveDelivered ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {loginOtpDelivery.waDelivered && (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-semibold">
+                                ✓ WhatsApp Sent
+                              </span>
+                            )}
+                            {loginOtpDelivery.smsDelivered && (
+                              <span className="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-semibold">
+                                ✓ SMS Sent
+                              </span>
+                            )}
+                            {loginOtpDelivery.emailDelivered && (
+                              <span className="px-2 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10px] font-semibold">
+                                ✓ Email Sent
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-amber-200/90 leading-relaxed">
+                            <p>{loginOtpDelivery?.message}</p>
+                            {loginOtpDelivery?.whatsappSupportUrl && (
+                              <a
+                                href={loginOtpDelivery.whatsappSupportUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-1.5 inline-flex items-center gap-1.5 text-emerald-300 font-semibold underline hover:text-emerald-200"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                Request Login Help on WhatsApp
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-300 mb-2 text-center uppercase tracking-wider">
+                          Enter 6-Digit OTP
+                        </label>
+                        <div className="flex justify-center gap-2">
+                          {loginOtpDigits.map((digit, idx) => (
+                            <input
+                              key={idx}
+                              ref={el => {
+                                loginOtpRefs.current[idx] = el
+                              }}
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={6}
+                              value={digit}
+                              onChange={e => handleLoginOtpChange(idx, e.target.value)}
+                              onKeyDown={e => handleLoginOtpKeyDown(idx, e)}
+                              className="w-10 h-12 sm:w-11 sm:h-12 text-center text-lg font-bold bg-white/[0.06] border border-white/15 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition-all"
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <motion.button
+                        type="submit"
+                        disabled={loginOtpVerifying || loginOtpDigits.join('').length !== 6}
+                        whileHover={{ scale: 1.015 }}
+                        whileTap={{ scale: 0.985 }}
+                        className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/35 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                      >
+                        {loginOtpVerifying ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>Verifying & Signing In...</span>
+                          </>
+                        ) : (
+                          <>
+                            <ShieldCheck className="w-4 h-4" />
+                            <span>Verify & Sign In</span>
+                          </>
+                        )}
+                      </motion.button>
+
+                      <div className="text-center text-xs text-stone-400">
+                        {loginOtpResendTimer > 0 ? (
+                          <span>Resend OTP in {loginOtpResendTimer}s</span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleSendLoginOtp()}
+                            disabled={loginOtpLoading}
+                            className="text-emerald-300 hover:text-emerald-200 font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            <span>Resend OTP</span>
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                    )}
 
                     {/* Modern Divider */}
                     <div className="relative my-6">
@@ -670,9 +1039,21 @@ function LoginFormContent() {
                       </>
                     ) : (
                       <div className="p-3 bg-white/[0.04] border border-white/10 rounded-xl text-center text-xs text-stone-300 leading-relaxed">
-                        <p className="font-semibold text-amber-300 mb-0.5">⚡ Instant Sign-In Active</p>
+                        <p className="font-semibold text-amber-300 mb-0.5">⚡ Instant Passwordless Sign-In Active</p>
                         <p className="text-[11px] text-stone-400">
-                          Sign in with your Email or Mobile Number (+91). No password? Use{' '}
+                          Sign in with your Mobile Number (+91) or Email via{' '}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!otpIdentifier && email) setOtpIdentifier(email)
+                              setLoginMethod('otp')
+                              setError('')
+                            }}
+                            className="text-emerald-300 underline font-semibold hover:text-emerald-200 cursor-pointer"
+                          >
+                            SMS / WhatsApp / Email OTP
+                          </button>{' '}
+                          or use{' '}
                           <button
                             type="button"
                             onClick={() => {
@@ -682,8 +1063,7 @@ function LoginFormContent() {
                             className="text-fuchsia-400 underline font-semibold hover:text-pink-300 cursor-pointer"
                           >
                             Forgot password
-                          </button>{' '}
-                          for an instant OTP.
+                          </button>.
                         </p>
                       </div>
                     )}

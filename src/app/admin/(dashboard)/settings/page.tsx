@@ -17,7 +17,10 @@ import {
   Sparkles,
   Search,
   Globe,
-  ExternalLink
+  ExternalLink,
+  Copy,
+  KeyRound,
+  Smartphone
 } from 'lucide-react'
 
 export default function AdminSettingsPage() {
@@ -25,6 +28,19 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [copiedUri, setCopiedUri] = useState(false)
+
+  const copyRedirectUri = async () => {
+    try {
+      await navigator.clipboard.writeText('https://www.drstraders.in/api/auth/callback/google')
+      setCopiedUri(true)
+      setTimeout(() => setCopiedUri(false), 2500)
+    } catch {}
+  }
+
+  const scrollToSetup = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
 
   useEffect(() => {
     fetch('/api/settings')
@@ -115,6 +131,118 @@ export default function AdminSettingsPage() {
             </>
           )}
         </button>
+      </div>
+
+      {/* Beginner 1-Click Guided Setup Checklist (OTP & Google Login) */}
+      <div className="rounded-3xl bg-gradient-to-br from-[#2a0a38] via-[#1c092d] to-[#08241b] text-white p-6 sm:p-7 shadow-xl border border-amber-300/25 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 text-[11px] font-bold uppercase tracking-wider mb-2">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Beginner Quick-Setup Checklist</span>
+            </div>
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
+              Activate Live SMS OTP, WhatsApp OTP &amp; Google Sign-In in 2 Minutes
+            </h3>
+            <p className="text-xs text-stone-300 mt-1 max-w-2xl leading-relaxed">
+              Your website code is already 100% wired up. Just paste your private API key below and click <strong className="text-amber-300">Save Changes</strong> — works immediately with no coding or server restart required.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={copyRedirectUri}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition-all flex-shrink-0 cursor-pointer"
+          >
+            {copiedUri ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5 text-amber-300" />}
+            <span>{copiedUri ? 'Copied Redirect URI!' : 'Copy Google Redirect URI'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {[
+            {
+              id: 'email-setup',
+              title: 'Email OTP & Invoices',
+              ready: Boolean(settings.gmail_app_password?.trim()),
+              hint: 'Free & unlimited via Gmail 16-letter App Password',
+              link: 'https://myaccount.google.com/apppasswords',
+              linkLabel: 'Get App Password ↗',
+              icon: Mail,
+            },
+            {
+              id: 'sms-setup',
+              title: 'SMS OTP (India)',
+              ready: Boolean(settings.fast2sms_api_key?.trim()),
+              hint: 'Fast2SMS Authorization API Key (+91 OTP)',
+              link: 'https://www.fast2sms.com/dashboard/dev-api',
+              linkLabel: 'Open Fast2SMS ↗',
+              icon: Smartphone,
+            },
+            {
+              id: 'whatsapp-setup',
+              title: 'WhatsApp OTP',
+              ready: Boolean(settings.whatsapp_access_token?.trim() && settings.whatsapp_phone_number_id?.trim()),
+              hint: 'Meta WhatsApp Cloud Phone ID & System Token',
+              link: 'https://developers.facebook.com/apps/',
+              linkLabel: 'Meta Developers ↗',
+              icon: MessageSquare,
+            },
+            {
+              id: 'google-setup',
+              title: 'Google One-Tap Login',
+              ready: Boolean(settings.google_client_id?.trim() && settings.google_client_secret?.trim()),
+              hint: 'Google Cloud OAuth Client ID & Secret',
+              link: 'https://console.cloud.google.com/apis/credentials',
+              linkLabel: 'Google Console ↗',
+              icon: KeyRound,
+            },
+          ].map(item => {
+            const Icon = item.icon
+            return (
+              <div
+                key={item.id}
+                className="rounded-2xl bg-white/[0.07] border border-white/15 p-4 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2">
+                      <Icon className="w-4 h-4 text-amber-300" />
+                      <span className="text-xs font-bold text-white">{item.title}</span>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        item.ready
+                          ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40'
+                          : 'bg-amber-500/20 text-amber-200 border border-amber-400/35'
+                      }`}
+                    >
+                      {item.ready ? '✓ Active' : 'Pending Key'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-stone-300 leading-relaxed">{item.hint}</p>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                  <a
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 underline"
+                  >
+                    {item.linkLabel}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSetup(item.id)}
+                    className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                  >
+                    Paste Key ↓
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
@@ -310,7 +438,7 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Section 4: WhatsApp Automation Engine */}
-        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
+        <div id="whatsapp-setup" className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5 scroll-mt-24">
           <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
             <div className="w-10 h-10 rounded-2xl bg-emerald-100/70 text-emerald-700 flex items-center justify-center flex-shrink-0">
               <MessageSquare className="w-5 h-5" />
@@ -369,7 +497,7 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Section 5: SMS Notifications Gateway */}
-        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
+        <div id="sms-setup" className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5 scroll-mt-24">
           <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
             <div className="w-10 h-10 rounded-2xl bg-indigo-100/70 text-indigo-700 flex items-center justify-center flex-shrink-0">
               <Phone className="w-5 h-5" />
@@ -408,7 +536,7 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Section 6: Email Notifications & Receipts */}
-        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5">
+        <div id="email-setup" className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-7 shadow-sm shadow-purple-950/5 space-y-5 scroll-mt-24">
           <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
             <div className="w-10 h-10 rounded-2xl bg-purple-100/70 text-purple-700 flex items-center justify-center flex-shrink-0">
               <Mail className="w-5 h-5" />
@@ -478,7 +606,7 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Google One-Click Sign-In (OAuth) */}
-        <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 shadow-sm shadow-purple-950/5 space-y-4">
+        <div id="google-setup" className="rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 shadow-sm shadow-purple-950/5 space-y-4 scroll-mt-24">
           <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
             <div className="w-10 h-10 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0">
               <svg className="w-5 h-5" viewBox="0 0 24 24">

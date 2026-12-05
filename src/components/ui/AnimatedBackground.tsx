@@ -29,77 +29,77 @@ function AnimatedBackgroundComponent() {
     <div
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none"
-      style={{ background: 'linear-gradient(160deg, #FDF8FF 0%, #FAF9F6 40%, #F0FDF4 100%)' }}
+      style={{ background: 'linear-gradient(155deg, #FCEEFF 0%, #FFF9F0 34%, #E8FDF1 68%, #F8EFFF 100%)' }}
     >
       {/* ══════════════════════════════════════════════════
-          LAYER 1 — Deep Aurora Nebulae (Premium Orb Mesh)
+          LAYER 1 — Deep Aurora Nebulae (Royal Silk & Botanical v3)
          ══════════════════════════════════════════════════ */}
 
-      {/* 1A. Primary Brand Fuchsia Aurora — top-left hero anchor */}
+      {/* 1A. Primary Brand Royal Fuchsia & Ruby Silk Aurora — top-left hero anchor */}
       <div
-        className="absolute -top-48 -left-48 w-[700px] h-[700px] md:w-[900px] md:h-[900px] rounded-full will-change-transform animate-premium-orb-1"
+        className="absolute -top-44 -left-44 w-[720px] h-[720px] md:w-[960px] md:h-[960px] rounded-full will-change-transform animate-premium-orb-1"
         style={{
-          background: 'radial-gradient(circle at 40% 40%, rgba(192,38,211,0.18) 0%, rgba(147,51,234,0.10) 35%, rgba(112,26,117,0.05) 60%, transparent 80%)',
+          background: 'radial-gradient(circle at 40% 40%, rgba(192,38,211,0.30) 0%, rgba(147,51,234,0.18) 38%, rgba(236,72,153,0.10) 64%, transparent 82%)',
+          filter: 'blur(72px)',
+        }}
+      />
+
+      {/* 1B. Emerald Coconut Aurora — right mid (botanical vitality) */}
+      <div
+        className="absolute top-[12%] -right-44 w-[640px] h-[640px] md:w-[860px] md:h-[860px] rounded-full will-change-transform animate-premium-orb-2"
+        style={{
+          background: 'radial-gradient(circle at 60% 45%, rgba(16,185,129,0.28) 0%, rgba(5,150,105,0.16) 42%, rgba(20,184,166,0.08) 68%, transparent 85%)',
           filter: 'blur(80px)',
         }}
       />
 
-      {/* 1B. Emerald Coconut Aurora — right mid (nature balance) */}
+      {/* 1C. Imperial Temple Gold Zari Aurora — bottom-left warm anchor */}
       <div
-        className="absolute top-[15%] -right-48 w-[600px] h-[600px] md:w-[800px] md:h-[800px] rounded-full will-change-transform animate-premium-orb-2"
+        className="absolute bottom-[6%] -left-36 w-[620px] h-[620px] md:w-[800px] md:h-[800px] rounded-full will-change-transform animate-premium-orb-3"
         style={{
-          background: 'radial-gradient(circle at 60% 45%, rgba(16,185,129,0.16) 0%, rgba(5,150,105,0.09) 40%, rgba(6,95,70,0.04) 65%, transparent 85%)',
-          filter: 'blur(90px)',
+          background: 'radial-gradient(circle at 35% 55%, rgba(245,158,11,0.26) 0%, rgba(217,119,6,0.15) 42%, rgba(251,191,36,0.08) 68%, transparent 82%)',
+          filter: 'blur(78px)',
         }}
       />
 
-      {/* 1C. Royal Gold Zari Aurora — bottom-left warm anchor */}
+      {/* 1D. Deep Amethyst Silk Glow — center right */}
       <div
-        className="absolute bottom-[10%] -left-36 w-[580px] h-[580px] md:w-[750px] md:h-[750px] rounded-full will-change-transform animate-premium-orb-3"
+        className="absolute top-[38%] right-[4%] w-[480px] h-[480px] md:w-[660px] md:h-[660px] rounded-full will-change-transform animate-premium-orb-4"
         style={{
-          background: 'radial-gradient(circle at 35% 55%, rgba(245,158,11,0.15) 0%, rgba(217,119,6,0.08) 40%, rgba(180,83,9,0.04) 65%, transparent 80%)',
+          background: 'radial-gradient(circle at 50% 50%, rgba(139,92,246,0.22) 0%, rgba(109,40,217,0.12) 48%, transparent 78%)',
+          filter: 'blur(70px)',
+        }}
+      />
+
+      {/* 1E. Forest Jade Lower Palm Glow — bottom right */}
+      <div
+        className="absolute -bottom-24 right-[8%] w-[560px] h-[560px] md:w-[740px] md:h-[740px] rounded-full will-change-transform animate-premium-orb-2"
+        style={{
+          background: 'radial-gradient(circle at 45% 40%, rgba(16,185,129,0.22) 0%, rgba(21,128,61,0.13) 48%, transparent 78%)',
           filter: 'blur(85px)',
-        }}
-      />
-
-      {/* 1D. Deep Violet Secondary Silk Glow — center right */}
-      <div
-        className="absolute top-[40%] right-[5%] w-[450px] h-[450px] md:w-[600px] md:h-[600px] rounded-full will-change-transform animate-premium-orb-4"
-        style={{
-          background: 'radial-gradient(circle at 50% 50%, rgba(139,92,246,0.12) 0%, rgba(109,40,217,0.06) 45%, transparent 75%)',
-          filter: 'blur(75px)',
-        }}
-      />
-
-      {/* 1E. Forest Green Lower Palm Glow — bottom right */}
-      <div
-        className="absolute -bottom-24 right-[10%] w-[520px] h-[520px] md:w-[680px] md:h-[680px] rounded-full will-change-transform animate-premium-orb-2"
-        style={{
-          background: 'radial-gradient(circle at 45% 40%, rgba(34,197,94,0.12) 0%, rgba(21,128,61,0.07) 45%, transparent 75%)',
-          filter: 'blur(95px)',
           animationDelay: '-10s',
         }}
       />
 
-      {/* 1F. Rose-Pink Silk Centre Accent — mid-page warmth */}
+      {/* 1F. Rose-Crimson Silk Centre Accent — mid-page warmth */}
       <div
-        className="absolute top-[55%] left-[20%] w-[380px] h-[380px] md:w-[500px] md:h-[500px] rounded-full will-change-transform animate-premium-orb-1"
+        className="absolute top-[52%] left-[18%] w-[420px] h-[420px] md:w-[560px] md:h-[560px] rounded-full will-change-transform animate-premium-orb-1"
         style={{
-          background: 'radial-gradient(circle at 50% 50%, rgba(236,72,153,0.10) 0%, rgba(219,39,119,0.05) 50%, transparent 78%)',
-          filter: 'blur(70px)',
+          background: 'radial-gradient(circle at 50% 50%, rgba(236,72,153,0.19) 0%, rgba(245,158,11,0.10) 52%, transparent 80%)',
+          filter: 'blur(68px)',
           animationDelay: '-14s',
         }}
       />
 
       {/* ══════════════════════════════════════════════════
-          LAYER 2 — Diagonal Shimmer Light Beams (Premium Silk Rays)
+          LAYER 2 — Diagonal Shimmer Light Beams (Silk Zari Rays)
          ══════════════════════════════════════════════════ */}
 
       {/* 2A. Primary top-left to bottom-right silk ray */}
       <div
-        className="absolute -top-20 -left-20 w-[3px] h-[130vh] will-change-transform animate-premium-beam-1"
+        className="absolute -top-20 -left-20 w-[4px] h-[130vh] will-change-transform animate-premium-beam-1"
         style={{
-          background: 'linear-gradient(180deg, transparent 0%, rgba(245,158,11,0.18) 30%, rgba(192,38,211,0.14) 60%, transparent 100%)',
+          background: 'linear-gradient(180deg, transparent 0%, rgba(245,158,11,0.32) 30%, rgba(192,38,211,0.26) 60%, transparent 100%)',
           transform: 'rotate(28deg)',
           transformOrigin: 'top left',
           filter: 'blur(1.5px)',
@@ -108,9 +108,9 @@ function AnimatedBackgroundComponent() {
 
       {/* 2B. Secondary right-to-left silk ray */}
       <div
-        className="absolute -top-10 right-[25%] w-[2px] h-[120vh] will-change-transform animate-premium-beam-2"
+        className="absolute -top-10 right-[24%] w-[3px] h-[120vh] will-change-transform animate-premium-beam-2"
         style={{
-          background: 'linear-gradient(180deg, transparent 0%, rgba(16,185,129,0.16) 35%, rgba(245,158,11,0.12) 65%, transparent 100%)',
+          background: 'linear-gradient(180deg, transparent 0%, rgba(16,185,129,0.28) 35%, rgba(245,158,11,0.22) 65%, transparent 100%)',
           transform: 'rotate(-22deg)',
           transformOrigin: 'top right',
           filter: 'blur(1px)',
@@ -119,9 +119,9 @@ function AnimatedBackgroundComponent() {
 
       {/* 2C. Tertiary center-right fuchsia ray */}
       <div
-        className="absolute top-[20%] left-[55%] w-[1.5px] h-[90vh] will-change-transform animate-premium-beam-1"
+        className="absolute top-[20%] left-[55%] w-[2px] h-[95vh] will-change-transform animate-premium-beam-1"
         style={{
-          background: 'linear-gradient(180deg, transparent 0%, rgba(217,70,239,0.14) 40%, rgba(139,92,246,0.10) 70%, transparent 100%)',
+          background: 'linear-gradient(180deg, transparent 0%, rgba(217,70,239,0.25) 40%, rgba(139,92,246,0.18) 70%, transparent 100%)',
           transform: 'rotate(15deg)',
           transformOrigin: 'top center',
           filter: 'blur(0.8px)',
@@ -130,14 +130,14 @@ function AnimatedBackgroundComponent() {
       />
 
       {/* ══════════════════════════════════════════════════
-          LAYER 3 — Premium SVG Weave Lattice (Denser Zari + Diamond)
+          LAYER 3 — Royal Kanchipuram Zari Weave Lattice
          ══════════════════════════════════════════════════ */}
       <svg
         className="absolute inset-0 w-full h-full pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         width="100%"
         height="100%"
-        style={{ opacity: 0.028 }}
+        style={{ opacity: 0.065 }}
       >
         <defs>
           {/* Premium Dual Weave — horizontal zari warp + vertical coir weft + diamond interlace */}
@@ -304,7 +304,7 @@ function AnimatedBackgroundComponent() {
         fill="none"
         preserveAspectRatio="none"
         xmlns="http://www.w3.org/2000/svg"
-        style={{ height: '220px', opacity: 0.055 }}
+        style={{ height: '220px', opacity: 0.12 }}
       >
         <defs>
           <linearGradient id="wave-grad-primary" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -327,7 +327,7 @@ function AnimatedBackgroundComponent() {
         fill="none"
         preserveAspectRatio="none"
         xmlns="http://www.w3.org/2000/svg"
-        style={{ height: '160px', opacity: 0.038 }}
+        style={{ height: '160px', opacity: 0.085 }}
       >
         <defs>
           <linearGradient id="wave-grad-secondary" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -348,7 +348,7 @@ function AnimatedBackgroundComponent() {
       <div
         className="absolute -top-[60%] left-1/2 -translate-x-1/2 w-[140vw] aspect-square rounded-full will-change-transform animate-premium-halo"
         style={{
-          background: 'conic-gradient(from 200deg at 50% 50%, transparent 0deg, rgba(192,38,211,0.06) 60deg, rgba(245,158,11,0.05) 120deg, rgba(16,185,129,0.06) 180deg, transparent 240deg)',
+          background: 'conic-gradient(from 200deg at 50% 50%, transparent 0deg, rgba(192,38,211,0.12) 60deg, rgba(245,158,11,0.10) 120deg, rgba(16,185,129,0.12) 180deg, transparent 240deg)',
           filter: 'blur(40px)',
         }}
       />
