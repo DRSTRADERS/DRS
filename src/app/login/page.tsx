@@ -593,7 +593,7 @@ function LoginFormContent() {
               </span>
               <div>
                 <p className="text-xs font-bold text-white leading-tight">Kubera Pattu &amp; Cotton</p>
-                <p className="text-[10px] text-amber-200">Linen Cotton • Handloom</p>
+                <p className="text-[10px] text-amber-200">Linen Cotton • Pure Silk</p>
               </div>
             </div>
           </div>
@@ -665,7 +665,7 @@ function LoginFormContent() {
                 <div className="flex items-center justify-center gap-2 mt-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   <p className="text-[11px] text-gray-400 uppercase tracking-widest font-semibold">
-                    {mode === 'login' ? 'Royal Silk & Handloom Sarees' : 'Secure Account Verification'}
+                    {mode === 'login' ? 'Royal Silk & Designer Sarees' : 'Secure Account Verification'}
                   </p>
                 </div>
               </motion.div>

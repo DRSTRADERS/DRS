@@ -489,7 +489,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
             <div className="border-2 border-dashed border-purple-200/80 rounded-3xl p-10 text-center bg-purple-50/20">
               <ImageIcon className="w-12 h-12 text-purple-300 mx-auto mb-2" />
               <p className="font-semibold text-gray-700 text-sm">No images uploaded yet</p>
-              <p className="text-xs text-gray-400 mt-1">Upload high quality silk and handloom saree photos to showcase to buyers.</p>
+              <p className="text-xs text-gray-400 mt-1">Upload high quality silk and designer saree photos to showcase to buyers.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

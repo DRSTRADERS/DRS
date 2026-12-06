@@ -156,7 +156,7 @@ export default function RegisterPage() {
               </span>
               <div>
                 <p className="text-xs font-bold text-white leading-tight">Kubera Pattu &amp; Cotton</p>
-                <p className="text-[10px] text-amber-200">Linen Cotton • Handloom</p>
+                <p className="text-[10px] text-amber-200">Linen Cotton • Pure Silk</p>
               </div>
             </div>
           </div>

@@ -76,7 +76,7 @@ export default function AboutPage() {
                 </p>
 
                 <blockquote className="border-l-2 border-amber-400/60 pl-4 italic text-stone-200 text-sm mb-4 bg-white/5 py-2 pr-3 rounded-r-xl">
-                  “Our mission is simple: directly connect Salem’s master handloom weavers with saree connoisseurs all across India — delivering uncompromising silk authenticity, honest pricing, and heartfelt service.”
+                  “Our mission is simple: directly connect Salem’s master silk weavers with saree connoisseurs all across India — delivering uncompromising silk authenticity, honest pricing, and heartfelt service.”
                 </blockquote>
 
                 <p className="text-stone-300 text-sm leading-relaxed mb-5">
@@ -100,7 +100,7 @@ export default function AboutPage() {
               <span className="text-xs font-bold uppercase tracking-widest text-purple-700">About Our Journey</span>
               <h2 className="font-serif text-3xl font-bold text-gray-900 mt-1 mb-4">Our Heritage & Mission</h2>
               <p className="text-gray-600 leading-relaxed mb-4">
-                DRS TRADERS was established in Salem, Tamil Nadu — a historic epicenter of South Indian handloom artistry. Founded by <strong>Dhinesh Marithopai</strong>, our boutique began with a clear purpose: to bring authentic Salem silk and cotton sarees directly from skilled weavers to brides and families without unfair middleman markups.
+                DRS TRADERS was established in Salem, Tamil Nadu — a historic epicenter of South Indian textile artistry. Founded by <strong>Dhinesh Marithopai</strong>, our boutique began with a clear purpose: to bring authentic Salem silk and cotton sarees directly from skilled weavers to brides and families without unfair middleman markups.
               </p>
               <p className="text-gray-600 leading-relaxed mb-4">
                 From radiant zari borders suited for weddings and temple festivals to soft, airy linen cotton drapes crafted for graceful everyday wear, every saree in our curation is inspected thread by thread.
@@ -136,7 +136,7 @@ export default function AboutPage() {
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
               <h2 className="font-serif text-3xl font-bold text-gray-900">What We Weave</h2>
-              <p className="text-gray-500 text-sm mt-1">Exclusively focused on signature silk &amp; handloom sarees</p>
+              <p className="text-gray-500 text-sm mt-1">Exclusively focused on signature silk &amp; designer sarees</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -160,7 +160,7 @@ export default function AboutPage() {
               {/* Kubera Pattu & Linen Cotton */}
               <div className="p-6 rounded-3xl bg-amber-50/70 border border-amber-200/60 flex flex-col justify-between">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Soft Silk &amp; Handloom</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Soft Silk &amp; Cotton</span>
                   <h3 className="font-serif text-2xl font-bold text-stone-900 mt-1 mb-2">Kubera Pattu &amp; Linen Cotton</h3>
                   <p className="text-stone-600 text-sm leading-relaxed mb-4">
                     Lush Kubera Pattu temple-border sarees alongside breathable Salem Linen Cotton sarees tailored for effortless grace from morning to evening.
@@ -182,7 +182,7 @@ export default function AboutPage() {
           <h2 className="font-serif text-3xl font-bold text-gray-900 text-center mb-10">Our Commitments</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
-              { icon: Shield, title: 'Direct Loom Sourcing', desc: 'No middlemen. Sarees are sourced straight from skilled silk and handloom weavers in Tamil Nadu.', color: 'text-purple-600', bg: 'bg-purple-50' },
+              { icon: Shield, title: 'Direct Loom Sourcing', desc: 'No middlemen. Sarees are sourced straight from skilled silk and cotton weavers in Tamil Nadu.', color: 'text-purple-600', bg: 'bg-purple-50' },
               { icon: Truck, title: 'Pan-India Delivery', desc: 'Reliable doorstep shipping to all 28 states and union territories with tracking updates.', color: 'text-emerald-600', bg: 'bg-emerald-50' },
               { icon: Star, title: 'Customer First', desc: 'Friendly WhatsApp assistance, fair pricing, and secure UPI and Cash on Delivery support.', color: 'text-amber-600', bg: 'bg-amber-50' },
             ].map(({ icon: Icon, title, desc, color, bg }) => (

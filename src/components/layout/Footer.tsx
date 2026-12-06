@@ -19,7 +19,7 @@ export default function Footer() {
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Direct Salem Handloom</h4>
+                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Direct Salem Weaves</h4>
                 <p className="text-stone-400 text-xs mt-0.5">Kanchipuram, Banarasi &amp; Kubera Pattu</p>
               </div>
             </div>

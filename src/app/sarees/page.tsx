@@ -10,7 +10,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
 export const metadata: Metadata = {
-  title: 'Shop Pure Silk & Handloom Sarees Online — Kanchipuram, Banarasi, Kubera Pattu | DRS TRADERS',
+  title: 'Shop Pure Silk & Designer Sarees Online — Kanchipuram, Banarasi, Kubera Pattu | DRS TRADERS',
   description: 'Explore exquisite Kanchipuram Silk, Banarasi Botty Semi Katan, Kubera Pattu, and Linen Cotton Sarees direct from Salem weavers. Pan-India express shipping & UPI / COD available.',
   keywords: [
     'salem silk sarees',

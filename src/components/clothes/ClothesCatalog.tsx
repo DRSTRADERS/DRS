@@ -112,7 +112,7 @@ export default function ClothesCatalog({
         <div className="absolute inset-x-0 bottom-5 sm:bottom-7 flex flex-col items-center text-center px-4 z-10">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-2 backdrop-blur-md">
             <Sparkles className="w-3 h-3 text-amber-300" />
-            <span>Salem Handloom &amp; Zari Heritage</span>
+            <span>Salem Silk &amp; Zari Heritage</span>
           </span>
           <h1 className="font-serif text-xl sm:text-3xl md:text-4xl font-bold text-white drop-shadow">
             {activeLabel || (bannerTitle?.trim() || 'Signature Saree Boutique')}

@@ -160,7 +160,7 @@ export async function sendEmail({
 // HTML Email Templates
 // ---------------------------------------------------------------------------
 
-function emailHeader(title: string, subtitle: string = 'Royal Silk, Banarasi & Handloom Sarees · Salem') {
+function emailHeader(title: string, subtitle: string = 'Royal Silk, Banarasi & Designer Sarees · Salem') {
   return `
     <div style="background: linear-gradient(135deg, #1b0b24 0%, #3b0744 50%, #1b0b24 100%); padding: 32px 20px; text-align: center; border-radius: 16px 16px 0 0;">
       <div style="display: inline-block; padding: 4px 14px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 9999px; color: #fbbf24; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;">

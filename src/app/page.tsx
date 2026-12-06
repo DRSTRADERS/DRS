@@ -102,7 +102,7 @@ export default async function HomePage() {
 
         <div className="content-visibility-auto">
           <FadeIn delay={0.1}>
-            <BestsellerCarousel title="Signature Silk & Handloom Sarees" products={sarees as any} theme="saree" />
+            <BestsellerCarousel title="Signature Silk & Designer Sarees" products={sarees as any} theme="saree" />
           </FadeIn>
         </div>
 

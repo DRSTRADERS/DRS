@@ -54,7 +54,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
         {
           id: 'default-1',
           title: 'Royal Kanchipuram & Salem Silk Sarees',
-          subtitle: 'Heirloom Zari Kanchivaram, Banarasi Semi-Katan, Kubera Pattu & Handloom Linen Sarees direct from weavers.',
+          subtitle: 'Heirloom Zari Kanchivaram, Banarasi Semi-Katan, Kubera Pattu & Linen Cotton Sarees direct from weavers.',
           hasText: true,
           image: '/saree-banner.jpg',
           theme: 'clothes',

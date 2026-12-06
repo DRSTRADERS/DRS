@@ -532,7 +532,7 @@ html, body {
   100% { transform: translate3d(-40vw, 20vh, 0) rotate(-20deg); opacity: 0.15; }
 }
 
-/* Seamless Handloom Zari Lattice Glide */
+/* Seamless Zari Lattice Glide */
 @keyframes zariLatticeGlide {
   0%   { transform: translate3d(0px, 0px, 0); }
   100% { transform: translate3d(-64px, -64px, 0); }

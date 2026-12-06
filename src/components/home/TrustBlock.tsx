@@ -34,7 +34,7 @@ const trustPillars = [
   {
     icon: Award,
     title: 'Master-Woven Zari Silk',
-    desc: 'Authentic Kanchipuram, Banarasi, Kubera Pattu & handloom linen weaves vetted for purity.',
+    desc: 'Authentic Kanchipuram, Banarasi, Kubera Pattu & linen cotton sarees vetted for purity.',
     accent: 'text-amber-700 bg-amber-50/80 border-amber-200/60',
   },
 ]
@@ -57,7 +57,7 @@ export default function TrustBlock() {
               Why Customers Choose DRS TRADERS
             </h2>
             <p className="text-stone-500 text-sm sm:text-base mt-2 leading-relaxed">
-              Based in Salem, Tamil Nadu — Celebrated for royal handloom heritage silk sarees, intricate zari work, and timeless grace.
+              Based in Salem, Tamil Nadu — Celebrated for royal silk heritage sarees, intricate zari work, and timeless grace.
             </p>
           </div>
 

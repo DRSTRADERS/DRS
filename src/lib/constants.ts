@@ -1,6 +1,6 @@
 /**
  * DRS TRADERS — Central E-Commerce Store Configurations
- * Based in Salem, Tamil Nadu — Pure Handloom & Designer Saree Boutique
+ * Based in Salem, Tamil Nadu — Pure Silk & Designer Saree Boutique
  */
 
 export interface SubCategoryConfig {
@@ -53,8 +53,8 @@ export const SAREE_COLLECTIONS: SubCategoryConfig[] = [
     name: 'Linen & Cotton',
     slug: 'linen-cotton',
     icon: '',
-    desc: 'Breathable Salem Handloom Linen & Pure Cotton Drapes',
-    searchTerms: ['linen', 'cotton', 'handloom', 'daily', 'office'],
+    desc: 'Breathable Salem Linen & Pure Cotton Drapes',
+    searchTerms: ['linen', 'cotton', 'daily', 'office'],
   },
 ]
 
@@ -64,7 +64,7 @@ export const STORE_CATEGORIES: Record<'clothes' | 'coconut_products', CategoryCo
     name: 'Sarees',
     slug: '/sarees',
     icon: '',
-    badge: 'Heritage Silk & Handloom Boutique',
+    badge: 'Heritage Silk & Designer Boutique',
     theme: 'clothes',
     colorClass: 'from-purple-950 via-fuchsia-900 to-amber-900',
     subcategories: SAREE_COLLECTIONS,
@@ -178,7 +178,7 @@ export function formatSubcategoryName(sub?: string | null, _category?: string | 
   if (lower === 'kubera-pattu') return 'Kubera Pattu'
   if (lower === 'linen-cotton') return 'Linen & Cotton'
   const slug = normalizeClothesSubcategory(sub)
-  if (slug === 'saree') return 'Silk & Handloom Saree'
+  if (slug === 'saree') return 'Silk & Designer Saree'
   if (slug === 'shirt') return 'Shirt'
   if (slug === 'pant') return 'Pant'
   if (slug === 'vesti') return 'Vesti'

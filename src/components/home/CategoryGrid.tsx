@@ -38,9 +38,9 @@ export default function CategoryGrid() {
       ctaStyle: 'bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600',
     },
     {
-      badge: 'Handloom Everyday Grace',
+      badge: 'Everyday Grace & Elegance',
       title: 'Linen & Pure Cotton Sarees',
-      desc: 'Breathable, crisp Salem handloom linen cotton weaves crafted for effortless elegance at work or casual gatherings.',
+      desc: 'Breathable, crisp Salem linen cotton sarees crafted for effortless elegance at work or casual gatherings.',
       tags: [
         { label: 'Linen Cotton', href: '/sarees?collection=linen-cotton' },
         { label: 'All Sarees', href: '/sarees' },
