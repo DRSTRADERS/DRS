@@ -90,9 +90,9 @@ export default async function AdminDashboard() {
       badgeClass: 'bg-purple-100 text-purple-800 border-purple-200'
     },
     {
-      title: 'Catalog Inventory',
-      value: totalProducts.toString(),
-      subtitle: `${clothesCount} Clothes · ${coconutCount} Coconut`,
+      title: 'Saree Catalog',
+      value: clothesCount.toString(),
+      subtitle: `${clothesCount} active sarees listed`,
       icon: Package,
       gradient: 'from-amber-500/10 via-orange-500/5 to-transparent',
       iconBg: 'bg-amber-500 text-white shadow-amber-500/30',
@@ -116,7 +116,7 @@ export default async function AdminDashboard() {
               Salem Business Control Center
             </h2>
             <p className="text-white/80 text-sm mt-1 max-w-xl">
-              Track customer demand, monitor orders, manage saree & cocopeat inventory, and deploy updates in real-time.
+              Track customer demand, monitor orders, manage saree weaves &amp; inventory, and deploy updates in real-time.
             </p>
           </div>
 
@@ -357,22 +357,22 @@ export default async function AdminDashboard() {
               <span className="text-xs font-bold uppercase tracking-wider text-purple-200">Store Quick Links</span>
             </div>
             <p className="text-xs text-gray-300 leading-relaxed mb-4">
-              Direct access to live categories on customer storefront.
+              Direct access to live saree collections on your customer storefront.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Link
-                href="/clothes"
+                href="/sarees"
                 target="_blank"
                 className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-center border border-white/10 transition-colors"
               >
-                👗 Saree Section ↗
+                ✨ All Sarees ↗
               </Link>
               <Link
-                href="/coconut-products"
+                href="/sarees?filter=bestsellers"
                 target="_blank"
                 className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-center border border-white/10 transition-colors"
               >
-                🥥 Cocopeat Section ↗
+                👑 Bestsellers ↗
               </Link>
             </div>
           </div>

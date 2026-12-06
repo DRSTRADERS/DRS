@@ -506,6 +506,44 @@ html, body {
   50%       { transform: translate3d(-20px, -8px, 0) scaleY(1.04); }
 }
 
+/* Flowing Silk Saree Fold & Pallu Ribbon Motion (v4) */
+@keyframes sareeFoldDrift1 {
+  0%, 100% { transform: translate3d(0%, 0px, 0) scaleY(1); }
+  50%       { transform: translate3d(-12%, -18px, 0) scaleY(1.1); }
+}
+@keyframes sareeFoldDrift2 {
+  0%, 100% { transform: translate3d(-10%, 0px, 0) scaleY(1.04); }
+  50%       { transform: translate3d(4%, 14px, 0) scaleY(0.96); }
+}
+@keyframes sareeFoldDrift3 {
+  0%, 100% { transform: translate3d(0%, 6px, 0) scaleY(1); }
+  50%       { transform: translate3d(-8%, -14px, 0) scaleY(1.08); }
+}
+
+/* Diagonal Zari Shimmer Sweep across silk pleats */
+@keyframes sareeRaySweep1 {
+  0%   { transform: translate3d(-35vw, -10vh, 0) rotate(24deg); opacity: 0.15; }
+  50%  { transform: translate3d(45vw, 5vh, 0) rotate(24deg); opacity: 0.95; }
+  100% { transform: translate3d(125vw, 20vh, 0) rotate(24deg); opacity: 0.15; }
+}
+@keyframes sareeRaySweep2 {
+  0%   { transform: translate3d(115vw, -10vh, 0) rotate(-20deg); opacity: 0.15; }
+  50%  { transform: translate3d(35vw, 10vh, 0) rotate(-20deg); opacity: 0.85; }
+  100% { transform: translate3d(-40vw, 20vh, 0) rotate(-20deg); opacity: 0.15; }
+}
+
+/* Seamless Handloom Zari Lattice Glide */
+@keyframes zariLatticeGlide {
+  0%   { transform: translate3d(0px, 0px, 0); }
+  100% { transform: translate3d(-64px, -64px, 0); }
+}
+
+/* 4-Point Zari Star Twinkle */
+@keyframes zariStarTwinkle {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.75) rotate(0deg); opacity: 0.35; }
+  50%       { transform: translate3d(8px, -18px, 0) scale(1.25) rotate(45deg); opacity: 0.95; }
+}
+
 /* Premium top halo slow spin */
 @keyframes premiumHaloSpin {
   from { transform: translateX(-50%) rotate(0deg); }
@@ -539,6 +577,15 @@ html, body {
 .animate-premium-wave-2  { animation: premiumWaveDrift2   18s ease-in-out infinite; }
 .animate-premium-halo    { animation: premiumHaloSpin    120s linear infinite; }
 
+/* Royal Silk Saree v4 classes */
+.animate-saree-fold-1    { animation: sareeFoldDrift1    24s ease-in-out infinite; }
+.animate-saree-fold-2    { animation: sareeFoldDrift2    28s ease-in-out infinite; }
+.animate-saree-fold-3    { animation: sareeFoldDrift3    20s ease-in-out infinite; }
+.animate-saree-ray-1     { animation: sareeRaySweep1     22s ease-in-out infinite; }
+.animate-saree-ray-2     { animation: sareeRaySweep2     27s ease-in-out infinite; }
+.animate-zari-lattice    { animation: zariLatticeGlide   18s linear infinite; }
+.animate-zari-star       { animation: zariStarTwinkle    7s ease-in-out infinite; }
+
 /* ─── Defer Rendering Heavy Content (Modern Web Guidance) ─── */
 .content-visibility-auto {
   content-visibility: auto;
@@ -567,7 +614,14 @@ html, body {
   .animate-premium-beam-2,
   .animate-premium-wave-1,
   .animate-premium-wave-2,
-  .animate-premium-halo {
+  .animate-premium-halo,
+  .animate-saree-fold-1,
+  .animate-saree-fold-2,
+  .animate-saree-fold-3,
+  .animate-saree-ray-1,
+  .animate-saree-ray-2,
+  .animate-zari-lattice,
+  .animate-zari-star {
     animation: none !important;
     transform: none !important;
   }

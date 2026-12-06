@@ -15,26 +15,26 @@ const trustPillars = [
   },
   {
     icon: RotateCcw,
-    title: '7-Day Easy Returns',
-    desc: 'Hassle-free replacement guarantee on all sarees and home gardening supplies.',
+    title: '7-Day Easy Exchange',
+    desc: 'Hassle-free exchange guarantee on unworn sarees in original folded condition.',
     accent: 'text-purple-700 bg-purple-50/80 border-purple-200/60',
   },
   {
     icon: FileText,
     title: 'Official GST Invoices',
-    desc: 'Transparent pricing with compliant tax invoices for retail & bulk orders.',
+    desc: 'Transparent pricing with compliant tax invoices for boutique & bridal bulk orders.',
     accent: 'text-stone-800 bg-stone-100 border-stone-200',
   },
   {
     icon: MessageCircle,
-    title: 'Direct WhatsApp Concierge',
-    desc: 'Speak with our Salem product specialists for instant sizing & bulk support.',
+    title: 'Direct WhatsApp Stylist',
+    desc: 'Speak with our Salem saree specialists for drape photos, blouse details & bridal bookings.',
     accent: 'text-emerald-700 bg-emerald-50/80 border-emerald-200/60',
   },
   {
     icon: Award,
-    title: 'Uncompromised Quality',
-    desc: 'Authentic weaves from master artisans and RO-washed low-EC cocopeat blocks.',
+    title: 'Master-Woven Zari Silk',
+    desc: 'Authentic Kanchipuram, Banarasi, Kubera Pattu & handloom linen weaves vetted for purity.',
     accent: 'text-amber-700 bg-amber-50/80 border-amber-200/60',
   },
 ]
@@ -57,7 +57,7 @@ export default function TrustBlock() {
               Why Customers Choose DRS TRADERS
             </h2>
             <p className="text-stone-500 text-sm sm:text-base mt-2 leading-relaxed">
-              Based in Salem, Tamil Nadu — Rooted in heritage textile craftsmanship and sustainable agricultural innovation.
+              Based in Salem, Tamil Nadu — Celebrated for royal handloom heritage silk sarees, intricate zari work, and timeless grace.
             </p>
           </div>
 

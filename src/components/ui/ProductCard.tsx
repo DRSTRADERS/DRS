@@ -28,14 +28,8 @@ export default function ProductCard({ product }: ProductCardProps) {
   const images = parseJSON<string[]>(product.images, [])
   const variants = parseJSON<any[]>(product.variants, [])
   const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
-  const isClothes = 
-    product.category?.toLowerCase() === 'saree' || 
-    product.category?.toLowerCase() === 'clothes' ||
-    product.category?.toLowerCase() === 'clothing' ||
-    ['shirt', 'saree', 'pant', 'vesti', 'dhoti', 'silk', 'cotton', 'designer', 'linen', 'pattu'].includes(
-      (product.subcategory || '').toLowerCase()
-    )
-  const isSaree = isClothes
+  const isClothes = true
+  const isSaree = true
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -104,15 +98,14 @@ export default function ProductCard({ product }: ProductCardProps) {
             className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
             loading="lazy"
             onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = isClothes
-                ? 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
-                : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80'
+              (e.currentTarget as HTMLImageElement).src =
+                'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
             }}
           />
           
           {/* Category Tag */}
           <div className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold text-stone-900 bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-xs uppercase tracking-wider">
-            {formatSubcategoryName(product.subcategory, isClothes ? 'clothes' : 'coconut_products')}
+            {formatSubcategoryName(product.subcategory, 'saree')}
           </div>
         </div>
       </Link>

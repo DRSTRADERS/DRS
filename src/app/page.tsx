@@ -8,46 +8,30 @@ import TrustBlock from '@/components/home/TrustBlock'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
-
 import FadeIn from '@/components/ui/FadeIn'
 
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  let sareeBestsellers: any[] = []
-  let cocopeatProducts: any[] = []
+  let sareeProducts: any[] = []
   let banners: any[] = []
 
   try {
     const results = await Promise.all([
       prisma.product.findMany({
         where: {
-          OR: [
-            { category: { in: ['clothes', 'saree', 'Clothes', 'Saree', 'CLOTHES', 'SAREE'] } },
-            { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti', 'silk', 'cotton', 'designer', 'linen', 'pattu', 'dhoti', 'veshti', 'trouser', 'chinos'] } }
-          ],
-          isActive: true
+          isActive: true,
+          category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
         },
-        orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
-      }),
-      prisma.product.findMany({
-        where: {
-          OR: [
-            { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat', 'coconut', 'Coconut', 'COCONUT'] } },
-            { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
-          ],
-          isActive: true
-        },
-        orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
+        orderBy: [{ isBestseller: 'desc' }, { createdAt: 'desc' }],
       }),
       prisma.banner.findMany({
-        where: { isActive: true, type: 'hero' },
+        where: { isActive: true, type: { in: ['hero', 'saree', 'clothes'] } },
         orderBy: { order: 'asc' },
       }),
     ])
-    sareeBestsellers = results[0]
-    cocopeatProducts = results[1]
-    banners = results[2]
+    sareeProducts = results[0]
+    banners = results[1]
   } catch (dbErr) {
     console.error('HomePage: Database query fallback triggered:', dbErr)
   }
@@ -55,10 +39,7 @@ export default async function HomePage() {
   const expandVariants = (products: any[]) => {
     const expanded = []
     for (const p of products) {
-      // Push the original base product
       expanded.push({ ...p, variants: [] })
-      
-      // Push any additional variations as separate products
       if (p.variants && Array.isArray(p.variants) && p.variants.length > 0) {
         for (const v of p.variants) {
           if (!v) continue
@@ -79,59 +60,52 @@ export default async function HomePage() {
     return expanded
   }
 
-  const sarees = expandVariants(sareeBestsellers.map(p => ({
-    ...p,
-    images: sanitizeProductImages(p.id, p.images),
-    specs: parseJSON(p.specs, {}),
-    variants: sanitizeProductVariants(p.id, p.variants),
-    tags: parseJSON(p.tags, []),
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
-  })))
+  const sarees = expandVariants(
+    sareeProducts.map(p => ({
+      ...p,
+      images: sanitizeProductImages(p.id, p.images),
+      specs: parseJSON(p.specs, {}),
+      variants: sanitizeProductVariants(p.id, p.variants),
+      tags: parseJSON(p.tags, []),
+      createdAt: p.createdAt.toISOString(),
+      updatedAt: p.updatedAt.toISOString(),
+    }))
+  )
 
-  const coco = expandVariants(cocopeatProducts.map(p => ({
-    ...p,
-    images: sanitizeProductImages(p.id, p.images),
-    specs: parseJSON(p.specs, {}),
-    variants: sanitizeProductVariants(p.id, p.variants),
-    tags: parseJSON(p.tags, []),
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
-  })))
-
-  const sanitizedBanners = banners.map(b => ({
-    ...b,
-    image: sanitizeBannerImage(b),
-    createdAt: b.createdAt.toISOString(),
-    updatedAt: b.updatedAt.toISOString(),
-  }))
+  const sanitizedBanners = banners.map(b => {
+    const rawLink = (b.link || '').toLowerCase()
+    const safeLink =
+      rawLink.includes('coconut') || rawLink.includes('cocopeat') || rawLink.includes('clothes')
+        ? '/sarees'
+        : b.link
+    return {
+      ...b,
+      link: safeLink,
+      image: sanitizeBannerImage(b),
+      createdAt: b.createdAt.toISOString(),
+      updatedAt: b.updatedAt.toISOString(),
+    }
+  })
 
   return (
     <>
       <Header />
       <main className="overflow-x-hidden">
-        {/* Primary SEO Heading for Google Crawler & Mobile-First Indexing */}
         <h1 className="sr-only">
-          DRS TRADERS — Clothes & Coconut Products, Salem, Tamil Nadu | Buy Sarees, Shirts, Cocopeat Online
+          DRS TRADERS — Kanchipuram Silk, Banarasi, Kubera Pattu &amp; Linen Cotton Sarees | Salem, Tamil Nadu
         </h1>
         <HeroSection banners={sanitizedBanners} />
-        
+
         <FadeIn delay={0.1}>
           <CategoryGrid />
         </FadeIn>
 
         <div className="content-visibility-auto">
           <FadeIn delay={0.1}>
-            <BestsellerCarousel title="Bestseller Clothes" products={sarees as any} theme="saree" />
+            <BestsellerCarousel title="Signature Silk & Handloom Sarees" products={sarees as any} theme="saree" />
           </FadeIn>
         </div>
-        
-        <div className="content-visibility-auto">
-          <FadeIn delay={0.1}>
-            <BestsellerCarousel title="Top Coconut Products" products={coco as any} theme="cocopeat" />
-          </FadeIn>
-        </div>
-        
+
         <div className="content-visibility-auto">
           <FadeIn delay={0.2} direction="none">
             <TrustBlock />

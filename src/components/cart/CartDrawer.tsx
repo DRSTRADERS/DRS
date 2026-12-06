@@ -81,23 +81,23 @@ export default function CartDrawer() {
                   <div>
                     <p className="font-serif font-bold text-stone-900 text-lg">Your bag is currently empty</p>
                     <p className="text-xs text-stone-500 mt-1 max-w-xs">
-                      Discover Salem’s finest silk sarees and organic gardening essentials.
+                      Discover Salem’s finest handwoven silk, Banarasi, Kubera Pattu, and linen cotton sarees.
                     </p>
                   </div>
                   <div className="flex flex-col gap-2.5 w-full mt-2">
                     <Link 
-                      href="/clothes" 
+                      href="/sarees" 
                       onClick={closeCart}
-                      className="w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-purple-900 hover:bg-purple-950 transition-colors text-center shadow-xs"
+                      className="w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-white saree-gradient hover:opacity-95 transition-opacity text-center shadow-sm"
                     >
-                      Explore Silk Sarees & Clothes
+                      Explore Saree Collections
                     </Link>
                     <Link 
-                      href="/coconut-products" 
+                      href="/sarees?filter=bestsellers" 
                       onClick={closeCart}
                       className="w-full py-3 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-stone-800 bg-white border border-stone-200 hover:bg-stone-50 transition-colors text-center shadow-xs"
                     >
-                      Explore Coconut Products
+                      View Signature Bestsellers
                     </Link>
                   </div>
                 </div>

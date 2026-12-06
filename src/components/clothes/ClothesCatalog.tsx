@@ -3,7 +3,12 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import ProductGrid from '@/components/product/ProductGrid'
-import { normalizeClothesSubcategory, getCanonicalClothesSubcategory } from '@/lib/constants'
+import {
+  SAREE_COLLECTIONS,
+  normalizeSareeCollection,
+  matchesSareeCollection,
+} from '@/lib/constants'
+import { Sparkles } from 'lucide-react'
 
 interface ClothesCatalogProps {
   initialProducts: any[]
@@ -22,65 +27,50 @@ export default function ClothesCatalog({
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const currentUrlSub = normalizeClothesSubcategory(
-    searchParams?.get('subcategory') || initialSubcategory || ''
+  const initialCol = normalizeSareeCollection(
+    searchParams?.get('collection') || searchParams?.get('subcategory') || initialSubcategory || ''
   )
-  const [activeSub, setActiveSub] = useState<string>(currentUrlSub)
+  const [activeCollection, setActiveCollection] = useState<string>(initialCol)
 
-  // Keep activeSub in sync whenever searchParams changes (e.g. Header dropdown links or external navigation)
   useEffect(() => {
-    const urlSub = normalizeClothesSubcategory(searchParams?.get('subcategory') || '')
-    setActiveSub(urlSub)
+    const col = normalizeSareeCollection(
+      searchParams?.get('collection') || searchParams?.get('subcategory') || ''
+    )
+    setActiveCollection(col)
   }, [searchParams])
 
-  // Synchronize with browser Back and Forward buttons (popstate)
-  useEffect(() => {
-    const handlePopState = () => {
-      try {
-        const urlParams = new URLSearchParams(window.location.search)
-        const popSub = normalizeClothesSubcategory(urlParams.get('subcategory') || '')
-        setActiveSub(popSub)
-      } catch (err) {
-        console.error('popstate handling error:', err)
-      }
-    }
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
-  }, [])
-
   const filters = [
-    { label: 'All Clothes', value: '' },
-    { label: 'Shirt', value: 'shirt' },
-    { label: 'Saree', value: 'saree' },
-    { label: 'Pant', value: 'pant' },
-    { label: 'Vesti', value: 'vesti' },
+    { label: 'All Sarees', value: '' },
+    ...SAREE_COLLECTIONS.map((c) => ({ label: c.name, value: c.slug })),
   ]
 
-  const handleSelectSub = (val: string) => {
-    const canonical = normalizeClothesSubcategory(val)
-    // 1. Instant 0ms state update (immediate UI response)
-    setActiveSub(canonical)
-
-    // 2. Build updated query URL and update Next.js router
+  const handleSelectCollection = (val: string) => {
+    const normalized = normalizeSareeCollection(val)
+    setActiveCollection(normalized)
     const params = new URLSearchParams(searchParams ? searchParams.toString() : '')
-    if (canonical) {
-      params.set('subcategory', canonical)
+    params.delete('subcategory')
+    if (normalized) {
+      params.set('collection', normalized)
     } else {
-      params.delete('subcategory')
+      params.delete('collection')
     }
     const qs = params.toString()
-    const targetUrl = qs ? `${pathname}?${qs}` : pathname
-
-    router.replace(targetUrl, { scroll: false })
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
   }
 
   const searchQuery = (searchParams?.get('search') || searchParams?.get('q') || '').trim().toLowerCase()
+  const bestsellersOnly = searchParams?.get('filter') === 'bestsellers'
 
   const filteredProducts = useMemo(() => {
     let list = initialProducts
 
-    if (activeSub) {
-      list = list.filter((p) => getCanonicalClothesSubcategory(p) === activeSub)
+    if (bestsellersOnly) {
+      const bs = list.filter((p) => p.isBestseller)
+      if (bs.length > 0) list = bs
+    }
+
+    if (activeCollection) {
+      list = list.filter((p) => matchesSareeCollection(p, activeCollection))
     }
 
     if (searchQuery) {
@@ -93,48 +83,54 @@ export default function ClothesCatalog({
           : typeof p.tags === 'string'
           ? p.tags.toLowerCase()
           : ''
-        const tagMatch = tags.includes(searchQuery)
-        return titleMatch || descMatch || subMatch || tagMatch
+        return titleMatch || descMatch || subMatch || tags.includes(searchQuery)
       })
     }
 
     return list
-  }, [initialProducts, activeSub, searchQuery])
+  }, [initialProducts, activeCollection, searchQuery, bestsellersOnly])
 
-  const activeLabel = filters.find((f) => f.value.toLowerCase() === activeSub && f.value !== '')?.label
+  const activeLabel = filters.find((f) => f.value === activeCollection && f.value !== '')?.label
 
   return (
     <main className="min-h-screen">
-      {/* Clothes Hero Banner */}
-      <div className="relative w-full h-[180px] xs:h-[220px] sm:h-[280px] md:h-[340px] lg:h-[380px] overflow-hidden bg-[#2a060b]">
+      {/* Luxury Saree Boutique Hero Banner */}
+      <div className="relative w-full h-[200px] xs:h-[230px] sm:h-[290px] md:h-[350px] lg:h-[390px] overflow-hidden bg-[#1a0526]">
         <img
           src={bannerImg}
-          alt={bannerTitle || 'DRS Traders Clothes Collection'}
+          alt={bannerTitle || 'DRS Traders Saree Collection'}
           className="w-full h-full object-cover object-center block"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute bottom-3 sm:bottom-4 md:bottom-6 left-0 right-0 flex justify-center z-10">
-          <p className="text-white text-[10px] sm:text-xs md:text-sm font-medium bg-black/50 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full backdrop-blur-md shadow-lg border border-white/20">
-            {filteredProducts.length} {filteredProducts.length === 1 ? 'Product' : 'Products'} · Pan-India Express Delivery
+        <div className="absolute inset-0 bg-gradient-to-t from-[#14021c]/85 via-[#2a0638]/40 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-5 sm:bottom-7 flex flex-col items-center text-center px-4 z-10">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-2 backdrop-blur-md">
+            <Sparkles className="w-3 h-3 text-amber-300" />
+            <span>Salem Handloom &amp; Zari Heritage</span>
+          </span>
+          <h1 className="font-serif text-xl sm:text-3xl md:text-4xl font-bold text-white drop-shadow">
+            {activeLabel || (bannerTitle?.trim() || 'Signature Saree Boutique')}
+          </h1>
+          <p className="text-amber-100/90 text-[11px] sm:text-xs mt-1 font-medium">
+            {filteredProducts.length} {filteredProducts.length === 1 ? 'Exquisite Drape' : 'Exquisite Drapes'} · Insured Pan-India Dispatch
           </p>
         </div>
       </div>
 
-      {/* Filter Navigation Bar (Horizontal Swipeable Pills with instant 0ms switching) */}
-      <div className="sticky top-[94px] lg:top-[80px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
+      {/* Filter Navigation Bar */}
+      <div className="sticky top-[94px] lg:top-[80px] z-30 bg-white/80 backdrop-blur-xl border-b border-amber-200/50 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex gap-2 overflow-x-auto py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
             {filters.map((f) => {
-              const isSelected = activeSub === f.value.toLowerCase()
+              const isSelected = activeCollection === f.value
               return (
                 <button
-                  key={f.value}
+                  key={f.value || 'all'}
                   type="button"
-                  onClick={() => handleSelectSub(f.value)}
+                  onClick={() => handleSelectCollection(f.value)}
                   className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-purple-900 text-white shadow-md shadow-purple-900/25 scale-[1.02]'
-                      : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                      ? 'saree-gradient text-white shadow-md shadow-fuchsia-900/25 scale-[1.02]'
+                      : 'bg-white/80 border border-amber-200/70 text-stone-700 hover:border-fuchsia-300 hover:text-purple-900'
                   }`}
                 >
                   <span>{f.label}</span>

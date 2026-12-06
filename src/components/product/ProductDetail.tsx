@@ -9,7 +9,7 @@ import ProductCard from '@/components/ui/ProductCard'
 import ProductReviewSection from '@/components/product/ProductReviewSection'
 import { trackAddToCart, trackViewContent } from '@/lib/fpixel'
 import { Product } from '@/types'
-import { normalizeClothesSubcategory, normalizeCoconutSubcategory, formatSubcategoryName } from '@/lib/constants'
+import { formatSubcategoryName, normalizeSareeCollection } from '@/lib/constants'
 
 interface Review {
   id: string; name: string; rating: number; comment?: string; verified: boolean; createdAt: string
@@ -52,14 +52,8 @@ export default function ProductDetail({ product, related }: Props) {
   const specs = product.specs as Record<string, string> || {}
   const reviews = (product as any).reviews || []
   const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
-  const isClothes = 
-    product.category?.toLowerCase() === 'saree' || 
-    product.category?.toLowerCase() === 'clothes' ||
-    product.category?.toLowerCase() === 'clothing' ||
-    ['shirt', 'saree', 'pant', 'vesti', 'dhoti', 'silk', 'cotton', 'designer', 'linen', 'pattu'].includes(
-      (product.subcategory || '').toLowerCase()
-    )
-  const isSaree = isClothes
+  const isClothes = true
+  const isSaree = true
 
   useEffect(() => {
     trackViewContent({
@@ -113,21 +107,21 @@ export default function ProductDetail({ product, related }: Props) {
       <nav className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-500 mb-6 flex-wrap">
         <Link href="/" className="hover:text-brand-600">Home</Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <Link href={isClothes ? '/clothes' : '/coconut-products'} className="hover:text-brand-600 font-medium">
-          {isClothes ? 'Clothes' : 'Coconut Products'}
+        <Link href="/sarees" className="hover:text-brand-600 font-medium">
+          Sarees
         </Link>
         {product.subcategory && (
           <>
             <ChevronRight className="w-3.5 h-3.5" />
             <Link
               href={
-                isClothes
-                  ? `/clothes?subcategory=${normalizeClothesSubcategory(product.subcategory)}`
-                  : `/coconut-products?subcategory=${normalizeCoconutSubcategory(product.subcategory)}`
+                normalizeSareeCollection(product.subcategory)
+                  ? `/sarees?collection=${normalizeSareeCollection(product.subcategory)}`
+                  : '/sarees'
               }
               className="hover:text-brand-600 font-medium"
             >
-              {formatSubcategoryName(product.subcategory, isClothes ? 'clothes' : 'coconut_products')}
+              {formatSubcategoryName(product.subcategory, 'saree')}
             </Link>
           </>
         )}
@@ -145,9 +139,8 @@ export default function ProductDetail({ product, related }: Props) {
               decoding="async"
               className="w-full h-full object-contain object-center transition-all duration-300"
               onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = isClothes
-                  ? 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
-                  : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80'
+                (e.currentTarget as HTMLImageElement).src =
+                  'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
               }}
             />
             {discount > 0 && (

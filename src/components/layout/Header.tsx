@@ -21,7 +21,7 @@ import {
 import { useCartStore } from '@/store/cart'
 import CartDrawer from '@/components/cart/CartDrawer'
 import { useSession, signOut } from 'next-auth/react'
-import { CLOTHES_SUBCATEGORIES, COCONUT_SUBCATEGORIES } from '@/lib/constants'
+import { SAREE_COLLECTIONS } from '@/lib/constants'
 
 export default function Header() {
   const router = useRouter()
@@ -33,11 +33,9 @@ export default function Header() {
   const [isAccountOpen, setIsAccountOpen] = useState(false)
   const [isClient, setIsClient] = useState(false)
   const [clothesOpen, setClothesOpen] = useState(false)
-  const [coconutOpen, setCoconutOpen] = useState(false)
 
   const accountRef = useRef<HTMLDivElement>(null)
   const clothesRef = useRef<HTMLDivElement>(null)
-  const coconutRef = useRef<HTMLDivElement>(null)
 
   const { getItemCount, openCart } = useCartStore()
   const itemCount = getItemCount()
@@ -53,7 +51,6 @@ export default function Header() {
     const handleClickOutside = (e: MouseEvent) => {
       if (accountRef.current && !accountRef.current.contains(e.target as Node)) setIsAccountOpen(false)
       if (clothesRef.current && !clothesRef.current.contains(e.target as Node)) setClothesOpen(false)
-      if (coconutRef.current && !coconutRef.current.contains(e.target as Node)) setCoconutOpen(false)
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
@@ -70,12 +67,7 @@ export default function Header() {
     const query = searchQuery.trim()
     if (!query) return
     setIsSearchOpen(false)
-    const lower = query.toLowerCase()
-    if (['coco', 'peat', 'oil', 'scrub', 'brick', 'coconut'].some(k => lower.includes(k))) {
-      router.push(`/coconut-products?search=${encodeURIComponent(query)}`)
-    } else {
-      router.push(`/clothes?search=${encodeURIComponent(query)}`)
-    }
+    router.push(`/sarees?search=${encodeURIComponent(query)}`)
   }
 
   return (
@@ -119,7 +111,7 @@ export default function Header() {
                 Home
               </Link>
 
-              {/* Clothes Button (Dropdown, Pure Text, No Icons) */}
+              {/* Sarees Collection Dropdown */}
               <div
                 ref={clothesRef}
                 className="relative"
@@ -127,14 +119,14 @@ export default function Header() {
                 onMouseLeave={() => setClothesOpen(false)}
               >
                 <Link
-                  href="/clothes"
+                  href="/sarees"
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
                     clothesOpen
                       ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-md shadow-amber-400/25'
                       : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300'
                   }`}
                 >
-                  <span>Clothes</span>
+                  <span>Sarees</span>
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen ? 'rotate-180 text-stone-950' : 'text-amber-300'}`} />
                 </Link>
 
@@ -145,22 +137,22 @@ export default function Header() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.96 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-72 z-50"
+                      className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-80 z-50"
                     >
                       <div className="bg-[#12031a]/98 backdrop-blur-2xl rounded-2xl border border-amber-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-3 text-stone-100">
                         <div className="px-3 py-2 border-b border-white/10 mb-1 flex items-center justify-between">
                           <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
-                            Clothes Collection
+                            Curated Saree Weaves
                           </span>
-                          <Link href="/clothes" className="text-xs font-bold text-stone-300 hover:text-amber-300 flex items-center gap-1 transition-colors">
+                          <Link href="/sarees" className="text-xs font-bold text-stone-300 hover:text-amber-300 flex items-center gap-1 transition-colors">
                             <span>View All</span>
                             <ArrowRight className="w-3 h-3" />
                           </Link>
                         </div>
-                        {CLOTHES_SUBCATEGORIES.map((sub) => (
+                        {SAREE_COLLECTIONS.map((sub) => (
                           <Link
                             key={sub.id}
-                            href={`/clothes?subcategory=${sub.slug}`}
+                            href={`/sarees?collection=${sub.slug}`}
                             onClick={() => setClothesOpen(false)}
                             className="block px-3 py-2 rounded-xl hover:bg-white/10 text-stone-200 hover:text-amber-300 transition-colors border border-transparent hover:border-amber-400/20"
                           >
@@ -174,60 +166,13 @@ export default function Header() {
                 </AnimatePresence>
               </div>
 
-              {/* Coconut Products Button (Dropdown, Pure Text, No Icons) */}
-              <div
-                ref={coconutRef}
-                className="relative"
-                onMouseEnter={() => setCoconutOpen(true)}
-                onMouseLeave={() => setCoconutOpen(false)}
+              {/* Signature Bestsellers Link */}
+              <Link
+                href="/sarees?filter=bestsellers"
+                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
               >
-                <Link
-                  href="/coconut-products"
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
-                    coconutOpen
-                      ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-stone-950 shadow-md shadow-emerald-400/25'
-                      : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-emerald-400 hover:to-emerald-500 border border-transparent hover:border-emerald-300'
-                  }`}
-                >
-                  <span>Coconut Products</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${coconutOpen ? 'rotate-180 text-stone-950' : 'text-emerald-300'}`} />
-                </Link>
-
-                <AnimatePresence>
-                  {coconutOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-80 z-50"
-                    >
-                      <div className="bg-[#051c14]/98 backdrop-blur-2xl rounded-2xl border border-emerald-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-3 text-stone-100">
-                        <div className="px-3 py-2 border-b border-white/10 mb-1 flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
-                            Natural Farm Products
-                          </span>
-                          <Link href="/coconut-products" className="text-xs font-bold text-stone-300 hover:text-emerald-300 flex items-center gap-1 transition-colors">
-                            <span>View All</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Link>
-                        </div>
-                        {COCONUT_SUBCATEGORIES.map((sub) => (
-                          <Link
-                            key={sub.id}
-                            href={`/coconut-products?subcategory=${sub.slug}`}
-                            onClick={() => setCoconutOpen(false)}
-                            className="block px-3 py-2 rounded-xl hover:bg-white/10 text-stone-200 hover:text-emerald-300 transition-colors border border-transparent hover:border-emerald-400/20"
-                          >
-                            <p className="text-xs font-bold tracking-wide">{sub.name}</p>
-                            <p className="text-[11px] text-stone-400 leading-tight mt-0.5">{sub.desc}</p>
-                          </Link>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                Bestsellers
+              </Link>
 
               {/* About Us Button */}
               <Link
@@ -247,7 +192,7 @@ export default function Header() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search products..."
+                  placeholder="Search sarees..."
                   className="w-28 lg:w-36 xl:w-48 focus:w-56 pl-8 pr-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 focus:bg-white border border-white/20 focus:border-amber-400 text-xs text-white focus:text-stone-900 placeholder:text-stone-300 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
                 />
                 <Search className="w-3.5 h-3.5 text-stone-300 absolute left-3 pointer-events-none" />
@@ -400,7 +345,7 @@ export default function Header() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search products..."
+                    placeholder="Search silk, Banarasi, cotton sarees..."
                     className="w-full pl-10 pr-20 py-2.5 bg-white/15 border border-white/25 rounded-full text-white placeholder:text-purple-200/70 focus:bg-white focus:text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium"
                     autoFocus
                   />
@@ -426,16 +371,22 @@ export default function Header() {
               Home
             </Link>
             <Link
-              href="/clothes"
+              href="/sarees"
               className="flex-shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 font-extrabold uppercase tracking-wider text-[11px] shadow-sm transition-all"
             >
-              Clothes
+              All Sarees
             </Link>
             <Link
-              href="/coconut-products"
-              className="flex-shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-stone-950 font-extrabold uppercase tracking-wider text-[11px] shadow-sm transition-all"
+              href="/sarees?collection=kanchipuram"
+              className="flex-shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-fuchsia-500/80 to-purple-600/80 text-white font-bold uppercase tracking-wider text-[11px] shadow-sm transition-all"
             >
-              Coconut Products
+              Kanchipuram Silk
+            </Link>
+            <Link
+              href="/sarees?collection=kubera-pattu"
+              className="flex-shrink-0 px-3 py-1 rounded-full bg-white/10 text-amber-200 hover:text-white text-[11px] font-bold tracking-wide transition-all border border-amber-400/25"
+            >
+              Kubera Pattu
             </Link>
             <Link
               href="/track-order"
@@ -516,47 +467,23 @@ export default function Header() {
                         Home
                       </Link>
 
-                      {/* Clothes */}
-                      <div className="rounded-2xl bg-purple-50/60 p-3.5 border border-purple-100">
+                      {/* Saree Collections */}
+                      <div className="rounded-2xl bg-purple-50/70 p-3.5 border border-purple-100">
                         <Link
-                          href="/clothes"
+                          href="/sarees"
                           onClick={() => setIsMobileMenuOpen(false)}
                           className="flex items-center justify-between font-bold text-xs uppercase tracking-wider text-purple-950 mb-2"
                         >
-                          <span>Clothes</span>
+                          <span>Saree Collections</span>
                           <span className="text-[11px] text-purple-700 font-semibold normal-case">View All →</span>
                         </Link>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {CLOTHES_SUBCATEGORIES.map((sub) => (
-                            <Link
-                              key={sub.id}
-                              href={`/clothes?subcategory=${sub.slug}`}
-                              onClick={() => setIsMobileMenuOpen(false)}
-                              className="text-center py-2 px-2.5 rounded-xl bg-white text-stone-800 text-xs font-semibold shadow-2xs border border-purple-100 hover:bg-purple-100 transition-colors"
-                            >
-                              <span>{sub.name}</span>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Coconut Products */}
-                      <div className="rounded-2xl bg-emerald-50/60 p-3.5 border border-emerald-100">
-                        <Link
-                          href="/coconut-products"
-                          onClick={() => setIsMobileMenuOpen(false)}
-                          className="flex items-center justify-between font-bold text-xs uppercase tracking-wider text-emerald-950 mb-2"
-                        >
-                          <span>Coconut Products</span>
-                          <span className="text-[11px] text-emerald-700 font-semibold normal-case">View All →</span>
-                        </Link>
                         <div className="grid grid-cols-1 gap-1.5">
-                          {COCONUT_SUBCATEGORIES.map((sub) => (
+                          {SAREE_COLLECTIONS.map((sub) => (
                             <Link
                               key={sub.id}
-                              href={`/coconut-products?subcategory=${sub.slug}`}
+                              href={`/sarees?collection=${sub.slug}`}
                               onClick={() => setIsMobileMenuOpen(false)}
-                              className="text-center py-2 px-3 rounded-xl bg-white text-stone-800 text-xs font-semibold shadow-2xs border border-emerald-100 hover:bg-emerald-100 transition-colors"
+                              className="text-center py-2 px-3 rounded-xl bg-white text-stone-800 text-xs font-semibold shadow-2xs border border-purple-100 hover:bg-purple-100 transition-colors"
                             >
                               <span>{sub.name}</span>
                             </Link>

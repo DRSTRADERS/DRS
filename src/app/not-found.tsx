@@ -24,11 +24,11 @@ export default function NotFound() {
             Back to Home
           </Link>
           <Link
-            href="/clothes"
+            href="/sarees"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-stone-100 text-stone-700 text-sm font-medium hover:bg-stone-200 transition-all border border-stone-200"
           >
             <ShoppingBag className="w-4 h-4" />
-            Explore Store
+            Explore Sarees
           </Link>
         </div>
       </div>

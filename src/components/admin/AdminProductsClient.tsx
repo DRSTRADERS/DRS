@@ -19,7 +19,7 @@ import {
   ExternalLink
 } from 'lucide-react'
 import { formatPrice, parseJSON, getDiscountPercent } from '@/lib/utils'
-import { normalizeClothesSubcategory, normalizeCoconutSubcategory } from '@/lib/constants'
+import { matchesSareeCollection } from '@/lib/constants'
 
 interface ProductItem {
   id: string
@@ -70,21 +70,14 @@ export default function AdminProductsClient({
     setTimeout(() => setToastMessage(null), 4000)
   }
 
-  // Filter products by search and category
+  // Filter products by search and collection
   const filteredProducts = products.filter((p) => {
-    const matchesCategory = !selectedCategory
-      ? true
-      : selectedCategory === 'clothes'
-      ? p.category === 'clothes' || p.category === 'saree'
-      : selectedCategory === 'coconut_products'
-      ? p.category === 'coconut_products' || p.category === 'cocopeat'
-      : p.category === selectedCategory
+    const isCoco = p.category === 'coconut_products' || p.category === 'cocopeat' || p.category === 'coconut'
+    if (isCoco && selectedCategory !== 'legacy_coconut') return false
 
     const matchesSubcategory = !selectedSubcategory
       ? true
-      : selectedCategory === 'clothes' || p.category === 'clothes' || p.category === 'saree'
-      ? normalizeClothesSubcategory(p.subcategory || '') === normalizeClothesSubcategory(selectedSubcategory)
-      : normalizeCoconutSubcategory(p.subcategory || '') === normalizeCoconutSubcategory(selectedSubcategory)
+      : matchesSareeCollection(p, selectedSubcategory)
 
     const matchesSearch = !search.trim()
       ? true
@@ -92,7 +85,7 @@ export default function AdminProductsClient({
         (p.sku && p.sku.toLowerCase().includes(search.toLowerCase())) ||
         (p.subcategory && p.subcategory.toLowerCase().includes(search.toLowerCase()))
 
-    return matchesCategory && matchesSubcategory && matchesSearch
+    return matchesSubcategory && matchesSearch
   })
 
   // Permanent Delete Execution
@@ -151,7 +144,7 @@ export default function AdminProductsClient({
             </span>
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
-            Catalog & Products
+            Saree Catalog &amp; Inventory
           </h2>
         </div>
 
@@ -160,27 +153,29 @@ export default function AdminProductsClient({
           className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl saree-gradient text-white font-bold text-xs shadow-lg shadow-fuchsia-600/25 hover:shadow-xl hover:shadow-fuchsia-600/35 hover:-translate-y-0.5 transition-all"
         >
           <Plus className="w-4 h-4" />
-          <span>Add New Product</span>
+          <span>Add New Saree</span>
         </Link>
       </div>
 
-      {/* Category Pills & Live Search Bar */}
+      {/* Saree Collection Pills & Live Search Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white/80 backdrop-blur-xl p-3 rounded-3xl border border-stone-200/80 shadow-xs">
         
-        {/* Category Tabs */}
+        {/* Collection Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0" style={{ scrollbarWidth: 'none' }}>
           {[
-            { label: 'All Catalog', value: '', count: products.length },
-            { label: '👗 Clothes', value: 'clothes' },
-            { label: '🥥 Coconut Products', value: 'coconut_products' },
+            { label: 'All Sarees', value: '' },
+            { label: 'Kanchipuram Silk', value: 'kanchipuram' },
+            { label: 'Banarasi Silk', value: 'banarasi' },
+            { label: 'Kubera Pattu', value: 'kubera-pattu' },
+            { label: 'Linen & Cotton', value: 'linen-cotton' },
           ].map((tab) => {
-            const isSelected = selectedCategory === tab.value
+            const isSelected = selectedSubcategory === tab.value
             return (
               <button
-                key={tab.value}
+                key={tab.value || 'all'}
                 onClick={() => {
-                  setSelectedCategory(tab.value)
-                  setSelectedSubcategory('')
+                  setSelectedCategory('')
+                  setSelectedSubcategory(tab.value)
                 }}
                 className={`flex-shrink-0 px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all duration-200 ${
                   isSelected
@@ -207,46 +202,7 @@ export default function AdminProductsClient({
         </div>
       </div>
 
-      {/* Subcategory Secondary Quick Filter Bar */}
-      {selectedCategory && (
-        <div className="flex items-center gap-2 overflow-x-auto px-1 py-1 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 pl-1">Subcategory:</span>
-          {(selectedCategory === 'clothes'
-            ? [
-                { label: 'All Clothes', value: '' },
-                { label: '👔 Shirt', value: 'shirt' },
-                { label: '✨ Saree', value: 'saree' },
-                { label: '👖 Pant', value: 'pant' },
-                { label: '🥻 Vesti', value: 'vesti' },
-              ]
-            : [
-                { label: 'All Coconut', value: '' },
-                { label: '🧱 Cocopeat Bricks', value: 'cocopeat-bricks' },
-                { label: '🌱 Cocopeat Powder', value: 'cocopeat-powder' },
-                { label: '🥥 Coconut', value: 'coconut' },
-                { label: '🪔 Coconut Oil', value: 'coconut-oil' },
-                { label: '🧽 Coconut Scrubber', value: 'coconut-scrubber' },
-              ]
-          ).map((sub) => {
-            const isSubSelected = selectedSubcategory === sub.value
-            return (
-              <button
-                key={sub.value}
-                onClick={() => setSelectedSubcategory(sub.value)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  isSubSelected
-                    ? selectedCategory === 'clothes'
-                      ? 'bg-purple-900 text-white shadow-sm'
-                      : 'bg-emerald-800 text-white shadow-sm'
-                    : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-50'
-                }`}
-              >
-                {sub.label}
-              </button>
-            )
-          })}
-        </div>
-      )}
+      {/* Legacy subcategory block removed — collection pills live in header above */}
 
       {/* Metric Counters */}
       <div className="flex items-center gap-3 text-xs font-semibold text-stone-600 px-1">
@@ -345,13 +301,8 @@ export default function AdminProductsClient({
 
                       {/* Category & Subcategory */}
                       <td className="p-4 sm:p-5">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
-                          isClothes
-                            ? 'bg-purple-100/80 text-purple-900 border border-purple-200/60'
-                            : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200/60'
-                        }`}>
-                          {isClothes ? '👗 ' : '🥥 '}
-                          {product.subcategory || (isClothes ? 'Clothes' : 'Coconut Products')}
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-purple-100/80 text-purple-900 border border-purple-200/60">
+                          ✨ {product.subcategory || 'Saree'}
                         </span>
                       </td>
 

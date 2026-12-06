@@ -17,7 +17,7 @@ export default function BestsellerCarousel({ title, products, theme }: Props) {
   const [canScrollRight, setCanScrollRight] = useState(true)
 
   const isSaree = theme === 'saree'
-  const viewAllHref = isSaree ? '/clothes' : '/coconut-products'
+  const viewAllHref = '/sarees'
 
   const checkScroll = () => {
     if (!scrollRef.current) return
@@ -83,9 +83,7 @@ export default function BestsellerCarousel({ title, products, theme }: Props) {
               {title}
             </h2>
             <p className="text-stone-500 font-sans text-sm sm:text-base mt-1.5 max-w-xl">
-              {isSaree 
-                ? 'Handcrafted pure silks and artisanal fabrics woven for timeless elegance.' 
-                : 'High-expansion, triple-washed coconut substrate for thriving root systems.'}
+              Handwoven pure silks, radiant zari borders, and artisan cotton sarees crafted for timeless grace.
             </p>
           </div>
 

@@ -23,9 +23,9 @@ export default function ReturnsPolicyPage() {
             </ul>
             <h2 className="text-xl font-bold text-gray-900">Non-Returnable</h2>
             <ul className="list-disc pl-6 space-y-1">
-              <li>Cocopeat products (once opened)</li>
-              <li>Items used or washed</li>
-              <li>Items without original tags</li>
+              <li>Sarees altered, fall/pico stitched, or with detached tassels</li>
+              <li>Items worn, washed, or damaged after delivery</li>
+              <li>Items without original boutique packaging &amp; tags</li>
             </ul>
             <h2 className="text-xl font-bold text-gray-900">Refund Process</h2>
             <p>Refunds are processed within 5–7 business days to the original payment method. COD orders receive bank transfer refunds.</p>

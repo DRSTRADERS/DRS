@@ -84,6 +84,13 @@ export async function GET(req: NextRequest) {
     where.isActive = true
   }
 
+  // Public storefront exclusively focuses on Sarees — never return coconut/cocopeat products publicly
+  if (!isAdmin) {
+    where.category = {
+      notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'],
+    }
+  }
+
   const [products, total] = await Promise.all([
     prisma.product.findMany({
       where,

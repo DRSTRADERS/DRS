@@ -19,7 +19,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const [touchEndX, setTouchEndX] = useState<number | null>(null)
 
-  const cleanHref = (url?: string, fallback: string = '/clothes') => {
+  const cleanHref = (url?: string, fallback: string = '/sarees') => {
     if (!url || typeof url !== 'string' || !url.trim()) return fallback
     let clean = url.trim()
     try {
@@ -29,48 +29,47 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       }
     } catch {}
     if (!clean.startsWith('/')) clean = `/${clean}`
-    if (clean === '/sarees' || clean.startsWith('/sarees?')) clean = clean.replace('/sarees', '/clothes')
-    if (clean === '/cocopeat' || clean.startsWith('/cocopeat?')) clean = clean.replace('/cocopeat', '/coconut-products')
+    if (clean === '/clothes' || clean.startsWith('/clothes?')) clean = clean.replace('/clothes', '/sarees')
+    if (clean.includes('coconut') || clean.includes('cocopeat')) return '/sarees'
     return clean || fallback
   }
 
   const slides = banners.length > 0
     ? banners.map((b, i) => {
         const hasText = Boolean(b.title?.trim() || b.subtitle?.trim())
-        const defaultDest = i % 2 === 0 ? '/clothes' : '/coconut-products'
         return {
           id: b.id,
           title: b.title || '',
           subtitle: b.subtitle || '',
           hasText,
-          image: b.image || (i % 2 === 0 ? '/saree-banner.jpg' : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1400&q=85'),
-          theme: i % 2 === 0 ? 'clothes' : 'coconut',
-          cta: { text: b.ctaText || (hasText ? 'Explore Collection' : ''), href: cleanHref(b.link, defaultDest) },
+          image: b.image || '/saree-banner.jpg',
+          theme: 'clothes',
+          cta: { text: b.ctaText || (hasText ? 'Explore Sarees' : ''), href: cleanHref(b.link, '/sarees') },
           gradient: i % 2 === 0
-            ? 'from-stone-950/90 via-stone-950/50 to-transparent'
-            : 'from-emerald-950/85 via-emerald-950/45 to-transparent',
+            ? 'from-[#1a0526]/90 via-[#2a083b]/55 to-transparent'
+            : 'from-[#28071e]/90 via-[#3b0c2e]/50 to-transparent',
         }
       })
     : [
         {
           id: 'default-1',
-          title: 'Timeless Clothes Collection',
-          subtitle: 'Premium Shirts, Sarees, Pants & Vestis — handcrafted quality from Salem, Tamil Nadu.',
+          title: 'Royal Kanchipuram & Salem Silk Sarees',
+          subtitle: 'Heirloom Zari Kanchivaram, Banarasi Semi-Katan, Kubera Pattu & Handloom Linen Sarees direct from weavers.',
           hasText: true,
           image: '/saree-banner.jpg',
           theme: 'clothes',
-          cta: { text: 'Shop Clothes', href: '/clothes' },
-          gradient: 'from-stone-950/90 via-stone-950/50 to-transparent',
+          cta: { text: 'Shop Saree Boutique', href: '/sarees' },
+          gradient: 'from-[#1a0526]/90 via-[#2d0940]/55 to-transparent',
         },
         {
           id: 'default-2',
-          title: 'Pure Coconut Products',
-          subtitle: 'Farm-fresh Cocopeat Bricks, Powder, Coconut Oil & Eco Scrubbers — straight from Tamil Nadu.',
+          title: 'Festive & Bridal Zari Weaves',
+          subtitle: 'Hand-finished borders, luminous silk drape, and pan-India insured courier delivery from Salem.',
           hasText: true,
-          image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1400&q=85',
-          theme: 'coconut',
-          cta: { text: 'Shop Coconut Products', href: '/coconut-products' },
-          gradient: 'from-emerald-950/85 via-emerald-950/45 to-transparent',
+          image: '/saree-banner.jpg',
+          theme: 'clothes',
+          cta: { text: 'View Bestsellers', href: '/sarees?filter=bestsellers' },
+          gradient: 'from-[#28071e]/90 via-[#420c2c]/50 to-transparent',
         },
       ]
 
@@ -223,14 +222,10 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                   )}
 
                   <Link
-                    href={slide.theme === 'clothes' ? '/coconut-products' : '/clothes'}
-                    className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full font-medium text-sm text-white bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 backdrop-blur-sm transition-all duration-300"
+                    href="/sarees?filter=bestsellers"
+                    className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full font-medium text-sm text-white bg-white/10 hover:bg-white/20 border border-amber-300/35 hover:border-amber-300/60 backdrop-blur-sm transition-all duration-300"
                   >
-                    {slide.theme === 'clothes' ? (
-                      <span>Coconut Products</span>
-                    ) : (
-                      <span>Shop Clothes</span>
-                    )}
+                    <span>Signature Bestsellers</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </motion.div>

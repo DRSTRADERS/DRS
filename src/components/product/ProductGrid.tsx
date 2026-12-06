@@ -9,25 +9,24 @@ interface Props {
   activeSubcategoryName?: string
 }
 
-export default function ProductGrid({ products, theme, activeSubcategoryName }: Props) {
+export default function ProductGrid({ products, activeSubcategoryName }: Props) {
   if (products.length === 0) {
-    const isClothes = theme === 'saree'
     const waText = encodeURIComponent(
-      `Hi DRS TRADERS! I am inquiring about availability of ${activeSubcategoryName || (isClothes ? 'Clothes' : 'Coconut Products')} from your Salem store.`
+      `Hi DRS TRADERS! I am inquiring about availability of ${activeSubcategoryName || 'Silk & Designer Sarees'} from your Salem boutique.`
     )
 
     return (
-      <div className="text-center py-14 px-6 bg-white/70 backdrop-blur-md rounded-3xl border border-stone-200/80 shadow-xs max-w-xl mx-auto my-8">
-        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 ${isClothes ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700'}`}>
+      <div className="text-center py-14 px-6 bg-white/75 backdrop-blur-xl rounded-3xl border border-amber-200/60 shadow-sm max-w-xl mx-auto my-8">
+        <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-purple-100 text-purple-700">
           <Package className="w-8 h-8" />
         </div>
         <h3 className="font-serif font-bold text-xl sm:text-2xl text-stone-900 mb-2">
-          {activeSubcategoryName ? `${activeSubcategoryName} — Refreshing Stock` : 'No products found'}
+          {activeSubcategoryName ? `${activeSubcategoryName} — New Loom Arrival Soon` : 'No sarees match your filter'}
         </h3>
         <p className="text-stone-600 text-xs sm:text-sm mb-6 max-w-md mx-auto leading-relaxed">
           {activeSubcategoryName
-            ? `We are currently updating our ${activeSubcategoryName} inventory direct from our Salem mills and workshops. WhatsApp our team for real-time stock, pricing, and custom order assistance.`
-            : 'Try choosing another collection filter or explore our full catalog.'}
+            ? `We are currently curating fresh ${activeSubcategoryName} weaves straight from our Salem weavers. Message us on WhatsApp for live drape photos and custom bridal assistance.`
+            : 'Try selecting another saree weave filter or explore our complete boutique collection.'}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <a
@@ -39,10 +38,10 @@ export default function ProductGrid({ products, theme, activeSubcategoryName }: 
             <span>💬 Inquire on WhatsApp</span>
           </a>
           <Link
-            href={isClothes ? '/clothes' : '/coconut-products'}
+            href="/sarees"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs uppercase tracking-wider transition-all"
           >
-            View All {isClothes ? 'Clothes' : 'Coconut Products'}
+            View All Sarees
           </Link>
         </div>
       </div>

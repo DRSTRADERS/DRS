@@ -580,20 +580,20 @@ function LoginFormContent() {
                 <ShoppingBag className="w-4 h-4 text-white" />
               </span>
               <div>
-                <p className="text-xs font-bold text-white leading-tight">Clothes & Handloom</p>
-                <p className="text-[10px] text-fuchsia-300">Shirt • Saree • Pant • Vesti</p>
+                <p className="text-xs font-bold text-white leading-tight">Heritage Silk Sarees</p>
+                <p className="text-[10px] text-fuchsia-300">Kanchipuram • Banarasi</p>
               </div>
             </div>
           </div>
 
           <div className="absolute top-28 right-6 animate-badge-float-2">
-            <div className="px-4 py-2.5 rounded-2xl bg-[#0c1a16]/80 border border-emerald-500/30 text-white shadow-xl shadow-emerald-950/50 backdrop-blur-xl flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl cocopeat-gradient flex items-center justify-center text-white text-xs shadow-md">
-                <Sparkles className="w-4 h-4 text-white" />
+            <div className="px-4 py-2.5 rounded-2xl bg-[#190a22]/80 border border-amber-400/35 text-white shadow-xl shadow-amber-950/50 backdrop-blur-xl flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-xl gold-gradient flex items-center justify-center text-stone-950 text-xs shadow-md">
+                <Sparkles className="w-4 h-4" />
               </span>
               <div>
-                <p className="text-xs font-bold text-white leading-tight">Coconut Products</p>
-                <p className="text-[10px] text-emerald-300">Cocopeat • Oil • Scrubbers</p>
+                <p className="text-xs font-bold text-white leading-tight">Kubera Pattu &amp; Cotton</p>
+                <p className="text-[10px] text-amber-200">Linen Cotton • Handloom</p>
               </div>
             </div>
           </div>
@@ -665,7 +665,7 @@ function LoginFormContent() {
                 <div className="flex items-center justify-center gap-2 mt-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   <p className="text-[11px] text-gray-400 uppercase tracking-widest font-semibold">
-                    {mode === 'login' ? 'Clothes & Coconut Products' : 'Secure Account Verification'}
+                    {mode === 'login' ? 'Royal Silk & Handloom Sarees' : 'Secure Account Verification'}
                   </p>
                 </div>
               </motion.div>

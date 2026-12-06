@@ -186,12 +186,9 @@ export default function AdminBannersPage() {
                   className="input-field font-semibold text-sm"
                 >
                   <option value="hero">Homepage Main Hero Slider (Top of /)</option>
-                  <option value="clothes">Clothes & Sarees Category Hero (/clothes)</option>
-                  <option value="coconut_products">Coconut Products Hero (/coconut-products)</option>
-                  <option value="saree">Sarees Page Hero (Legacy)</option>
-                  <option value="cocopeat">Cocopeat Page Hero (Legacy)</option>
+                  <option value="saree">Saree Boutique Hero (/sarees)</option>
                   <option value="promotional">Promotional Highlight Strip</option>
-                  <option value="category">Category General Banner</option>
+                  <option value="category">Saree Collection Banner</option>
                 </select>
               </div>
 
@@ -368,8 +365,7 @@ export default function AdminBannersPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs px-3 py-1 rounded-full font-bold bg-purple-100/70 text-purple-800 border border-purple-200/50">
                       {banner.type === 'hero' ? '🏠 Homepage Hero Slider' :
-                       banner.type === 'clothes' ? '👗 Clothes Page Hero' :
-                       banner.type === 'coconut_products' ? '🥥 Coconut Products Hero' :
+                       banner.type === 'clothes' || banner.type === 'saree' ? '✨ Sarees Hero' :
                        banner.type}
                     </span>
 

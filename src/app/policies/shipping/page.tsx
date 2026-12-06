@@ -23,7 +23,7 @@ export default function ShippingPolicyPage() {
             <ul className="list-disc pl-6 space-y-1">
               <li>Standard shipping: ₹79 (FREE for orders above ₹999)</li>
               <li>Express shipping: ₹149 flat</li>
-              <li>Bulk cocopeat orders (50 kg): Shipping calculated at checkout based on location</li>
+              <li>Boutique gift &amp; bridal bulk saree orders: Custom insured dispatch calculated at checkout</li>
             </ul>
             <h2 className="text-xl font-bold text-gray-900">Coverage</h2>
             <p>We ship Pan-India — all 28 states and 8 union territories. Remote areas may require 1–2 additional days.</p>

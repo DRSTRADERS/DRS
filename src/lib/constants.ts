@@ -1,10 +1,6 @@
 /**
  * DRS TRADERS — Central E-Commerce Store Configurations
- * Based in Salem, Tamil Nadu
- * 
- * Only Two Primary Categories:
- * 1. Clothes (Shirt, Saree, Pant, Vesti)
- * 2. Coconut Products (Cocopeat Bricks, Cocopeat Powder, Coconut, Coconut Oil, Coconut Scrubber)
+ * Based in Salem, Tamil Nadu — Pure Handloom & Designer Saree Boutique
  */
 
 export interface SubCategoryConfig {
@@ -27,105 +23,66 @@ export interface CategoryConfig {
   subcategories: SubCategoryConfig[]
 }
 
+export const SAREE_COLLECTIONS: SubCategoryConfig[] = [
+  {
+    id: 'kanchipuram',
+    name: 'Kanchipuram Silk',
+    slug: 'kanchipuram',
+    icon: '',
+    desc: 'Royal Kanchivaram & Semi-Silk Zari Border Bridal Sarees',
+    searchTerms: ['kanchipuram', 'kanchivaram', 'party', 'bridal', 'zari'],
+  },
+  {
+    id: 'banarasi',
+    name: 'Banarasi Silk',
+    slug: 'banarasi',
+    icon: '',
+    desc: 'Banarasi Botty, Semi-Katan & Rich Woven Festive Sarees',
+    searchTerms: ['banarasi', 'katan', 'botty', 'brocade', 'festive'],
+  },
+  {
+    id: 'kubera-pattu',
+    name: 'Kubera Pattu',
+    slug: 'kubera-pattu',
+    icon: '',
+    desc: 'Lush Soft-Silk Kubera Pattu Sarees with Temple Borders',
+    searchTerms: ['kubera', 'pattu', 'silk', 'temple', 'wedding'],
+  },
+  {
+    id: 'linen-cotton',
+    name: 'Linen & Cotton',
+    slug: 'linen-cotton',
+    icon: '',
+    desc: 'Breathable Salem Handloom Linen & Pure Cotton Drapes',
+    searchTerms: ['linen', 'cotton', 'handloom', 'daily', 'office'],
+  },
+]
+
 export const STORE_CATEGORIES: Record<'clothes' | 'coconut_products', CategoryConfig> = {
   clothes: {
     id: 'clothes',
-    name: 'Clothes',
-    slug: '/clothes',
+    name: 'Sarees',
+    slug: '/sarees',
     icon: '',
-    badge: 'Fashion & Heritage Textiles',
+    badge: 'Heritage Silk & Handloom Boutique',
     theme: 'clothes',
-    colorClass: 'from-purple-900 via-pink-900 to-amber-900',
-    subcategories: [
-      {
-        id: 'shirt',
-        name: 'Shirt',
-        slug: 'shirt',
-        icon: '',
-        desc: 'Premium Casual, Formal & Handloom Shirts',
-        searchTerms: ['shirt', 'cotton shirt', 'formal shirt', 'casual shirt', 'linen shirt'],
-      },
-      {
-        id: 'saree',
-        name: 'Saree',
-        slug: 'saree',
-        icon: '',
-        desc: 'Authentic Pure Silk, Cotton, Pattu & Designer Sarees',
-        searchTerms: ['saree', 'silk', 'kanchipuram', 'banarasi', 'cotton saree', 'pattu', 'designer saree'],
-      },
-      {
-        id: 'pant',
-        name: 'Pant',
-        slug: 'pant',
-        icon: '',
-        desc: 'Tailored Cotton, Linen & Daily Wear Pants',
-        searchTerms: ['pant', 'trousers', 'cotton pant', 'chinos', 'linen pant'],
-      },
-      {
-        id: 'vesti',
-        name: 'Vesti',
-        slug: 'vesti',
-        icon: '',
-        desc: 'Traditional Salem Pure Cotton & Silk Dhotis / Vestis',
-        searchTerms: ['vesti', 'veshti', 'dhoti', 'traditional vesti', 'pattu vesti', 'cotton dhoti'],
-      },
-    ],
+    colorClass: 'from-purple-950 via-fuchsia-900 to-amber-900',
+    subcategories: SAREE_COLLECTIONS,
   },
   coconut_products: {
     id: 'coconut_products',
-    name: 'Coconut Products',
-    slug: '/coconut-products',
+    name: 'Sarees',
+    slug: '/sarees',
     icon: '',
-    badge: '100% Natural & Organic',
-    theme: 'coconut',
-    colorClass: 'from-emerald-950 via-green-900 to-stone-900',
-    subcategories: [
-      {
-        id: 'cocopeat-bricks',
-        name: 'Cocopeat Bricks',
-        slug: 'cocopeat-bricks',
-        icon: '',
-        desc: 'Expanding 5kg, 10kg & 20kg Triple-Washed Blocks',
-        searchTerms: ['cocopeat bricks', 'brick', '5kg', '10kg', '20kg', 'block', 'compressed block'],
-      },
-      {
-        id: 'cocopeat-powder',
-        name: 'Cocopeat Powder',
-        slug: 'cocopeat-powder',
-        icon: '',
-        desc: 'Ready-to-Use Fine De-fibred Growing Medium & Soil Booster',
-        searchTerms: ['cocopeat powder', 'powder', 'loose cocopeat', 'potted soil', 'soil amendment'],
-      },
-      {
-        id: 'coconut',
-        name: 'Coconut',
-        slug: 'coconut',
-        icon: '',
-        desc: 'Farm-Fresh Harvested Salem Natural Coconuts',
-        searchTerms: ['coconut', 'raw coconut', 'fresh coconut', 'mature coconut', 'pooja coconut'],
-      },
-      {
-        id: 'coconut-oil',
-        name: 'Coconut Oil',
-        slug: 'coconut-oil',
-        icon: '',
-        desc: 'Pure Cold Pressed Wood-Chekku Virgin Coconut Oil',
-        searchTerms: ['coconut oil', 'cold pressed', 'chekku oil', 'virgin coconut oil', 'hair oil'],
-      },
-      {
-        id: 'coconut-scrubber',
-        name: 'Coconut Scrubber',
-        slug: 'coconut-scrubber',
-        icon: '',
-        desc: '100% Eco-Friendly Biodegradable Coir Scrubbers & Brushes',
-        searchTerms: ['coconut scrubber', 'scrubber', 'coir scrubber', 'dish wash', 'eco scrubber'],
-      },
-    ],
+    badge: 'Deprecated',
+    theme: 'clothes',
+    colorClass: 'from-purple-950 via-fuchsia-900 to-amber-900',
+    subcategories: [],
   },
 }
 
-export const CLOTHES_SUBCATEGORIES = STORE_CATEGORIES.clothes.subcategories
-export const COCONUT_SUBCATEGORIES = STORE_CATEGORIES.coconut_products.subcategories
+export const CLOTHES_SUBCATEGORIES = SAREE_COLLECTIONS
+export const COCONUT_SUBCATEGORIES: SubCategoryConfig[] = []
 
 export const META_PIXEL_ID = '2097969587749730'
 export const STORE_PHONE = '+91 6374966736'
@@ -213,32 +170,49 @@ export function normalizeCoconutSubcategory(raw?: string | string[]): string {
 /**
  * Returns a clean, human-readable display label for any subcategory string or slug
  */
-export function formatSubcategoryName(sub?: string | null, category?: string | null): string {
-  if (!sub) {
-    const isClothes = category === 'clothes' || category === 'saree'
-    return isClothes ? 'Clothes' : 'Coconut Products'
-  }
-  const isClothes = 
-    category === 'clothes' || 
-    category === 'saree' ||
-    ['shirt', 'saree', 'pant', 'vesti'].includes(normalizeClothesSubcategory(sub))
+export function formatSubcategoryName(sub?: string | null, _category?: string | null): string {
+  if (!sub) return 'Pure Saree'
+  const lower = sub.toLowerCase().trim()
+  if (lower === 'kanchipuram') return 'Kanchipuram Silk'
+  if (lower === 'banarasi') return 'Banarasi Silk'
+  if (lower === 'kubera-pattu') return 'Kubera Pattu'
+  if (lower === 'linen-cotton') return 'Linen & Cotton'
+  const slug = normalizeClothesSubcategory(sub)
+  if (slug === 'saree') return 'Silk & Handloom Saree'
+  if (slug === 'shirt') return 'Shirt'
+  if (slug === 'pant') return 'Pant'
+  if (slug === 'vesti') return 'Vesti'
+  return sub
+}
 
-  if (isClothes) {
-    const slug = normalizeClothesSubcategory(sub)
-    if (slug === 'shirt') return 'Shirt'
-    if (slug === 'saree') return 'Saree'
-    if (slug === 'pant') return 'Pant'
-    if (slug === 'vesti') return 'Vesti'
-    return sub
-  } else {
-    const slug = normalizeCoconutSubcategory(sub)
-    if (slug === 'cocopeat-bricks') return 'Cocopeat Bricks'
-    if (slug === 'cocopeat-powder') return 'Cocopeat Powder'
-    if (slug === 'coconut') return 'Coconut'
-    if (slug === 'coconut-oil') return 'Coconut Oil'
-    if (slug === 'coconut-scrubber') return 'Coconut Scrubber'
-    return sub
-  }
+export function normalizeSareeCollection(raw?: string | string[]): string {
+  const val = Array.isArray(raw) ? raw[0] : raw
+  const s = (val || '').toLowerCase().trim().replace(/_/g, '-').replace(/\s+/g, '-')
+  if (!s || s === 'all' || s === 'saree' || s === 'sarees') return ''
+  if (s.includes('kanchi')) return 'kanchipuram'
+  if (s.includes('banaras') || s.includes('katan') || s.includes('botty')) return 'banarasi'
+  if (s.includes('kubera') || s.includes('pattu')) return 'kubera-pattu'
+  if (s.includes('linen') || s.includes('cotton')) return 'linen-cotton'
+  return s
+}
+
+export function matchesSareeCollection(
+  product: { title?: string | null; subcategory?: string | null; description?: string | null; tags?: any },
+  collection: string
+): boolean {
+  const norm = normalizeSareeCollection(collection)
+  if (!norm) return true
+  const hay = [
+    safeString(product?.title),
+    safeString(product?.subcategory),
+    safeString(product?.description),
+    safeString(product?.tags),
+  ].join(' ')
+  if (norm === 'kanchipuram') return /kanchi|party\s*wear/i.test(hay)
+  if (norm === 'banarasi') return /banaras|katan|botty/i.test(hay)
+  if (norm === 'kubera-pattu') return /kubera|pattu/i.test(hay)
+  if (norm === 'linen-cotton') return /linen|cotton/i.test(hay)
+  return hay.includes(norm)
 }
 
 function safeString(val: any): string {

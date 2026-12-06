@@ -130,25 +130,13 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
         }
         const product = data.product
 
-        let normCat = product.category || 'clothes'
-        if (normCat === 'saree') normCat = 'clothes'
-        if (normCat === 'cocopeat') normCat = 'coconut_products'
-
-        let normSub = product.subcategory || ''
-        const sLower = normSub.toLowerCase().trim()
-        if (normCat === 'clothes') {
-          if (sLower.includes('shirt')) normSub = 'Shirt'
-          else if (sLower.includes('pant') || sLower.includes('trouser')) normSub = 'Pant'
-          else if (sLower.includes('vesti') || sLower.includes('dhoti') || sLower.includes('veshti')) normSub = 'Vesti'
-          else normSub = 'Saree'
-        } else {
-          if (sLower.includes('powder')) normSub = 'Cocopeat Powder'
-          else if (sLower.includes('oil')) normSub = 'Coconut Oil'
-          else if (sLower.includes('scrub') || sLower.includes('coir')) normSub = 'Coconut Scrubber'
-          else if (sLower.includes('brick') || sLower.includes('block') || sLower.includes('5kg') || sLower.includes('10kg') || sLower.includes('20kg') || sLower.includes('bulk') || sLower.includes('cocopeat')) normSub = 'Cocopeat Bricks'
-          else if (sLower.includes('coconut')) normSub = 'Coconut'
-          else normSub = 'Cocopeat Bricks'
-        }
+        const normCat = 'saree'
+        const rawSub = (product.subcategory || '').toLowerCase()
+        let normSub = 'Saree'
+        if (rawSub.includes('kanchi')) normSub = 'Kanchipuram Silk'
+        else if (rawSub.includes('banaras') || rawSub.includes('katan')) normSub = 'Banarasi Silk'
+        else if (rawSub.includes('kubera') || rawSub.includes('pattu')) normSub = 'Kubera Pattu'
+        else if (rawSub.includes('linen') || rawSub.includes('cotton')) normSub = 'Linen & Cotton'
 
         setForm({
           ...product,
@@ -300,7 +288,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
               </label>
               <input
                 required
-                placeholder="e.g. Kanchipuram Pure Silk Saree or Cocopeat 5kg Block"
+                placeholder="e.g. Kanchipuram Pure Silk Saree or Pink Kubera Pattu Saree"
                 value={form.title}
                 onChange={e => setForm({...form, title: e.target.value})}
                 className="input-field font-medium text-gray-900"
@@ -313,44 +301,28 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                   Category *
                 </label>
                 <select
-                  value={form.category === 'saree' ? 'clothes' : form.category === 'cocopeat' ? 'coconut_products' : form.category}
-                  onChange={e => {
-                    const newCat = e.target.value
-                    const defaultSub = newCat === 'clothes' ? 'Shirt' : 'Cocopeat Bricks'
-                    setForm({ ...form, category: newCat, subcategory: defaultSub })
-                  }}
+                  value={form.category || 'saree'}
+                  onChange={e => setForm({ ...form, category: e.target.value })}
                   className="input-field font-medium text-gray-900"
                 >
-                  <option value="clothes">👗 Clothes</option>
-                  <option value="coconut_products">🥥 Coconut Products</option>
+                  <option value="saree">✨ Saree</option>
                 </select>
               </div>
 
               <div>
                 <label className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5 block">
-                  Subcategory *
+                  Weave Collection *
                 </label>
                 <select
-                  value={form.subcategory || ''}
+                  value={form.subcategory || 'Saree'}
                   onChange={e => setForm({ ...form, subcategory: e.target.value })}
                   className="input-field font-medium text-gray-900"
                 >
-                  {(form.category === 'clothes' || form.category === 'saree') ? (
-                    <>
-                      <option value="Shirt">👔 Shirt</option>
-                      <option value="Saree">✨ Saree</option>
-                      <option value="Pant">👖 Pant</option>
-                      <option value="Vesti">🥻 Vesti</option>
-                    </>
-                  ) : (
-                    <>
-                      <option value="Cocopeat Bricks">🧱 Cocopeat Bricks</option>
-                      <option value="Cocopeat Powder">🌱 Cocopeat Powder</option>
-                      <option value="Coconut">🥥 Coconut</option>
-                      <option value="Coconut Oil">🪔 Coconut Oil</option>
-                      <option value="Coconut Scrubber">🧽 Coconut Scrubber</option>
-                    </>
-                  )}
+                  <option value="Saree">✨ Signature Silk Saree</option>
+                  <option value="Kanchipuram Silk">👑 Kanchipuram Silk</option>
+                  <option value="Banarasi Silk">🪷 Banarasi Silk</option>
+                  <option value="Kubera Pattu">🌟 Kubera Pattu</option>
+                  <option value="Linen & Cotton">🧵 Linen &amp; Cotton</option>
                 </select>
               </div>
             </div>
@@ -360,7 +332,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                 Product Description
               </label>
               <textarea
-                placeholder="Detailed description of fabric, weave, craftsmanship, or gardening medium properties..."
+                placeholder="Detailed description of silk fabric, zari border weave, pallu motifs, and occasion wear..."
                 value={form.description || ''}
                 onChange={e => setForm({...form, description: e.target.value})}
                 rows={3}
@@ -517,7 +489,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
             <div className="border-2 border-dashed border-purple-200/80 rounded-3xl p-10 text-center bg-purple-50/20">
               <ImageIcon className="w-12 h-12 text-purple-300 mx-auto mb-2" />
               <p className="font-semibold text-gray-700 text-sm">No images uploaded yet</p>
-              <p className="text-xs text-gray-400 mt-1">Upload high quality saree or cocopeat photos to attract buyers.</p>
+              <p className="text-xs text-gray-400 mt-1">Upload high quality silk and handloom saree photos to showcase to buyers.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

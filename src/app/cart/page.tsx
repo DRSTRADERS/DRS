@@ -45,10 +45,9 @@ export default function CartPage() {
         <div className="text-center px-4">
           <ShoppingBag className="w-20 h-20 text-gray-200 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
-          <p className="text-gray-500 mb-6">Add some amazing products to get started!</p>
+          <p className="text-gray-500 mb-6">Explore our handpicked silk, Banarasi, Kubera Pattu, and cotton sarees!</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/clothes" className="btn-saree">Shop Clothes</Link>
-            <Link href="/coconut-products" className="btn-cocopeat">Shop Coconut Products</Link>
+            <Link href="/sarees" className="btn-saree">Explore Saree Collections</Link>
           </div>
         </div>
       </main>

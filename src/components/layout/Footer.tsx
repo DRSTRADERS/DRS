@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Phone, Mail, MapPin, Instagram, MessageCircle, Youtube, ShieldCheck, Truck, Clock, Sparkles } from 'lucide-react'
-import { CLOTHES_SUBCATEGORIES, COCONUT_SUBCATEGORIES } from '@/lib/constants'
+import { SAREE_COLLECTIONS } from '@/lib/constants'
 
 export default function Footer() {
   return (
@@ -20,17 +20,17 @@ export default function Footer() {
               </div>
               <div>
                 <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Direct Salem Handloom</h4>
-                <p className="text-stone-400 text-xs mt-0.5">Authentic Clothes (Shirt, Saree, Pant, Vesti)</p>
+                <p className="text-stone-400 text-xs mt-0.5">Kanchipuram, Banarasi &amp; Kubera Pattu</p>
               </div>
             </div>
 
             <div className="flex flex-col md:flex-row items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 flex-shrink-0">
-                <Truck className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/20 flex items-center justify-center text-fuchsia-400 flex-shrink-0">
+                <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Natural Coconut Goods</h4>
-                <p className="text-stone-400 text-xs mt-0.5">Cocopeat, Cold-Pressed Oil & Scrubbers</p>
+                <h4 className="text-white text-xs font-semibold uppercase tracking-wider">Authentic Zari Quality</h4>
+                <p className="text-stone-400 text-xs mt-0.5">Hand-inspected borders &amp; rich silk weaves</p>
               </div>
             </div>
 
@@ -83,7 +83,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm text-stone-400 leading-relaxed max-w-sm mb-6">
-              Salem’s premier brand for authentic Clothes (Shirt, Saree, Pant, Vesti) and 100% natural, farm-sourced Coconut Products (Cocopeat Bricks, Powder, Fresh Coconut, Cold-Pressed Oil & Coir Scrubbers).
+              Salem’s signature destination for handpicked Kanchipuram Silk, Banarasi Botty, Kubera Pattu, and Linen Cotton Sarees crafted by master artisans for weddings, celebrations, and timeless elegance.
             </p>
 
             <div className="flex items-center gap-3">
@@ -117,20 +117,20 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Clothes Subcategories */}
+          {/* Saree Collections */}
           <div>
             <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide">
-              <span>Clothes</span>
+              <span>Saree Collections</span>
             </h3>
             <ul className="space-y-2.5 text-sm text-stone-400">
               <li>
-                <Link href="/clothes" className="text-stone-300 font-semibold hover:text-amber-300 transition-colors">
-                  All Clothes
+                <Link href="/sarees" className="text-stone-300 font-semibold hover:text-amber-300 transition-colors">
+                  All Sarees
                 </Link>
               </li>
-              {CLOTHES_SUBCATEGORIES.map((sub) => (
+              {SAREE_COLLECTIONS.map((sub) => (
                 <li key={sub.id}>
-                  <Link href={`/clothes?subcategory=${sub.slug}`} className="hover:text-amber-300 transition-colors">
+                  <Link href={`/sarees?collection=${sub.slug}`} className="hover:text-amber-300 transition-colors">
                     {sub.name}
                   </Link>
                 </li>
@@ -138,24 +138,37 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Coconut Products Subcategories */}
+          {/* Boutique Quick Links */}
           <div>
             <h3 className="font-serif font-bold text-white text-base mb-4 tracking-wide">
-              <span>Coconut Products</span>
+              <span>Boutique Guide</span>
             </h3>
             <ul className="space-y-2.5 text-sm text-stone-400">
               <li>
-                <Link href="/coconut-products" className="text-stone-300 font-semibold hover:text-emerald-300 transition-colors">
-                  All Coconut Products
+                <Link href="/sarees?filter=bestsellers" className="text-stone-300 font-semibold hover:text-amber-300 transition-colors">
+                  Signature Bestsellers
                 </Link>
               </li>
-              {COCONUT_SUBCATEGORIES.map((sub) => (
-                <li key={sub.id}>
-                  <Link href={`/coconut-products?subcategory=${sub.slug}`} className="hover:text-emerald-300 transition-colors">
-                    {sub.name}
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <Link href="/about" className="hover:text-amber-300 transition-colors">
+                  Our Salem Heritage
+                </Link>
+              </li>
+              <li>
+                <Link href="/track-order" className="hover:text-amber-300 transition-colors">
+                  Track Saree Order
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="hover:text-amber-300 transition-colors">
+                  Silk Care &amp; FAQs
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-amber-300 transition-colors">
+                  Bridal &amp; Wholesale Inquiry
+                </Link>
+              </li>
             </ul>
           </div>
 

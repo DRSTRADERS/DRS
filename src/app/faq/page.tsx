@@ -32,8 +32,8 @@ const FAQS = [
     category: 'Products & Quality',
     questions: [
       { q: 'Are the saree colors exactly as shown in pictures?', a: 'We try our best to ensure the colors in photos are as accurate as possible. However, slight variations may occur due to different screen resolutions and lighting conditions during photography.' },
-      { q: 'How should I wash my silk sarees?', a: 'We highly recommend dry cleaning only for silk sarees to maintain their luster, zari work, and fabric strength.' },
-      { q: 'Is the cocopeat ready to use?', a: 'Our cocopeat blocks need to be soaked in water before use. A 5kg block will expand to approximately 75 liters of moist cocopeat.' },
+      { q: 'How should I wash my silk sarees?', a: 'We highly recommend dry cleaning only for silk and zari sarees to preserve their natural luster, borders, and weave strength.' },
+      { q: 'Do your sarees come with a running blouse piece?', a: 'Yes! All our Kanchipuram, Banarasi, Kubera Pattu, and Linen Cotton sarees include an unstitched matching running blouse piece unless specified otherwise in the product description.' },
     ]
   }
 ]

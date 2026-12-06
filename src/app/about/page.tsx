@@ -6,8 +6,8 @@ import { MapPin, Phone, Mail, Instagram, Shield, Truck, Star, Youtube, Award, Ch
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'About DRS TRADERS — Founder Dhinesh Marithopai | Salem, Tamil Nadu',
-  description: 'Learn about DRS TRADERS founded by Dhinesh Marithopai in Salem, Tamil Nadu. Trusted source for premium clothes and natural coconut products serving customers across India.',
+  title: 'About DRS TRADERS — Founder Dhinesh Marithopai | Salem Saree Boutique',
+  description: 'Learn about DRS TRADERS founded by Dhinesh Marithopai in Salem, Tamil Nadu. Trusted boutique for authentic Kanchipuram Silk, Banarasi, Kubera Pattu, and Linen Cotton Sarees across India.',
 }
 
 export default function AboutPage() {
@@ -25,7 +25,7 @@ export default function AboutPage() {
               About DRS TRADERS
             </h1>
             <p className="text-stone-200 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-              Premium Clothes & Natural Coconut Products — Direct from Salem to Customers Across India
+              Royal Kanchipuram Silk, Banarasi Botty, Kubera Pattu &amp; Linen Cotton Sarees — Direct from Salem Weavers to Women Across India
             </p>
             <div className="flex items-center justify-center gap-2 mt-4 text-amber-300/90 text-sm font-medium">
               <MapPin className="w-4 h-4" />
@@ -76,11 +76,11 @@ export default function AboutPage() {
                 </p>
 
                 <blockquote className="border-l-2 border-amber-400/60 pl-4 italic text-stone-200 text-sm mb-4 bg-white/5 py-2 pr-3 rounded-r-xl">
-                  “Our mission is simple: directly connect Salem’s master weavers and Tamil Nadu’s natural coconut farms with customers all across India — delivering uncompromising authenticity, honest pricing, and transparent service.”
+                  “Our mission is simple: directly connect Salem’s master handloom weavers with saree connoisseurs all across India — delivering uncompromising silk authenticity, honest pricing, and heartfelt service.”
                 </blockquote>
 
                 <p className="text-stone-300 text-sm leading-relaxed mb-5">
-                  Under the personal vision and leadership of <strong>DHINESH MARITHOPAI</strong>, DRS TRADERS has grown into a trusted destination for pure handloom textiles (Sarees, Shirts, Pants, Vestis) and premium eco-friendly coconut products (Cocopeat Bricks, Cocopeat Powder, Coconut, Pure Coconut Oil, and Coconut Scrubbers).
+                  Under the personal vision and leadership of <strong>DHINESH MARITHOPAI</strong>, DRS TRADERS has blossomed into a beloved boutique for pure silk and handwoven sarees — featuring Semi Kanchivaram Silks, Banarasi Botty Semi Katan weaves, signature Pink Kubera Pattu, and breathable Linen Cotton sarees.
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-amber-200/90 font-medium pt-3 border-t border-white/10">
@@ -100,10 +100,10 @@ export default function AboutPage() {
               <span className="text-xs font-bold uppercase tracking-widest text-purple-700">About Our Journey</span>
               <h2 className="font-serif text-3xl font-bold text-gray-900 mt-1 mb-4">Our Heritage & Mission</h2>
               <p className="text-gray-600 leading-relaxed mb-4">
-                DRS TRADERS was established in Salem, Tamil Nadu — a historic epicenter of South Indian textile artistry. Founded by <strong>Dhinesh Marithopai</strong>, our brand began with a clear purpose: to deliver authentic Salem handloom sarees, shirts, pants, and vestis directly to consumers without unfair middleman markups.
+                DRS TRADERS was established in Salem, Tamil Nadu — a historic epicenter of South Indian handloom artistry. Founded by <strong>Dhinesh Marithopai</strong>, our boutique began with a clear purpose: to bring authentic Salem silk and cotton sarees directly from skilled weavers to brides and families without unfair middleman markups.
               </p>
               <p className="text-gray-600 leading-relaxed mb-4">
-                Embracing Tamil Nadu&apos;s rich coconut groves, we expanded our catalog into 100% natural, eco-friendly coconut products — including expanding Cocopeat Bricks, Cocopeat Powder, fresh coconuts, cold-pressed coconut oil, and biodegradable coir scrubbers for urban gardeners and agriculture across India.
+                From radiant zari borders suited for weddings and temple festivals to soft, airy linen cotton drapes crafted for graceful everyday wear, every saree in our curation is inspected thread by thread.
               </p>
               <p className="text-gray-600 leading-relaxed">
                 Every shipment is hand-verified for quality, packed with care in Salem, and dispatched via tracked courier partners pan-India.
@@ -131,46 +131,46 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* ─── TWO CORE PRODUCT PILLARS ─── */}
-        <section className="bg-white py-16 border-y border-stone-200/60">
+        {/* ─── SIGNATURE SAREE COLLECTIONS ─── */}
+        <section className="bg-white/75 backdrop-blur-xl py-16 border-y border-amber-200/50">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
-              <h2 className="font-serif text-3xl font-bold text-gray-900">What We Offer</h2>
-              <p className="text-gray-500 text-sm mt-1">Specialized in two distinct, authentic product categories</p>
+              <h2 className="font-serif text-3xl font-bold text-gray-900">What We Weave</h2>
+              <p className="text-gray-500 text-sm mt-1">Exclusively focused on signature silk &amp; handloom sarees</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Clothes */}
-              <div className="p-6 rounded-3xl bg-purple-50/60 border border-purple-100 flex flex-col justify-between">
+              {/* Bridal & Festive Silks */}
+              <div className="p-6 rounded-3xl bg-purple-50/70 border border-purple-100 flex flex-col justify-between">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-purple-800">Textiles & Apparel</span>
-                  <h3 className="font-serif text-2xl font-bold text-stone-900 mt-1 mb-2">Clothes Collection</h3>
+                  <span className="text-xs font-bold uppercase tracking-wider text-purple-800">Heritage Zari Silks</span>
+                  <h3 className="font-serif text-2xl font-bold text-stone-900 mt-1 mb-2">Kanchipuram &amp; Banarasi Silks</h3>
                   <p className="text-stone-600 text-sm leading-relaxed mb-4">
-                    Authentic pure silk & cotton Sarees, formal and casual Shirts, tailored daily wear Pants, and traditional Salem Vestis (Dhotis) crafted with handloom precision.
+                    Regal Semi Kanchivaram silk sarees and Banarasi Botty Semi Katan weaves adorned with traditional motifs and rich pallu craftsmanship for celebrations.
                   </p>
                 </div>
                 <Link
-                  href="/clothes"
+                  href="/sarees?collection=kanchipuram"
                   className="inline-flex items-center gap-2 text-xs font-bold text-purple-800 hover:text-purple-950 uppercase tracking-wide"
                 >
-                  <span>Explore Clothes Collection →</span>
+                  <span>Explore Heritage Silks →</span>
                 </Link>
               </div>
 
-              {/* Coconut Products */}
-              <div className="p-6 rounded-3xl bg-emerald-50/60 border border-emerald-100 flex flex-col justify-between">
+              {/* Kubera Pattu & Linen Cotton */}
+              <div className="p-6 rounded-3xl bg-amber-50/70 border border-amber-200/60 flex flex-col justify-between">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">Natural & Organic</span>
-                  <h3 className="font-serif text-2xl font-bold text-stone-900 mt-1 mb-2">Coconut Products</h3>
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Soft Silk &amp; Handloom</span>
+                  <h3 className="font-serif text-2xl font-bold text-stone-900 mt-1 mb-2">Kubera Pattu &amp; Linen Cotton</h3>
                   <p className="text-stone-600 text-sm leading-relaxed mb-4">
-                    Triple RO washed Cocopeat Bricks (5kg, 10kg, 20kg), ready-to-use Cocopeat Powder, farm-fresh Coconuts, pure wood-pressed Coconut Oil, and biodegradable Coir Scrubbers.
+                    Lush Kubera Pattu temple-border sarees alongside breathable Salem Linen Cotton sarees tailored for effortless grace from morning to evening.
                   </p>
                 </div>
                 <Link
-                  href="/coconut-products"
-                  className="inline-flex items-center gap-2 text-xs font-bold text-emerald-800 hover:text-emerald-950 uppercase tracking-wide"
+                  href="/sarees"
+                  className="inline-flex items-center gap-2 text-xs font-bold text-amber-800 hover:text-amber-950 uppercase tracking-wide"
                 >
-                  <span>Explore Coconut Products →</span>
+                  <span>Explore All Sarees →</span>
                 </Link>
               </div>
             </div>
@@ -182,7 +182,7 @@ export default function AboutPage() {
           <h2 className="font-serif text-3xl font-bold text-gray-900 text-center mb-10">Our Commitments</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
-              { icon: Shield, title: 'Direct Sourcing', desc: 'No middlemen. Products are sourced straight from weavers and agricultural growers in Tamil Nadu.', color: 'text-purple-600', bg: 'bg-purple-50' },
+              { icon: Shield, title: 'Direct Loom Sourcing', desc: 'No middlemen. Sarees are sourced straight from skilled silk and handloom weavers in Tamil Nadu.', color: 'text-purple-600', bg: 'bg-purple-50' },
               { icon: Truck, title: 'Pan-India Delivery', desc: 'Reliable doorstep shipping to all 28 states and union territories with tracking updates.', color: 'text-emerald-600', bg: 'bg-emerald-50' },
               { icon: Star, title: 'Customer First', desc: 'Friendly WhatsApp assistance, fair pricing, and secure UPI and Cash on Delivery support.', color: 'text-amber-600', bg: 'bg-amber-50' },
             ].map(({ icon: Icon, title, desc, color, bg }) => (

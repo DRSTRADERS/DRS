@@ -205,7 +205,7 @@ Thank you for shopping with *DRS TRADERS*! Your order has been placed successful
 🔍 *Track Your Order Live:*
 ${data.trackingLink}
 
-_DRS TRADERS — Salem Silk Sarees & Quality Cocopeat_
+_DRS TRADERS — Royal Handloom & Designer Saree Boutique_
 📞 Need help? Reply directly to this chat or call +91 6374966736`
 }
 

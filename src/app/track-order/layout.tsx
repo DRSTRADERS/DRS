@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   keywords: [
     'DRS TRADERS track order',
     'track saree shipment',
-    'track cocopeat order',
+    'track silk saree order',
     'DRS traders delivery status',
   ],
   alternates: {
