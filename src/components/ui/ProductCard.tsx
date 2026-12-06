@@ -55,7 +55,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <div className="group relative bg-white/88 backdrop-blur-md rounded-2xl border border-stone-200/75 hover:border-amber-400/70 overflow-hidden shadow-sm hover:shadow-[0_20px_45px_-12px_rgba(162,28,175,0.16)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full">
+    <div className="group silk-sheen-card scroll-reveal-item relative bg-white/88 backdrop-blur-md rounded-2xl border border-stone-200/75 hover:border-amber-400/70 overflow-hidden shadow-sm hover:shadow-[0_20px_45px_-12px_rgba(162,28,175,0.16)] flex flex-col h-full">
       {/* Top Floating Badges */}
       <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
         {product.isBestseller && (
@@ -95,7 +95,8 @@ export default function ProductCard({ product }: ProductCardProps) {
             src={getImageUrl(images[0] || '')}
             alt={product.title}
             decoding="async"
-            className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+            style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+            className="w-full h-full object-contain object-center group-hover:scale-[1.06] transition-transform duration-700"
             loading="lazy"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src =
@@ -104,8 +105,17 @@ export default function ProductCard({ product }: ProductCardProps) {
           />
           
           {/* Category Tag */}
-          <div className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold text-stone-900 bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-xs uppercase tracking-wider">
+          <div className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold text-stone-900 bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-xs uppercase tracking-wider transition-transform duration-300 group-hover:translate-y-[-2px]">
             {getSareeDisplayLabel(product)}
+          </div>
+
+          {/* Smooth Quick-View Hint Strip on Hover */}
+          <div
+            style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+            className="hidden sm:flex items-center justify-center gap-1 absolute bottom-2 right-2 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-stone-900/85 text-amber-200 backdrop-blur-md opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300"
+          >
+            <span>View Drape</span>
+            <ArrowRight className="w-3 h-3" />
           </div>
         </div>
       </Link>

@@ -25,7 +25,7 @@ function AnimatedBackgroundComponent() {
       className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none"
       style={{
         background:
-          'linear-gradient(145deg, #FDEEF9 0%, #FFF7EB 30%, #F9ECFF 64%, #FFF1E4 100%)',
+          'linear-gradient(150deg, #FDF1FA 0%, #FFF9F2 34%, #FCF0FF 68%, #FFF4EA 100%)',
       }}
     >
       {/* ══════════════════════════════════════════════════
@@ -103,7 +103,7 @@ function AnimatedBackgroundComponent() {
           xmlns="http://www.w3.org/2000/svg"
           width="100%"
           height="100%"
-          style={{ opacity: 0.11 }}
+          style={{ opacity: 0.08 }}
         >
           <defs>
             <pattern id="drs-kanchipuram-zari" width="64" height="64" patternUnits="userSpaceOnUse">
@@ -219,17 +219,6 @@ function AnimatedBackgroundComponent() {
           filter: 'blur(16px)',
         }}
       />
-
-      {/* Sweeping Golden Temple Border Sheen Bar */}
-      <div className="absolute top-[28%] left-0 right-0 h-[1px] overflow-hidden opacity-45">
-        <div
-          className="w-1/2 h-full will-change-transform animate-temple-shimmer"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(245,158,11,0.85) 50%, transparent 100%)',
-          }}
-        />
-      </div>
 
       {/* ══════════════════════════════════════════════════
           LAYER 5 — Floating 24K Zari Dust Motes & Twinkling Stars

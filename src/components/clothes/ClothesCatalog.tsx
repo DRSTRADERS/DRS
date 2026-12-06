@@ -1,10 +1,15 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import { flushSync } from 'react-dom'
 import { usePathname, useSearchParams } from 'next/navigation'
 import ProductGrid from '@/components/product/ProductGrid'
-import { SAREE_COLLECTIONS, normalizeSareeCollection, matchesSareeCollection } from '@/lib/constants'
-import { Sparkles, Search, X } from 'lucide-react'
+import {
+  SAREE_COLLECTIONS,
+  normalizeSareeCollection,
+  matchesSareeCollection,
+} from '@/lib/constants'
+import { Sparkles } from 'lucide-react'
 
 interface ClothesCatalogProps {
   initialProducts: any[]
@@ -29,17 +34,6 @@ export default function ClothesCatalog({
   const [bestsellersOnly, setBestsellersOnly] = useState<boolean>(
     searchParams?.get('filter') === 'bestsellers'
   )
-  const [localSearch, setLocalSearch] = useState<string>(
-    (searchParams?.get('search') || searchParams?.get('q') || '').trim()
-  )
-  const [minPrice, setMinPrice] = useState<number | null>(() => {
-    const raw = searchParams?.get('minPrice')
-    return raw && !Number.isNaN(Number(raw)) ? Number(raw) : null
-  })
-  const [maxPrice, setMaxPrice] = useState<number | null>(() => {
-    const raw = searchParams?.get('maxPrice')
-    return raw && !Number.isNaN(Number(raw)) ? Number(raw) : null
-  })
 
   useEffect(() => {
     const col = normalizeSareeCollection(
@@ -47,11 +41,6 @@ export default function ClothesCatalog({
     )
     setActiveCollection(col)
     setBestsellersOnly(searchParams?.get('filter') === 'bestsellers')
-    setLocalSearch((searchParams?.get('search') || searchParams?.get('q') || '').trim())
-    const minRaw = searchParams?.get('minPrice')
-    const maxRaw = searchParams?.get('maxPrice')
-    setMinPrice(minRaw && !Number.isNaN(Number(minRaw)) ? Number(minRaw) : null)
-    setMaxPrice(maxRaw && !Number.isNaN(Number(maxRaw)) ? Number(maxRaw) : null)
   }, [searchParams])
 
   const filters = [
@@ -61,8 +50,24 @@ export default function ClothesCatalog({
 
   const handleSelectCollection = (val: string) => {
     const normalized = normalizeSareeCollection(val)
-    setActiveCollection(normalized)
-    setBestsellersOnly(false)
+    const updateFilterState = () => {
+      setActiveCollection(normalized)
+      setBestsellersOnly(false)
+    }
+
+    if (
+      typeof document !== 'undefined' &&
+      'startViewTransition' in document &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+    ) {
+      ;(document as any).startViewTransition(() => {
+        flushSync(updateFilterState)
+      })
+    } else {
+      updateFilterState()
+    }
+
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search)
       params.delete('subcategory')
@@ -78,7 +83,7 @@ export default function ClothesCatalog({
     }
   }
 
-  const searchQuery = localSearch.trim().toLowerCase()
+  const searchQuery = (searchParams?.get('search') || searchParams?.get('q') || '').trim().toLowerCase()
 
   const filteredProducts = useMemo(() => {
     let list = initialProducts
@@ -90,13 +95,6 @@ export default function ClothesCatalog({
 
     if (activeCollection) {
       list = list.filter((p) => matchesSareeCollection(p, activeCollection))
-    }
-
-    if (minPrice !== null) {
-      list = list.filter((p) => Number(p.price) >= minPrice)
-    }
-    if (maxPrice !== null) {
-      list = list.filter((p) => Number(p.price) <= maxPrice)
     }
 
     if (searchQuery) {
@@ -114,7 +112,7 @@ export default function ClothesCatalog({
     }
 
     return list
-  }, [initialProducts, activeCollection, searchQuery, bestsellersOnly, minPrice, maxPrice])
+  }, [initialProducts, activeCollection, searchQuery, bestsellersOnly])
 
   const activeLabel = filters.find((f) => f.value === activeCollection && f.value !== '')?.label
 
@@ -143,81 +141,35 @@ export default function ClothesCatalog({
       </div>
 
       {/* Filter Navigation Bar */}
-      <div className="sticky top-[94px] lg:top-[80px] z-30 bg-white/85 backdrop-blur-xl border-b border-amber-200/50 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 space-y-2">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <div className="flex gap-2 overflow-x-auto no-scrollbar" style={{ scrollbarWidth: 'none' }}>
-              {filters.map((f) => {
-                const isSelected = activeCollection === f.value
-                return (
-                  <button
-                    key={f.value || 'all'}
-                    type="button"
-                    onClick={() => handleSelectCollection(f.value)}
-                    className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'saree-gradient text-white shadow-md shadow-fuchsia-900/25 scale-[1.02]'
-                        : 'bg-white/80 border border-amber-200/70 text-stone-700 hover:border-fuchsia-300 hover:text-purple-900'
-                    }`}
-                  >
-                    <span>{f.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Inline Quick Saree Filter Search */}
-            <div className="relative w-full md:w-64 flex-shrink-0">
-              <Search className="w-3.5 h-3.5 text-purple-700 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={localSearch}
-                onChange={(e) => setLocalSearch(e.target.value)}
-                placeholder="Filter by silk, color, zari..."
-                aria-label="Filter sarees by keyword"
-                className="w-full pl-9 pr-8 py-1.5 rounded-full bg-white border border-amber-200/80 focus:border-purple-500 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-              />
-              {localSearch && (
+      <div className="sticky top-[94px] lg:top-[80px] z-30 bg-white/80 backdrop-blur-xl border-b border-amber-200/50 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex gap-2 overflow-x-auto py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
+            {filters.map((f) => {
+              const isSelected = activeCollection === f.value
+              return (
                 <button
+                  key={f.value || 'all'}
                   type="button"
-                  onClick={() => setLocalSearch('')}
-                  aria-label="Clear search filter"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                  onClick={() => handleSelectCollection(f.value)}
+                  className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    isSelected
+                      ? 'saree-gradient text-white shadow-md shadow-fuchsia-900/25 scale-[1.02]'
+                      : 'bg-white/80 border border-amber-200/70 text-stone-700 hover:border-fuchsia-300 hover:text-purple-900'
+                  }`}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <span>{f.label}</span>
                 </button>
-              )}
-            </div>
+              )
+            })}
           </div>
-
-          {(minPrice !== null || maxPrice !== null || bestsellersOnly) && (
-            <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="text-stone-500 font-medium">Active filter:</span>
-              {bestsellersOnly && (
-                <button
-                  type="button"
-                  onClick={() => setBestsellersOnly(false)}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 font-semibold"
-                >
-                  Bestsellers <X className="w-3 h-3" />
-                </button>
-              )}
-              {(minPrice !== null || maxPrice !== null) && (
-                <button
-                  type="button"
-                  onClick={() => { setMinPrice(null); setMaxPrice(null) }}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold"
-                >
-                  Budget: {minPrice ? `₹${minPrice}` : '₹0'} – {maxPrice ? `₹${maxPrice}` : 'Any'} <X className="w-3 h-3" />
-                </button>
-              )}
-            </div>
-          )}
         </div>
       </div>
 
       {/* Product Grid Area */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div
+        className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8"
+        style={{ viewTransitionName: 'saree-catalog-grid' }}
+      >
         <ProductGrid
           products={filteredProducts as any}
           theme="saree"

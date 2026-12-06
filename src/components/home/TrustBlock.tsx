@@ -66,9 +66,9 @@ export default function TrustBlock() {
             {trustPillars.map(({ icon: Icon, title, desc, accent }) => (
               <div 
                 key={title}
-                className="group relative p-6 rounded-2xl bg-stone-50/60 hover:bg-white border border-stone-200/60 hover:border-stone-300 hover:shadow-md transition-all duration-300"
+                className="group silk-sheen-card scroll-reveal-item relative p-6 rounded-2xl bg-stone-50/75 hover:bg-white border border-stone-200/60 hover:border-amber-300/70 hover:shadow-md"
               >
-                <div className={`w-12 h-12 rounded-xl border flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-105 ${accent}`}>
+                <div className={`w-12 h-12 rounded-xl border flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 ${accent}`}>
                   <Icon className="w-6 h-6" />
                 </div>
                 <h3 className="font-serif font-bold text-stone-900 text-base mb-1.5 group-hover:text-stone-950">

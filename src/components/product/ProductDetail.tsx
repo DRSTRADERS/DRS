@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { flushSync } from 'react-dom'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ShoppingCart, Zap, MessageCircle, Star, Share2, Package, Shield, RefreshCw, ChevronRight } from 'lucide-react'
@@ -48,6 +49,21 @@ export default function ProductDetail({ product, related }: Props) {
   const [selectedVariant, setSelectedVariant] = useState<any>(initialVariant || allOptions[0])
   const [quantity, setQuantity] = useState(1)
   const [activeTab, setActiveTab] = useState('description')
+
+  const runSilkTransition = (updateFn: () => void) => {
+    if (
+      typeof document !== 'undefined' &&
+      'startViewTransition' in document &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+    ) {
+      ;(document as any).startViewTransition(() => {
+        flushSync(updateFn)
+      })
+    } else {
+      updateFn()
+    }
+  }
   const { addItem } = useCartStore()
   const specs = product.specs as Record<string, string> || {}
   const reviews = (product as any).reviews || []
@@ -135,7 +151,8 @@ export default function ProductDetail({ product, related }: Props) {
               src={getImageUrl(currentImage)}
               alt={product.title}
               decoding="async"
-              className="w-full h-full object-contain object-center transition-all duration-300"
+              style={{ viewTransitionName: 'saree-main-photo', transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+              className="w-full h-full object-contain object-center transition-transform duration-500 hover:scale-[1.03]"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src =
                   'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
@@ -150,9 +167,9 @@ export default function ProductDetail({ product, related }: Props) {
           {displayImages.length > 1 && (
             <div className="flex gap-2 overflow-x-auto pb-1 justify-center sm:justify-start">
               {displayImages.map((img: string, i: number) => (
-                <button key={i} onClick={() => setSelectedImage(i)}
+                <button key={i} onClick={() => runSilkTransition(() => setSelectedImage(i))}
                   className={`relative ${isClothes ? 'w-14 h-24 sm:w-16 sm:h-28 aspect-[9/16]' : 'w-16 h-16 sm:w-18 sm:h-18 aspect-square'} rounded-xl overflow-hidden flex-shrink-0 border-2 bg-stone-50 p-1 flex items-center justify-center transition-all ${
-                    i === selectedImage ? (isClothes ? 'border-brand-600 shadow-sm ring-2 ring-brand-100' : 'border-emerald-600 shadow-sm ring-2 ring-emerald-100') : 'border-stone-200 hover:border-stone-400'
+                    i === selectedImage ? (isClothes ? 'border-brand-600 shadow-sm ring-2 ring-brand-100 scale-[1.03]' : 'border-emerald-600 shadow-sm ring-2 ring-emerald-100') : 'border-stone-200 hover:border-stone-400'
                   }`}>
                   <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} decoding="async" className="w-full h-full object-contain object-center" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                 </button>
@@ -223,7 +240,7 @@ export default function ProductDetail({ product, related }: Props) {
 
                   return (
                     <button key={i}
-                      onClick={() => { setSelectedVariant(v); setSelectedImage(0); }}
+                      onClick={() => runSilkTransition(() => { setSelectedVariant(v); setSelectedImage(0); })}
                       className={`relative overflow-hidden flex flex-col bg-white transition-all text-left group ${
                         isSelected 
                           ? `border-2 ${isSaree ? 'border-saree-primary shadow-sm' : 'border-cocopeat-primary shadow-sm'} rounded-lg`
@@ -325,7 +342,7 @@ export default function ProductDetail({ product, related }: Props) {
       <div className="mt-12">
         <div className="flex gap-1 overflow-x-auto border-b border-gray-200 mb-6">
           {tabs.map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+            <button key={tab.id} onClick={() => runSilkTransition(() => setActiveTab(tab.id))}
               className={`flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? isSaree ? 'border-saree-primary text-saree-primary' : 'border-cocopeat-primary text-cocopeat-primary'
@@ -336,6 +353,7 @@ export default function ProductDetail({ product, related }: Props) {
           ))}
         </div>
 
+        <div style={{ viewTransitionName: 'saree-tab-panel' }}>
         {activeTab === 'description' && (
           <p className="text-gray-700 leading-relaxed">{product.description}</p>
         )}
@@ -372,6 +390,7 @@ export default function ProductDetail({ product, related }: Props) {
             totalReviewCount={product.reviewCount}
           />
         )}
+        </div>
       </div>
 
       {/* Related Products */}

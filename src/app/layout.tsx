@@ -5,6 +5,7 @@ import { CartProvider } from '@/components/providers/CartProvider'
 import { SessionProvider } from '@/components/providers/SessionProvider'
 import FacebookPixel from '@/components/analytics/FacebookPixel'
 import { AnimatedBackground } from '@/components/ui/AnimatedBackground'
+import PageTransition from '@/components/ui/PageTransition'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', weight: ['400', '500', '600', '700', '800'] })
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', weight: ['400', '600', '700', '800', '900'] })
@@ -238,7 +239,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <FacebookPixel />
         <SessionProvider>
           <CartProvider>
-            {children}
+            <PageTransition>
+              {children}
+            </PageTransition>
           </CartProvider>
         </SessionProvider>
       </body>

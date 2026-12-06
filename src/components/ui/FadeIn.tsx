@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ReactNode } from 'react'
 
 interface FadeInProps {
@@ -11,38 +11,43 @@ interface FadeInProps {
   duration?: number
 }
 
-export default function FadeIn({ 
-  children, 
-  delay = 0, 
+export default function FadeIn({
+  children,
+  delay = 0,
   direction = 'up',
   className = '',
-  duration = 0.5 
+  duration = 0.55,
 }: FadeInProps) {
-  
+  const prefersReduced = useReducedMotion()
+
   const directions = {
-    up: { y: 40, x: 0 },
-    down: { y: -40, x: 0 },
-    left: { x: 40, y: 0 },
-    right: { x: -40, y: 0 },
-    none: { x: 0, y: 0 }
+    up: { y: 28, x: 0 },
+    down: { y: -28, x: 0 },
+    left: { x: 28, y: 0 },
+    right: { x: -28, y: 0 },
+    none: { x: 0, y: 0 },
+  }
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>
   }
 
   return (
     <motion.div
-      initial={{ 
-        opacity: 0, 
-        ...directions[direction]
+      initial={{
+        opacity: 0,
+        ...directions[direction],
       }}
-      whileInView={{ 
-        opacity: 1, 
-        x: 0, 
-        y: 0 
+      whileInView={{
+        opacity: 1,
+        x: 0,
+        y: 0,
       }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ 
-        duration, 
-        delay, 
-        ease: 'easeOut' 
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{
+        duration,
+        delay,
+        ease: [0.22, 1, 0.36, 1],
       }}
       className={className}
     >

@@ -586,89 +586,128 @@ html, body {
 .animate-zari-lattice    { animation: zariLatticeGlide   18s linear infinite; }
 .animate-zari-star       { animation: zariStarTwinkle    7s ease-in-out infinite; }
 
-/* ─── Native Spotlight <dialog> Modal & Top-Layer Animation (Modern Web Guidance) ─── */
-dialog.spotlight-dialog:modal {
-  overscroll-behavior: contain;
-  margin: auto;
+/* ─── Cross-Document & Same-Document View Transitions ─── */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
-dialog.spotlight-dialog::backdrop {
+@keyframes pageFadeSlideOut {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.992);
+  }
+}
+
+@keyframes pageFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+}
+
+::view-transition-old(root) {
+  animation: 280ms cubic-bezier(0.22, 1, 0.36, 1) both pageFadeSlideOut;
+}
+
+::view-transition-new(root) {
+  animation: 340ms cubic-bezier(0.22, 1, 0.36, 1) both pageFadeSlideIn;
+}
+
+::view-transition-old(saree-main-photo),
+::view-transition-new(saree-main-photo) {
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes silkTabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+::view-transition-old(saree-catalog-grid),
+::view-transition-old(saree-tab-panel) {
+  animation: 180ms ease-out both pageFadeSlideOut;
+}
+
+::view-transition-new(saree-catalog-grid),
+::view-transition-new(saree-tab-panel) {
+  animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both silkTabFadeIn;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ─── Scroll-Driven Entry Reveal (Progressive Enhancement) ─── */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes silkCardScrollEntry {
+      from {
+        opacity: 0.35;
+        transform: translate3d(0, 24px, 0) scale(0.965);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .scroll-reveal-item {
+      animation: silkCardScrollEntry auto cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
+}
+
+/* ─── Luxury Silk Sheen Sweep on Hover ─── */
+.silk-sheen-card {
+  position: relative;
   overflow: hidden;
-  overscroll-behavior: contain;
-  background: rgba(13, 1, 20, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 300ms ease;
+}
+
+.silk-sheen-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(253, 230, 138, 0.16) 45%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(244, 114, 182, 0.12) 55%,
+    transparent 80%
+  );
+  transform: translate3d(-135%, 0, 0);
+  opacity: 0;
+  z-index: 5;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  dialog.spotlight-dialog {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.97);
-    transition:
-      opacity 0.2s ease-out,
-      transform 0.2s ease-out,
-      display 0.2s,
-      overlay 0.2s;
-    transition-behavior: allow-discrete;
+  .silk-sheen-card::after {
+    transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
   }
 
-  dialog.spotlight-dialog[open] {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  @starting-style {
-    dialog.spotlight-dialog[open] {
-      opacity: 0;
-      transform: translateY(-10px) scale(0.97);
-    }
-  }
-
-  dialog.spotlight-dialog::backdrop {
-    opacity: 0;
-    transition:
-      opacity 0.2s ease-out,
-      display 0.2s,
-      overlay 0.2s;
-    transition-behavior: allow-discrete;
-  }
-
-  dialog.spotlight-dialog[open]::backdrop {
+  .silk-sheen-card:hover::after {
+    transform: translate3d(135%, 0, 0);
     opacity: 1;
   }
 
-  @starting-style {
-    dialog.spotlight-dialog[open]::backdrop {
-      opacity: 0;
-    }
+  .silk-sheen-card:hover {
+    transform: translate3d(0, -6px, 0);
   }
-}
-
-/* Marquee Boutique Announcement Ribbon */
-@keyframes zariMarqueeScroll {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
-}
-
-.animate-zari-marquee {
-  display: flex;
-  width: max-content;
-  animation: zariMarqueeScroll 34s linear infinite;
-}
-
-.animate-zari-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Slow Royal Shimmer Sheen across Silk Temple Borders */
-@keyframes templeBorderShimmer {
-  0% { transform: translate3d(-100%, 0, 0); opacity: 0; }
-  45% { opacity: 0.7; }
-  100% { transform: translate3d(200%, 0, 0); opacity: 0; }
-}
-
-.animate-temple-shimmer {
-  animation: templeBorderShimmer 9s ease-in-out infinite;
 }
 
 /* ─── Defer Rendering Heavy Content (Modern Web Guidance) ─── */
@@ -707,8 +746,7 @@ dialog.spotlight-dialog::backdrop {
   .animate-saree-ray-2,
   .animate-zari-lattice,
   .animate-zari-star,
-  .animate-zari-marquee,
-  .animate-temple-shimmer {
+  .animate-button-sheen {
     animation: none !important;
     transform: none !important;
   }

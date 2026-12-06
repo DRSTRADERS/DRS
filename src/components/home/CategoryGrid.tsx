@@ -75,7 +75,7 @@ export default function CategoryGrid() {
             return (
               <div
                 key={c.title}
-                className={`relative rounded-3xl overflow-hidden p-6 sm:p-7 bg-gradient-to-br ${c.bg} text-white shadow-2xl shadow-purple-950/20 flex flex-col justify-between min-h-[270px] border ${c.border} transition-all duration-300 hover:-translate-y-1`}
+                className={`group silk-sheen-card scroll-reveal-item relative rounded-3xl overflow-hidden p-6 sm:p-7 bg-gradient-to-br ${c.bg} text-white shadow-2xl shadow-purple-950/20 flex flex-col justify-between min-h-[270px] border ${c.border}`}
               >
                 <div className={`absolute -top-10 -right-10 w-52 h-52 ${c.glow} rounded-full blur-3xl pointer-events-none`} />
                 <div className="relative z-10">
@@ -100,10 +100,10 @@ export default function CategoryGrid() {
                 <div className="relative z-10 mt-6">
                   <Link
                     href={c.href}
-                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white ${c.ctaStyle} shadow-lg hover:scale-105 transition-transform`}
+                    className={`group/cta inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white ${c.ctaStyle} shadow-lg hover:scale-105 active:scale-95 transition-transform duration-300`}
                   >
                     <span>{c.cta}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/cta:translate-x-1" />
                   </Link>
                 </div>
               </div>

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useCartStore } from '@/store/cart'
 import { X, ShoppingBag, Minus, Plus, Trash2, ShieldCheck, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
@@ -8,6 +8,7 @@ import { formatPrice, getImageUrl } from '@/lib/utils'
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getTotal, discount } = useCartStore()
+  const prefersReduced = useReducedMotion()
 
   // Lock body scroll and listen for Escape key when cart drawer is open
   useEffect(() => {
@@ -101,11 +102,19 @@ export default function CartDrawer() {
                   </div>
                 </div>
               ) : (
-                items.map((item, index) => (
-                  <div 
-                    key={`${item.productId}-${item.variant ? JSON.stringify(item.variant) : 'base'}-${index}`} 
-                    className="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-stone-200/80 shadow-xs hover:border-stone-300 transition-all"
-                  >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {items.map((item) => {
+                    const itemKey = `${item.productId}-${item.variant ? JSON.stringify(item.variant) : 'base'}`
+                    return (
+                      <motion.div
+                        key={itemKey}
+                        layout={!prefersReduced}
+                        initial={prefersReduced ? false : { opacity: 0, x: 18, scale: 0.97 }}
+                        animate={{ opacity: 1, x: 0, scale: 1 }}
+                        exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.96 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        className="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-stone-200/80 shadow-xs hover:border-amber-300/70 transition-colors"
+                      >
                     <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-stone-50 border border-stone-200/80 p-1 flex items-center justify-center">
                       <img
                         src={getImageUrl(item.image || '/images/placeholder.jpg')}
@@ -165,8 +174,10 @@ export default function CartDrawer() {
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  </motion.div>
+                    )
+                  })}
+                </AnimatePresence>
               )}
             </div>
 
