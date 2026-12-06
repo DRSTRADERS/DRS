@@ -114,24 +114,34 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        source: '/sarees',
-        destination: '/clothes',
-        permanent: true,
+        source: '/clothes',
+        destination: '/sarees',
+        permanent: false,
       },
       {
-        source: '/sarees/:path*',
-        destination: '/clothes/:path*',
-        permanent: true,
+        source: '/clothes/:path*',
+        destination: '/sarees/:path*',
+        permanent: false,
+      },
+      {
+        source: '/coconut-products',
+        destination: '/sarees',
+        permanent: false,
+      },
+      {
+        source: '/coconut-products/:path*',
+        destination: '/sarees',
+        permanent: false,
       },
       {
         source: '/cocopeat',
-        destination: '/coconut-products',
-        permanent: true,
+        destination: '/sarees',
+        permanent: false,
       },
       {
         source: '/cocopeat/:path*',
-        destination: '/coconut-products/:path*',
-        permanent: true,
+        destination: '/sarees',
+        permanent: false,
       },
     ]
   },
