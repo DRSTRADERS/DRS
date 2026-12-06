@@ -105,15 +105,19 @@ export async function GET(req: NextRequest) {
   const collectionParam = normalizeSareeCollection(searchParams.get('collection') || searchParams.get('subcategory') || '')
   let resultProducts = products
 
-  if (!isAdmin && collectionParam && resultProducts.length === 0) {
-    const allActive = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
-      },
-      orderBy: { createdAt: 'desc' },
-    })
-    resultProducts = allActive.filter((p) => matchesSareeCollection(p, collectionParam))
+  if (!isAdmin && collectionParam) {
+    if (resultProducts.length === 0) {
+      const allActive = await prisma.product.findMany({
+        where: {
+          isActive: true,
+          category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
+        },
+        orderBy: { createdAt: 'desc' },
+      })
+      resultProducts = allActive.filter((p) => matchesSareeCollection(p, collectionParam))
+    } else {
+      resultProducts = resultProducts.filter((p) => matchesSareeCollection(p, collectionParam))
+    }
   }
 
   const sanitizedProducts = resultProducts.map((p) => ({
@@ -126,7 +130,7 @@ export async function GET(req: NextRequest) {
     ? sanitizedProducts
     : sanitizedProducts.map(({ cost: _cost, ...rest }) => rest)
 
-  return NextResponse.json({ products: safeProducts, total: !isAdmin && collectionParam && products.length === 0 ? safeProducts.length : total, page, limit })
+  return NextResponse.json({ products: safeProducts, total: !isAdmin && collectionParam ? safeProducts.length : total, page, limit })
 }
 
 export async function POST(req: NextRequest) {
