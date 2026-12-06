@@ -586,6 +586,91 @@ html, body {
 .animate-zari-lattice    { animation: zariLatticeGlide   18s linear infinite; }
 .animate-zari-star       { animation: zariStarTwinkle    7s ease-in-out infinite; }
 
+/* ─── Native Spotlight <dialog> Modal & Top-Layer Animation (Modern Web Guidance) ─── */
+dialog.spotlight-dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+}
+
+dialog.spotlight-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(13, 1, 20, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.spotlight-dialog {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    transition:
+      opacity 0.2s ease-out,
+      transform 0.2s ease-out,
+      display 0.2s,
+      overlay 0.2s;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.spotlight-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.spotlight-dialog[open] {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.97);
+    }
+  }
+
+  dialog.spotlight-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.2s ease-out,
+      display 0.2s,
+      overlay 0.2s;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.spotlight-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.spotlight-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* Marquee Boutique Announcement Ribbon */
+@keyframes zariMarqueeScroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-zari-marquee {
+  display: flex;
+  width: max-content;
+  animation: zariMarqueeScroll 34s linear infinite;
+}
+
+.animate-zari-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Slow Royal Shimmer Sheen across Silk Temple Borders */
+@keyframes templeBorderShimmer {
+  0% { transform: translate3d(-100%, 0, 0); opacity: 0; }
+  45% { opacity: 0.7; }
+  100% { transform: translate3d(200%, 0, 0); opacity: 0; }
+}
+
+.animate-temple-shimmer {
+  animation: templeBorderShimmer 9s ease-in-out infinite;
+}
+
 /* ─── Defer Rendering Heavy Content (Modern Web Guidance) ─── */
 .content-visibility-auto {
   content-visibility: auto;
@@ -621,7 +706,9 @@ html, body {
   .animate-saree-ray-1,
   .animate-saree-ray-2,
   .animate-zari-lattice,
-  .animate-zari-star {
+  .animate-zari-star,
+  .animate-zari-marquee,
+  .animate-temple-shimmer {
     animation: none !important;
     transform: none !important;
   }

@@ -54,21 +54,27 @@ export default async function SareesPage({ searchParams }: { searchParams: Recor
   let sareeBanner: any = null
 
   try {
-    const res = await Promise.all([
-      prisma.product.findMany({
-        where: {
-          isActive: true,
-          category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
-        },
-        orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
-      }),
-      prisma.banner.findFirst({
-        where: {
-          isActive: true,
-          OR: [{ type: 'saree' }, { type: 'clothes' }, { type: 'category' }],
-        },
-        orderBy: { updatedAt: 'desc' },
-      }),
+    const dbTimeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('SareesPage DB timeout')), 3500)
+    )
+    const res = await Promise.race([
+      Promise.all([
+        prisma.product.findMany({
+          where: {
+            isActive: true,
+            category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
+          },
+          orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
+        }),
+        prisma.banner.findFirst({
+          where: {
+            isActive: true,
+            OR: [{ type: 'saree' }, { type: 'clothes' }, { type: 'category' }],
+          },
+          orderBy: { updatedAt: 'desc' },
+        }),
+      ]),
+      dbTimeout,
     ])
     products = res[0]
     sareeBanner = res[1]

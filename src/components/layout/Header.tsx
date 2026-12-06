@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ShoppingBag,
@@ -16,20 +16,18 @@ import {
   LogOut,
   ChevronDown,
   ArrowRight,
-  Sparkles,
 } from 'lucide-react'
 import { useCartStore } from '@/store/cart'
 import CartDrawer from '@/components/cart/CartDrawer'
+import SpotlightSearchModal, { openSpotlightSearch } from '@/components/ui/SpotlightSearchModal'
 import { useSession, signOut } from 'next-auth/react'
 import { SAREE_COLLECTIONS } from '@/lib/constants'
 
 export default function Header() {
-  const router = useRouter()
+  const pathname = usePathname()
   const { data: session } = useSession()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
   const [isAccountOpen, setIsAccountOpen] = useState(false)
   const [isClient, setIsClient] = useState(false)
   const [clothesOpen, setClothesOpen] = useState(false)
@@ -61,14 +59,6 @@ export default function Header() {
     document.body.style.overflow = isMobileMenuOpen ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
   }, [isMobileMenuOpen])
-
-  const handleSearchSubmit = (e?: React.FormEvent) => {
-    if (e) e.preventDefault()
-    const query = searchQuery.trim()
-    if (!query) return
-    setIsSearchOpen(false)
-    router.push(`/sarees?search=${encodeURIComponent(query)}`)
-  }
 
   return (
     <>
@@ -102,11 +92,16 @@ export default function Header() {
             </Link>
 
             {/* 2. CENTRE: Modern Attractive Navigation Buttons */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 bg-white/[0.08] backdrop-blur-xl px-2.5 py-1.5 rounded-full border border-amber-400/30 shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 xl:gap-2 bg-white/[0.08] backdrop-blur-xl px-2.5 py-1.5 rounded-full border border-amber-400/30 shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
               {/* Home Button */}
               <Link
                 href="/"
-                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
+                aria-current={pathname === '/' ? 'page' : undefined}
+                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                  pathname === '/'
+                    ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 border border-amber-200 shadow-md shadow-amber-400/25 underline decoration-2 underline-offset-4'
+                    : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300'
+                }`}
               >
                 Home
               </Link>
@@ -120,14 +115,15 @@ export default function Header() {
               >
                 <Link
                   href="/sarees"
+                  aria-current={pathname?.startsWith('/sarees') ? 'page' : undefined}
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
-                    clothesOpen
-                      ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-md shadow-amber-400/25'
+                    clothesOpen || pathname?.startsWith('/sarees')
+                      ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 border border-amber-200 shadow-md shadow-amber-400/25'
                       : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300'
                   }`}
                 >
                   <span>Sarees</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen ? 'rotate-180 text-stone-950' : 'text-amber-300'}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen || pathname?.startsWith('/sarees') ? 'rotate-180 text-stone-950' : 'text-amber-300'}`} />
                 </Link>
 
                 <AnimatePresence>
@@ -177,34 +173,45 @@ export default function Header() {
               {/* About Us Button */}
               <Link
                 href="/about"
-                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
+                aria-current={pathname === '/about' ? 'page' : undefined}
+                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                  pathname === '/about'
+                    ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 border border-amber-200 shadow-md shadow-amber-400/25 underline decoration-2 underline-offset-4'
+                    : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300'
+                }`}
               >
                 About Us
               </Link>
             </nav>
 
-            {/* 3. RIGHT: Search · Track · Account · Bag */}
+            {/* 3. RIGHT: Spotlight Search · Track · Account · Bag */}
             <div className="flex items-center gap-1.5 sm:gap-2.5">
               
-              {/* Compact Modern Search Bar (Desktop) */}
-              <form onSubmit={handleSearchSubmit} className="hidden md:flex relative items-center">
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search sarees..."
-                  className="w-28 lg:w-36 xl:w-48 focus:w-56 pl-8 pr-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 focus:bg-white border border-white/20 focus:border-amber-400 text-xs text-white focus:text-stone-900 placeholder:text-stone-300 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
-                />
-                <Search className="w-3.5 h-3.5 text-stone-300 absolute left-3 pointer-events-none" />
-              </form>
+              {/* Royal Spotlight Search Bar (Desktop) */}
+              <button
+                type="button"
+                onClick={() => openSpotlightSearch()}
+                className="hidden md:flex items-center gap-2 pl-3 pr-2.5 py-1.5 w-44 lg:w-56 xl:w-64 rounded-full bg-white/[0.11] hover:bg-white/[0.18] border border-amber-400/40 hover:border-amber-300 text-left text-xs text-stone-200 shadow-[0_0_20px_rgba(245,158,11,0.14)] transition-colors group"
+                aria-label="Search sarees"
+              >
+                <Search className="w-3.5 h-3.5 text-amber-300 flex-shrink-0 group-hover:scale-110 transition-transform" />
+                <span className="flex-1 truncate text-stone-200/90 font-medium">
+                  Search silk, pattu, zari...
+                </span>
+                <kbd className="hidden xl:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-amber-200 bg-black/35 border border-amber-400/30 rounded-md">
+                  /
+                </kbd>
+              </button>
 
               {/* Mobile Search Trigger */}
               <button
-                onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="md:hidden p-2 rounded-full bg-white/10 text-stone-200 hover:text-white transition-colors border border-white/15"
-                aria-label="Search"
+                type="button"
+                onClick={() => openSpotlightSearch()}
+                className="md:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 text-amber-200 transition-colors border border-amber-400/35"
+                aria-label="Search sarees"
               >
-                <Search className="w-4 h-4 text-amber-300" />
+                <Search className="w-3.5 h-3.5 text-amber-300" />
+                <span className="text-[11px] font-bold">Search</span>
               </button>
 
               {/* Track Order */}
@@ -328,37 +335,6 @@ export default function Header() {
               </button>
             </div>
           </div>
-
-          {/* Mobile Search Expandable Tray */}
-          <AnimatePresence>
-            {isSearchOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="md:hidden overflow-hidden pb-3"
-              >
-                <form onSubmit={handleSearchSubmit} className="relative">
-                  <Search className="w-4 h-4 text-purple-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search silk, Banarasi, cotton sarees..."
-                    className="w-full pl-10 pr-20 py-2.5 bg-white/15 border border-white/25 rounded-full text-white placeholder:text-purple-200/70 focus:bg-white focus:text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium"
-                    autoFocus
-                  />
-                  <button
-                    type="submit"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1 rounded-full bg-amber-400 text-stone-950 text-xs font-bold"
-                  >
-                    Go
-                  </button>
-                </form>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
 
         {/* ─── Mobile Quick Department & Action Bar (Zero Gaps, 1-Tap Access) ─── */}
@@ -565,6 +541,7 @@ export default function Header() {
       </header>
 
       <CartDrawer />
+      <SpotlightSearchModal />
     </>
   )
 }

@@ -2,6 +2,7 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import HeroSection from '@/components/home/HeroSection'
+import BoutiqueShowcaseTemplate from '@/components/home/BoutiqueShowcaseTemplate'
 import CategoryGrid from '@/components/home/CategoryGrid'
 import BestsellerCarousel from '@/components/home/BestsellerCarousel'
 import TrustBlock from '@/components/home/TrustBlock'
@@ -17,18 +18,24 @@ export default async function HomePage() {
   let banners: any[] = []
 
   try {
-    const results = await Promise.all([
-      prisma.product.findMany({
-        where: {
-          isActive: true,
-          category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
-        },
-        orderBy: [{ isBestseller: 'desc' }, { createdAt: 'desc' }],
-      }),
-      prisma.banner.findMany({
-        where: { isActive: true, type: { in: ['hero', 'saree', 'clothes'] } },
-        orderBy: { order: 'asc' },
-      }),
+    const dbTimeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('HomePage DB timeout')), 3500)
+    )
+    const results = await Promise.race([
+      Promise.all([
+        prisma.product.findMany({
+          where: {
+            isActive: true,
+            category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
+          },
+          orderBy: [{ isBestseller: 'desc' }, { createdAt: 'desc' }],
+        }),
+        prisma.banner.findMany({
+          where: { isActive: true, type: { in: ['hero', 'saree', 'clothes'] } },
+          orderBy: { order: 'asc' },
+        }),
+      ]),
+      dbTimeout,
     ])
     sareeProducts = results[0]
     banners = results[1]
@@ -95,6 +102,8 @@ export default async function HomePage() {
           DRS TRADERS — Kanchipuram Silk, Banarasi, Kubera Pattu &amp; Linen Cotton Sarees | Salem, Tamil Nadu
         </h1>
         <HeroSection banners={sanitizedBanners} />
+
+        <BoutiqueShowcaseTemplate />
 
         <FadeIn delay={0.1}>
           <CategoryGrid />

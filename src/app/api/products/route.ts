@@ -15,6 +15,7 @@ export async function GET(req: NextRequest) {
   const featured = searchParams.get('featured')
   const bestseller = searchParams.get('bestseller')
   const active = searchParams.get('active')
+  const searchRaw = (searchParams.get('search') || searchParams.get('q') || '').trim()
   const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '100') || 100))
   const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1)
 
@@ -90,6 +91,19 @@ export async function GET(req: NextRequest) {
     where.category = {
       notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'],
     }
+  }
+
+  if (searchRaw) {
+    const searchCondition = {
+      OR: [
+        { title: { contains: searchRaw, mode: 'insensitive' } },
+        { description: { contains: searchRaw, mode: 'insensitive' } },
+        { subcategory: { contains: searchRaw, mode: 'insensitive' } },
+        { tags: { contains: searchRaw, mode: 'insensitive' } },
+        { sku: { contains: searchRaw, mode: 'insensitive' } },
+      ],
+    }
+    where.AND = Array.isArray(where.AND) ? [...where.AND, searchCondition] : [searchCondition]
   }
 
   const [products, total] = await Promise.all([
