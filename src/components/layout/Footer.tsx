@@ -69,6 +69,7 @@ export default function Footer() {
                   alt="DRS TRADERS" 
                   width={44} 
                   height={44} 
+                  unoptimized
                   className="w-full h-full object-contain rounded-lg"
                 />
               </div>

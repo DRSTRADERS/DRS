@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import ProductGrid from '@/components/product/ProductGrid'
 import {
   SAREE_COLLECTIONS,
@@ -23,7 +23,6 @@ export default function ClothesCatalog({
   bannerTitle,
   initialSubcategory = '',
 }: ClothesCatalogProps) {
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -31,12 +30,16 @@ export default function ClothesCatalog({
     searchParams?.get('collection') || searchParams?.get('subcategory') || initialSubcategory || ''
   )
   const [activeCollection, setActiveCollection] = useState<string>(initialCol)
+  const [bestsellersOnly, setBestsellersOnly] = useState<boolean>(
+    searchParams?.get('filter') === 'bestsellers'
+  )
 
   useEffect(() => {
     const col = normalizeSareeCollection(
       searchParams?.get('collection') || searchParams?.get('subcategory') || ''
     )
     setActiveCollection(col)
+    setBestsellersOnly(searchParams?.get('filter') === 'bestsellers')
   }, [searchParams])
 
   const filters = [
@@ -47,19 +50,23 @@ export default function ClothesCatalog({
   const handleSelectCollection = (val: string) => {
     const normalized = normalizeSareeCollection(val)
     setActiveCollection(normalized)
-    const params = new URLSearchParams(searchParams ? searchParams.toString() : '')
-    params.delete('subcategory')
-    if (normalized) {
-      params.set('collection', normalized)
-    } else {
-      params.delete('collection')
+    setBestsellersOnly(false)
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      params.delete('subcategory')
+      params.delete('filter')
+      if (normalized) {
+        params.set('collection', normalized)
+      } else {
+        params.delete('collection')
+      }
+      const qs = params.toString()
+      const targetUrl = qs ? `${pathname}?${qs}` : pathname
+      window.history.replaceState(null, '', targetUrl)
     }
-    const qs = params.toString()
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
   }
 
   const searchQuery = (searchParams?.get('search') || searchParams?.get('q') || '').trim().toLowerCase()
-  const bestsellersOnly = searchParams?.get('filter') === 'bestsellers'
 
   const filteredProducts = useMemo(() => {
     let list = initialProducts

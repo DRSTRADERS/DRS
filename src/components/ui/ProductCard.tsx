@@ -6,7 +6,7 @@ import { Star, ShoppingBag, Heart, Check, ArrowRight } from 'lucide-react'
 import { Product } from '@/types'
 import { trackAddToCart } from '@/lib/fpixel'
 import { formatPrice, getDiscountPercent, parseJSON, getImageUrl } from '@/lib/utils'
-import { formatSubcategoryName } from '@/lib/constants'
+import { getSareeDisplayLabel } from '@/lib/constants'
 import { useCartStore } from '@/store/cart'
 
 interface ProductCardProps {
@@ -105,7 +105,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           
           {/* Category Tag */}
           <div className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold text-stone-900 bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-xs uppercase tracking-wider">
-            {formatSubcategoryName(product.subcategory, 'saree')}
+            {getSareeDisplayLabel(product)}
           </div>
         </div>
       </Link>

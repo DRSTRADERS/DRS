@@ -141,9 +141,9 @@ export default function BestsellerCarousel({ title, products, theme }: Props) {
             className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 pt-1 scroll-smooth snap-x snap-mandatory scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {products.map((product) => (
+            {products.map((product, idx) => (
               <div 
-                key={product.id} 
+                key={`${product.id}__${product.slug || idx}`} 
                 className="flex-shrink-0 w-[240px] sm:w-[270px] lg:w-[290px] snap-start"
               >
                 <ProductCard product={product} />

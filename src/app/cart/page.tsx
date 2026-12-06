@@ -3,10 +3,9 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import { useCartStore } from '@/store/cart'
-import Image from 'next/image'
 import Link from 'next/link'
 import { Trash2, Minus, Plus, ShoppingBag, ArrowRight, Tag } from 'lucide-react'
-import { formatPrice } from '@/lib/utils'
+import { formatPrice, getImageUrl } from '@/lib/utils'
 import { useState, useEffect } from 'react'
 
 export default function CartPage() {
@@ -66,7 +65,14 @@ export default function CartPage() {
               {items.map((item, i) => (
                 <div key={i} className="card p-4 flex gap-4">
                   <div className="relative w-24 h-24 rounded-lg overflow-hidden flex-shrink-0 bg-stone-50 border border-stone-200/80 p-1 flex items-center justify-center">
-                    <Image src={item.image || '/images/placeholder.jpg'} alt={item.title} fill className="object-contain p-1" />
+                    <img
+                      src={getImageUrl(item.image || '/images/placeholder.jpg')}
+                      alt={item.title}
+                      className="w-full h-full object-contain p-1"
+                      onError={(e) => {
+                        ;(e.currentTarget as HTMLImageElement).src = '/images/placeholder.jpg'
+                      }}
+                    />
                   </div>
                   <div className="flex-1">
                     <Link href={`/products/${item.slug}`} className="font-medium text-gray-900 hover:text-brand-600 line-clamp-2">{item.title}</Link>

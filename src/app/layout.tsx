@@ -112,8 +112,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     }
   }
 
-  // Sanitize Google Analytics ID to prevent script injection
-  const safeGaId = /^[A-Za-z0-9_-]+$/.test(gaMeasurementId) ? gaMeasurementId : ''
+  // Sanitize Google Analytics ID and skip unconfigured placeholders
+  const safeGaId =
+    /^[A-Za-z0-9_-]+$/.test(gaMeasurementId) && !gaMeasurementId.includes('XXXX')
+      ? gaMeasurementId
+      : ''
 
   const jsonLdStore = {
     '@context': 'https://schema.org',

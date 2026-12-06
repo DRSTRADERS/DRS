@@ -3,9 +3,8 @@ import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useCartStore } from '@/store/cart'
 import { X, ShoppingBag, Minus, Plus, Trash2, ShieldCheck, ArrowRight } from 'lucide-react'
-import Image from 'next/image'
 import Link from 'next/link'
-import { formatPrice } from '@/lib/utils'
+import { formatPrice, getImageUrl } from '@/lib/utils'
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getTotal, discount } = useCartStore()
@@ -108,11 +107,13 @@ export default function CartDrawer() {
                     className="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-stone-200/80 shadow-xs hover:border-stone-300 transition-all"
                   >
                     <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-stone-50 border border-stone-200/80 p-1 flex items-center justify-center">
-                      <Image
-                        src={item.image || '/images/placeholder.jpg'}
+                      <img
+                        src={getImageUrl(item.image || '/images/placeholder.jpg')}
                         alt={item.title}
-                        fill
-                        className="object-contain p-1"
+                        className="w-full h-full object-contain p-1"
+                        onError={(e) => {
+                          ;(e.currentTarget as HTMLImageElement).src = '/images/placeholder.jpg'
+                        }}
                       />
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">

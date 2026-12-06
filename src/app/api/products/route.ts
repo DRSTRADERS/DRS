@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/adminAuth'
-import { normalizeClothesSubcategory, normalizeCoconutSubcategory } from '@/lib/constants'
+import { normalizeClothesSubcategory, normalizeCoconutSubcategory, normalizeSareeCollection, matchesSareeCollection } from '@/lib/constants'
+import { sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 
 async function requireAdmin(req: NextRequest): Promise<boolean> {
   return verifyAdmin(req)
@@ -101,11 +102,31 @@ export async function GET(req: NextRequest) {
     prisma.product.count({ where }),
   ])
 
-  const safeProducts = isAdmin
-    ? products
-    : products.map(({ cost: _cost, ...rest }) => rest)
+  const collectionParam = normalizeSareeCollection(searchParams.get('collection') || searchParams.get('subcategory') || '')
+  let resultProducts = products
 
-  return NextResponse.json({ products: safeProducts, total, page, limit })
+  if (!isAdmin && collectionParam && resultProducts.length === 0) {
+    const allActive = await prisma.product.findMany({
+      where: {
+        isActive: true,
+        category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
+      },
+      orderBy: { createdAt: 'desc' },
+    })
+    resultProducts = allActive.filter((p) => matchesSareeCollection(p, collectionParam))
+  }
+
+  const sanitizedProducts = resultProducts.map((p) => ({
+    ...p,
+    images: JSON.stringify(sanitizeProductImages(p.id, p.images)),
+    variants: JSON.stringify(sanitizeProductVariants(p.id, p.variants)),
+  }))
+
+  const safeProducts = isAdmin
+    ? sanitizedProducts
+    : sanitizedProducts.map(({ cost: _cost, ...rest }) => rest)
+
+  return NextResponse.json({ products: safeProducts, total: !isAdmin && collectionParam && products.length === 0 ? safeProducts.length : total, page, limit })
 }
 
 export async function POST(req: NextRequest) {

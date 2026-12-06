@@ -9,7 +9,7 @@ import ProductCard from '@/components/ui/ProductCard'
 import ProductReviewSection from '@/components/product/ProductReviewSection'
 import { trackAddToCart, trackViewContent } from '@/lib/fpixel'
 import { Product } from '@/types'
-import { formatSubcategoryName, normalizeSareeCollection } from '@/lib/constants'
+import { getSareeDisplayLabel, getSareeCollectionSlug } from '@/lib/constants'
 
 interface Review {
   id: string; name: string; rating: number; comment?: string; verified: boolean; createdAt: string
@@ -110,21 +110,19 @@ export default function ProductDetail({ product, related }: Props) {
         <Link href="/sarees" className="hover:text-brand-600 font-medium">
           Sarees
         </Link>
-        {product.subcategory && (
-          <>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link
-              href={
-                normalizeSareeCollection(product.subcategory)
-                  ? `/sarees?collection=${normalizeSareeCollection(product.subcategory)}`
-                  : '/sarees'
-              }
-              className="hover:text-brand-600 font-medium"
-            >
-              {formatSubcategoryName(product.subcategory, 'saree')}
-            </Link>
-          </>
-        )}
+        <>
+          <ChevronRight className="w-3.5 h-3.5" />
+          <Link
+            href={
+              getSareeCollectionSlug(product)
+                ? `/sarees?collection=${getSareeCollectionSlug(product)}`
+                : '/sarees'
+            }
+            className="hover:text-brand-600 font-medium"
+          >
+            {getSareeDisplayLabel(product)}
+          </Link>
+        </>
         <ChevronRight className="w-3.5 h-3.5" />
         <span className="text-gray-900 font-semibold line-clamp-1">{product.title}</span>
       </nav>

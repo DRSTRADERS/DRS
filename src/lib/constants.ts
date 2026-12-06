@@ -188,12 +188,52 @@ export function formatSubcategoryName(sub?: string | null, _category?: string | 
 export function normalizeSareeCollection(raw?: string | string[]): string {
   const val = Array.isArray(raw) ? raw[0] : raw
   const s = (val || '').toLowerCase().trim().replace(/_/g, '-').replace(/\s+/g, '-')
-  if (!s || s === 'all' || s === 'saree' || s === 'sarees') return ''
-  if (s.includes('kanchi')) return 'kanchipuram'
+  if (!s || s === 'all' || s === 'saree' || s === 'sarees' || s === 'clothes') return ''
+  if (s.includes('kanchi') || s.includes('party')) return 'kanchipuram'
   if (s.includes('banaras') || s.includes('katan') || s.includes('botty')) return 'banarasi'
   if (s.includes('kubera') || s.includes('pattu')) return 'kubera-pattu'
   if (s.includes('linen') || s.includes('cotton')) return 'linen-cotton'
   return s
+}
+
+export function getSareeCollectionSlug(product: {
+  title?: string | null
+  subcategory?: string | null
+  tags?: any
+  description?: string | null
+}): string {
+  const sub = safeString(product?.subcategory).trim()
+  if (sub && !['saree', 'sarees', 'clothes', 'cloth'].includes(sub)) {
+    const normSub = normalizeSareeCollection(sub)
+    if (normSub) return normSub
+  }
+
+  const primary = `${safeString(product?.title)} ${safeString(product?.tags)}`
+  if (/kanchi|party\s*wear/i.test(primary)) return 'kanchipuram'
+  if (/kubera|pattu/i.test(primary)) return 'kubera-pattu'
+  if (/banaras|katan|botty/i.test(primary)) return 'banarasi'
+  if (/linen|cotton/i.test(primary)) return 'linen-cotton'
+
+  const desc = safeString(product?.description)
+  if (/kanchi/i.test(desc)) return 'kanchipuram'
+  if (/kubera|pattu/i.test(desc)) return 'kubera-pattu'
+  if (/banaras|katan/i.test(desc)) return 'banarasi'
+  if (/linen|cotton/i.test(desc)) return 'linen-cotton'
+  return ''
+}
+
+export function getSareeDisplayLabel(product: {
+  title?: string | null
+  subcategory?: string | null
+  tags?: any
+  description?: string | null
+}): string {
+  const slug = getSareeCollectionSlug(product)
+  if (slug === 'kanchipuram') return 'Kanchipuram Silk'
+  if (slug === 'banarasi') return 'Banarasi Silk'
+  if (slug === 'kubera-pattu') return 'Kubera Pattu'
+  if (slug === 'linen-cotton') return 'Linen & Cotton'
+  return formatSubcategoryName(product?.subcategory, 'saree')
 }
 
 export function matchesSareeCollection(
@@ -202,17 +242,10 @@ export function matchesSareeCollection(
 ): boolean {
   const norm = normalizeSareeCollection(collection)
   if (!norm) return true
-  const hay = [
-    safeString(product?.title),
-    safeString(product?.subcategory),
-    safeString(product?.description),
-    safeString(product?.tags),
-  ].join(' ')
-  if (norm === 'kanchipuram') return /kanchi|party\s*wear/i.test(hay)
-  if (norm === 'banarasi') return /banaras|katan|botty/i.test(hay)
-  if (norm === 'kubera-pattu') return /kubera|pattu/i.test(hay)
-  if (norm === 'linen-cotton') return /linen|cotton/i.test(hay)
-  return hay.includes(norm)
+  const detected = getSareeCollectionSlug(product)
+  if (detected) return detected === norm
+  const sub = safeString(product?.subcategory)
+  return sub.includes(norm)
 }
 
 function safeString(val: any): string {

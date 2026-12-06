@@ -6,7 +6,7 @@ import ProductDetail from '@/components/product/ProductDetail'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 import { sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 
 interface Props {
@@ -38,10 +38,15 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export default async function ProductDetailPage({ params }: Props) {
+  if (params.slug.toLowerCase().includes('coco')) {
+    redirect('/sarees')
+  }
+
   const product = await prisma.product.findFirst({
     where: {
       OR: [{ slug: params.slug }, { id: params.slug }],
       isActive: true,
+      category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
     },
     include: { reviews: { orderBy: { createdAt: 'desc' } } },
   })
