@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import crypto from 'crypto'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { 
@@ -14,16 +15,25 @@ import { isOwnerEmail } from '@/lib/adminAuth'
 
 export const dynamic = 'force-dynamic'
 
+function verifyInternalSecret(provided: string | null, expected?: string): boolean {
+  if (!provided || !expected) return false
+  const a = Buffer.from(provided)
+  const b = Buffer.from(expected)
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
 export async function POST(req: NextRequest) {
   try {
     // Authorization: Admin session OR internal API Secret
     const session = await getServerSession(authOptions)
     const authHeader = req.headers.get('authorization')
     const internalSecret = req.headers.get('x-internal-secret')
-    
-    const isInternalAuth = 
-      (internalSecret && process.env.NEXTAUTH_SECRET && internalSecret === process.env.NEXTAUTH_SECRET) ||
-      (authHeader && process.env.NEXTAUTH_SECRET && authHeader === `Bearer ${process.env.NEXTAUTH_SECRET}`)
+    const expectedSecret = process.env.NEXTAUTH_SECRET
+    const bearerSecret = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null
+
+    const isInternalAuth =
+      verifyInternalSecret(internalSecret, expectedSecret) ||
+      verifyInternalSecret(bearerSecret, expectedSecret)
 
     const isAdmin = session && ((session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email))
 
@@ -31,7 +41,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized: Admin authentication required' }, { status: 401 })
     }
 
-    const payload = await req.json()
+    const payload = await req.json().catch(() => null)
+    if (!payload || typeof payload !== 'object') {
+      return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
+    }
     const { phone, to, message, type, orderNumber, total, customerName, courierName, trackingNumber, otp } = payload
     const recipientPhone = phone || to
 

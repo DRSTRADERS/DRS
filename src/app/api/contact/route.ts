@@ -8,6 +8,11 @@ const contactRateLimitMap = new Map<string, { count: number; firstAttempt: numbe
 
 function checkContactRateLimit(ip: string): boolean {
   const now = Date.now()
+  if (contactRateLimitMap.size > 500) {
+    Array.from(contactRateLimitMap.entries()).forEach(([k, v]) => {
+      if (now - v.firstAttempt > 15 * 60 * 1000) contactRateLimitMap.delete(k)
+    })
+  }
   const record = contactRateLimitMap.get(ip)
   if (!record) {
     contactRateLimitMap.set(ip, { count: 1, firstAttempt: now })
@@ -26,7 +31,7 @@ function checkContactRateLimit(ip: string): boolean {
 
 export async function POST(req: NextRequest) {
   try {
-    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    const clientIp = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
     if (!checkContactRateLimit(clientIp)) {
       return NextResponse.json(
         { success: false, error: 'Too many messages sent. Please wait a few minutes before trying again.' },
@@ -34,7 +39,10 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const body = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ success: false, error: 'Invalid request body' }, { status: 400 })
+    }
     const { name, phone, email, message, website, _hp } = body
 
     // Honeypot field check: bots automatically fill hidden fields

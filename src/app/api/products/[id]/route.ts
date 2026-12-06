@@ -11,10 +11,7 @@ function triggerRevalidation(slug?: string) {
   try {
     revalidatePath('/', 'layout')
     revalidatePath('/')
-    revalidatePath('/clothes')
-    revalidatePath('/coconut-products')
     revalidatePath('/sarees')
-    revalidatePath('/cocopeat')
     revalidatePath('/admin/products')
     if (slug) revalidatePath(`/products/${slug}`)
   } catch (e) {
@@ -38,7 +35,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       },
     })
     if (!product) {
-      return NextResponse.json({ error: `Product not found (identifier: "${target}")` }, { status: 404 })
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 })
     }
     const isAdmin = await requireAdmin(req)
     if (!isAdmin && !product.isActive) {
@@ -48,7 +45,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     return NextResponse.json({ product: safeProduct })
   } catch (error: any) {
     console.error('Error fetching product:', error)
-    return NextResponse.json({ error: error.message || 'Failed to fetch product' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to fetch product' }, { status: 500 })
   }
 }
 
@@ -73,10 +70,13 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   })
 
   if (!existing) {
-    return NextResponse.json({ error: `Product not found (identifier: "${target}")` }, { status: 404 })
+    return NextResponse.json({ error: 'Product not found' }, { status: 404 })
   }
 
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
+  }
   const { id: _ignoredId, createdAt: _ignoredCreatedAt, updatedAt: _ignoredUpdatedAt, reviews: _ignoredReviews, orderItems: _ignoredOrderItems, images, variants, tags, specs, ...rest } = body
 
   try {
@@ -101,11 +101,27 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (rest.isFeatured !== undefined) updateData.isFeatured = Boolean(rest.isFeatured)
     if (rest.isActive !== undefined) updateData.isActive = Boolean(rest.isActive)
 
-    // Numbers & optional fields
-    if (rest.price !== undefined) updateData.price = parseFloat(rest.price) || 0
-    if (rest.stock !== undefined) updateData.stock = parseInt(rest.stock) || 0
-    if (rest.mrp !== undefined) updateData.mrp = rest.mrp ? parseFloat(rest.mrp) : null
-    if (rest.cost !== undefined) updateData.cost = rest.cost ? parseFloat(rest.cost) : null
+    // Numbers & optional fields (reject negative/NaN values)
+    if (rest.price !== undefined) {
+      const parsedPrice = Number(rest.price)
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        return NextResponse.json({ error: 'Invalid price value' }, { status: 400 })
+      }
+      updateData.price = parsedPrice
+    }
+    if (rest.stock !== undefined) {
+      const parsedStock = parseInt(String(rest.stock), 10)
+      if (!Number.isFinite(parsedStock) || parsedStock < 0) {
+        return NextResponse.json({ error: 'Invalid stock quantity' }, { status: 400 })
+      }
+      updateData.stock = parsedStock
+    }
+    if (rest.mrp !== undefined) {
+      updateData.mrp = rest.mrp !== null && rest.mrp !== '' ? Math.max(0, parseFloat(rest.mrp) || 0) : null
+    }
+    if (rest.cost !== undefined) {
+      updateData.cost = rest.cost !== null && rest.cost !== '' ? Math.max(0, parseFloat(rest.cost) || 0) : null
+    }
 
     // SKU: handle empty string properly (must be null if empty to not violate unique constraint)
     if (rest.sku !== undefined) {
@@ -144,7 +160,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     return NextResponse.json({ product })
   } catch (error: any) {
     console.error('Error updating product:', error)
-    return NextResponse.json({ error: error.message || 'Failed to update' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to update product' }, { status: 500 })
   }
 }
 
@@ -230,6 +246,6 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       } catch (softErr: any) {}
     }
 
-    return NextResponse.json({ error: err.message || 'Failed to delete product' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to delete product' }, { status: 500 })
   }
 }

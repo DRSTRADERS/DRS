@@ -6,6 +6,16 @@ import { verifyAdmin } from '@/lib/adminAuth'
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024 // 15MB limit for modern mobile camera photos
 const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.heic', '.heif', '.avif']
+const ALLOWED_MIME_BY_EXT: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.heic': 'image/heic',
+  '.heif': 'image/heif',
+  '.avif': 'image/avif',
+}
 
 function isValidImageBuffer(buffer: Buffer): boolean {
   if (buffer.length < 4) return false
@@ -75,7 +85,8 @@ export async function POST(req: NextRequest) {
     } catch (fsErr) {
       console.warn('Filesystem write failed (serverless read-only), falling back to data URI:', fsErr)
       const base64 = buffer.toString('base64')
-      const mime = file.type && file.type.startsWith('image/') ? file.type : 'image/webp'
+      const safeExt = ext && ALLOWED_EXTENSIONS.includes(ext) ? ext : '.webp'
+      const mime = ALLOWED_MIME_BY_EXT[safeExt] || 'image/webp'
       return NextResponse.json({ url: `data:${mime};base64,${base64}` })
     }
   } catch (error) {

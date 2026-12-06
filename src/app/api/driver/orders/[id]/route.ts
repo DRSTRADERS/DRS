@@ -11,7 +11,10 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     const session = await getServerSession(authOptions)
     const isAdmin = session?.user && ((session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email))
     
-    const body = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
+    }
     const { status, note, token } = body
 
     const driverToken = req.headers.get('x-driver-token') || token || req.nextUrl.searchParams.get('token')
@@ -70,7 +73,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
           msg = buildDeliveredMessage({
             customerName: order.customerName,
             orderId: order.orderNumber,
-            shopLink: process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.com',
+            shopLink: process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in',
           })
         }
         
@@ -82,6 +85,6 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
     return NextResponse.json({ success: true })
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to update order' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to update order' }, { status: 500 })
   }
 }

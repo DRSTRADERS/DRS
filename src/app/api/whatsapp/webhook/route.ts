@@ -16,35 +16,49 @@ export async function GET(req: NextRequest) {
   const token = searchParams.get('hub.verify_token')
   const challenge = searchParams.get('hub.challenge')
 
-  const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'drs_traders_webhook_secret'
-  const isMatch = Boolean(token && token === verifyToken)
+  const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN
+  let isMatch = false
+  if (token && verifyToken) {
+    const tokenBuf = Buffer.from(token)
+    const verifyBuf = Buffer.from(verifyToken)
+    isMatch = tokenBuf.length === verifyBuf.length && crypto.timingSafeEqual(tokenBuf, verifyBuf)
+  }
 
   if (mode === 'subscribe' && isMatch) {
     console.log('[WhatsApp Webhook] Challenge verified successfully')
-    return new NextResponse(challenge, { status: 200, headers: { 'Content-Type': 'text/plain' } })
+    return new NextResponse(challenge || '', { status: 200, headers: { 'Content-Type': 'text/plain' } })
   }
 
-  console.warn('[WhatsApp Webhook] Challenge failed. Token mismatch or bad mode.')
+  console.warn('[WhatsApp Webhook] Challenge failed. Token mismatch or missing verify secret.')
   return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const rawBody = await req.text()
-
-    // Verify Meta X-Hub-Signature-256 when WHATSAPP_APP_SECRET is configured
     const appSecret = process.env.WHATSAPP_APP_SECRET
-    if (appSecret) {
-      const signature = req.headers.get('x-hub-signature-256') || ''
-      const expected = `sha256=${crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex')}`
-      const sigBuf = Buffer.from(signature)
-      const expBuf = Buffer.from(expected)
-      if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-        return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 403 })
-      }
+    if (!appSecret) {
+      return NextResponse.json({ error: 'WhatsApp webhook secret not configured' }, { status: 503 })
     }
 
-    const body = JSON.parse(rawBody || '{}')
+    const rawBody = await req.text()
+    if (rawBody.length > 256 * 1024) {
+      return NextResponse.json({ error: 'Payload too large' }, { status: 413 })
+    }
+
+    const signature = req.headers.get('x-hub-signature-256') || ''
+    const expected = `sha256=${crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex')}`
+    const sigBuf = Buffer.from(signature)
+    const expBuf = Buffer.from(expected)
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 403 })
+    }
+
+    let body: any
+    try {
+      body = JSON.parse(rawBody || '{}')
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 })
+    }
     console.log('[WhatsApp Webhook] Event received:', JSON.stringify(body, null, 2))
 
     const entry = body?.entry?.[0]

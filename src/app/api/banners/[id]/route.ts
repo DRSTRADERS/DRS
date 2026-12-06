@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/adminAuth'
 
@@ -16,7 +17,10 @@ async function handleUpdate(req: Request, id: string) {
       return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
     }
 
-    const data = await req.json()
+    const data = await req.json().catch(() => null)
+    if (!data || typeof data !== 'object') {
+      return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
+    }
     const banner = await prisma.banner.update({
       where: { id },
       data: {
@@ -30,6 +34,8 @@ async function handleUpdate(req: Request, id: string) {
         isActive: data.isActive,
       }
     })
+    revalidatePath('/')
+    revalidatePath('/sarees')
     return NextResponse.json({ banner })
   } catch (error) {
     console.error('Error updating banner:', error)
@@ -51,12 +57,14 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
     await prisma.banner.delete({
       where: { id: params.id }
     })
+    revalidatePath('/')
+    revalidatePath('/sarees')
     return NextResponse.json({ success: true })
   } catch (error: any) {
     if (error?.code === 'P2025') {
       return NextResponse.json({ success: true, message: 'Banner already deleted' })
     }
     console.error('Error deleting banner:', error)
-    return NextResponse.json({ error: error?.message || 'Failed to delete banner' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to delete banner' }, { status: 500 })
   }
 }

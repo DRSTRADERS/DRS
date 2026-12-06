@@ -10,14 +10,25 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  const isAdmin = (session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email)
+
   const order = await prisma.order.findUnique({
     where: { id: params.id },
-    include: { items: true, statusHistory: { orderBy: { createdAt: 'asc' } }, whatsappLogs: true },
+    include: {
+      items: true,
+      statusHistory: { orderBy: { createdAt: 'asc' } },
+      ...(isAdmin ? { whatsappLogs: true } : {}),
+    },
   })
   if (!order) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const isAdmin = (session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email)
-  const isOwner = order.customerEmail === session.user?.email || (Boolean((session.user as any)?.phone) && (session.user as any)?.phone === order.customerPhone)
+  const sessionEmail = (session.user?.email || '').trim().toLowerCase()
+  const orderEmail = (order.customerEmail || '').trim().toLowerCase()
+  const sessionDigits = String((session.user as any)?.phone || '').replace(/[^0-9]/g, '').slice(-10)
+  const orderDigits = (order.customerPhone || '').replace(/[^0-9]/g, '').slice(-10)
+  const isOwner =
+    (Boolean(sessionEmail) && Boolean(orderEmail) && sessionEmail === orderEmail) ||
+    (sessionDigits.length === 10 && orderDigits.length === 10 && sessionDigits === orderDigits)
 
   if (!isAdmin && !isOwner) {
     return NextResponse.json({ error: 'Forbidden: Access denied to this order' }, { status: 403 })
@@ -31,8 +42,20 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 
-  const body = await req.json()
-  const { status, note, courierName, trackingNumber, paymentStatus, sendWhatsApp } = body
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
+  }
+  const { status, note, courierName, trackingNumber, paymentStatus } = body
+
+  const ALLOWED_STATUSES = ['placed', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'cancelled']
+  const ALLOWED_PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded']
+  if (status !== undefined && !ALLOWED_STATUSES.includes(status)) {
+    return NextResponse.json({ error: 'Invalid order status' }, { status: 400 })
+  }
+  if (paymentStatus !== undefined && !ALLOWED_PAYMENT_STATUSES.includes(paymentStatus)) {
+    return NextResponse.json({ error: 'Invalid payment status' }, { status: 400 })
+  }
 
   const order = await prisma.order.findUnique({ where: { id: params.id } })
   if (!order) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -100,6 +123,6 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     return NextResponse.json({ success: true, message: 'Order deleted successfully' })
   } catch (error: any) {
     console.error('Error deleting order:', error)
-    return NextResponse.json({ error: error?.message || 'Failed to delete order' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to delete order' }, { status: 500 })
   }
 }

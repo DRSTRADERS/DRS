@@ -102,7 +102,11 @@ function TrackOrderContent() {
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <h2 className="font-bold text-lg">{order.orderNumber}</h2>
-                    <p className="text-sm text-gray-500">{order.customerName} · {order.customerPhone}</p>
+                    {order.customerName ? (
+                      <p className="text-sm text-gray-500">{order.customerName} · {order.customerPhone}</p>
+                    ) : (
+                      <p className="text-xs text-gray-500">Enter your registered mobile number above to unlock item & recipient details</p>
+                    )}
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-bold ${ order.status === 'delivered' ? 'bg-green-100 text-green-700' : order.status === 'cancelled' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700' }`}>
                     {order.status.replace(/_/g, ' ').toUpperCase()}
@@ -143,16 +147,20 @@ function TrackOrderContent() {
                   </div>
                 )}
               </div>
-              <div className="card p-4">
-                <h3 className="font-semibold mb-3">Order Items</h3>
-                {order.items?.map((item: any, i: number) => (
-                  <div key={i} className="flex justify-between text-sm py-2 border-b last:border-0">
-                    <span className="text-gray-700">{item.title} {item.variant ? `(${item.variant})` : ''} × {item.quantity}</span>
-                    <span className="font-medium">₹{item.total}</span>
-                  </div>
-                ))}
-                <div className="flex justify-between font-bold mt-2"><span>Total</span><span>₹{order.total}</span></div>
-              </div>
+              {!order.redacted && order.items && order.items.length > 0 && (
+                <div className="card p-4">
+                  <h3 className="font-semibold mb-3">Order Items</h3>
+                  {order.items.map((item: any, i: number) => (
+                    <div key={i} className="flex justify-between text-sm py-2 border-b last:border-0">
+                      <span className="text-gray-700">{item.title} {item.variant ? `(${item.variant})` : ''} × {item.quantity}</span>
+                      <span className="font-medium">₹{item.total}</span>
+                    </div>
+                  ))}
+                  {typeof order.total === 'number' && (
+                    <div className="flex justify-between font-bold mt-2"><span>Total</span><span>₹{order.total}</span></div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

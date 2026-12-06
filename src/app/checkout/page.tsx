@@ -183,7 +183,28 @@ export default function CheckoutPage() {
                   <input placeholder="Full Name *" value={contact.name} onChange={e => setContact({...contact, name: e.target.value})} className="input-field" />
                   <input placeholder="Phone / WhatsApp * (10 digits)" value={contact.phone} onChange={e => setContact({...contact, phone: e.target.value})} className="input-field" type="tel" />
                   <input placeholder="Email (optional)" value={contact.email} onChange={e => setContact({...contact, email: e.target.value})} className="input-field" type="email" />
-                  <button onClick={() => { if (contact.name && contact.phone.length >= 10) setStep(1); else alert('Please fill name and valid phone') }} className="btn-primary w-full">Continue to Shipping</button>
+                  <button
+                    onClick={() => {
+                      const cleanDigits = contact.phone.replace(/[^0-9]/g, '')
+                      const trimmedEmail = contact.email.trim()
+                      if (!contact.name.trim()) {
+                        alert('Please enter your full name')
+                        return
+                      }
+                      if (cleanDigits.length < 10 || !/^[6-9]\d{9}$/.test(cleanDigits.slice(-10))) {
+                        alert('Please enter a valid 10-digit Indian mobile number')
+                        return
+                      }
+                      if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+                        alert('Please enter a valid email address or leave it blank')
+                        return
+                      }
+                      setStep(1)
+                    }}
+                    className="btn-primary w-full"
+                  >
+                    Continue to Shipping
+                  </button>
                 </div>
               )}
 
@@ -217,7 +238,26 @@ export default function CheckoutPage() {
                   {gstInvoice && <input placeholder="GST Number" value={gstNumber} onChange={e => setGstNumber(e.target.value)} className="input-field" />}
                   <div className="flex gap-3">
                     <button onClick={() => setStep(0)} className="btn-secondary flex-1">Back</button>
-                    <button onClick={() => { if (shipping.line1 && shipping.city && shipping.pincode && shipping.state) setStep(2); else alert('Please fill required fields') }} className="btn-primary flex-1">Continue to Payment</button>
+                    <button
+                      onClick={() => {
+                        if (!shipping.line1.trim() || !shipping.city.trim() || !shipping.state.trim()) {
+                          alert('Please fill address line 1, city, and state')
+                          return
+                        }
+                        if (!/^\d{6}$/.test(shipping.pincode.trim())) {
+                          alert('Please enter a valid 6-digit pincode')
+                          return
+                        }
+                        if (gstInvoice && !gstNumber.trim()) {
+                          alert('Please enter your GST Number or uncheck the GST invoice option')
+                          return
+                        }
+                        setStep(2)
+                      }}
+                      className="btn-primary flex-1"
+                    >
+                      Continue to Payment
+                    </button>
                   </div>
                 </div>
               )}

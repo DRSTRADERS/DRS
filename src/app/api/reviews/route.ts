@@ -5,6 +5,25 @@ import { authOptions } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { sanitizePlainText } from '@/lib/sanitize'
 
+const reviewRateLimitMap = new Map<string, { count: number; firstAttempt: number }>()
+
+function checkReviewRateLimit(key: string): boolean {
+  const now = Date.now()
+  if (reviewRateLimitMap.size > 500) {
+    Array.from(reviewRateLimitMap.entries()).forEach(([k, v]) => {
+      if (now - v.firstAttempt > 15 * 60 * 1000) reviewRateLimitMap.delete(k)
+    })
+  }
+  const rec = reviewRateLimitMap.get(key)
+  if (!rec || now - rec.firstAttempt > 15 * 60 * 1000) {
+    reviewRateLimitMap.set(key, { count: 1, firstAttempt: now })
+    return true
+  }
+  if (rec.count >= 5) return false
+  rec.count++
+  return true
+}
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
@@ -15,7 +34,18 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const body = await req.json()
+    const rateKey = (session.user.email || (session.user as any).id || req.headers.get('x-real-ip') || 'user').toLowerCase()
+    if (!checkReviewRateLimit(rateKey)) {
+      return NextResponse.json(
+        { error: 'Too many review submissions. Please wait a few minutes.' },
+        { status: 429 }
+      )
+    }
+
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 })
+    }
     const { productId, rating, comment } = body
 
     if (!productId || typeof productId !== 'string') {
@@ -71,8 +101,7 @@ export async function POST(req: NextRequest) {
     try {
       revalidatePath('/', 'layout')
       revalidatePath('/')
-      revalidatePath('/clothes')
-      revalidatePath('/coconut-products')
+      revalidatePath('/sarees')
       revalidatePath(`/products/${product.slug}`)
       revalidatePath(`/products/${product.id}`)
     } catch (e) {
@@ -94,6 +123,6 @@ export async function POST(req: NextRequest) {
     }, { status: 201 })
   } catch (error: any) {
     console.error('Submit review error:', error)
-    return NextResponse.json({ error: error.message || 'Failed to submit review' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to submit review' }, { status: 500 })
   }
 }

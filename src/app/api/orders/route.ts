@@ -11,6 +11,11 @@ const orderRateLimitMap = new Map<string, { count: number; firstOrder: number }>
 
 function checkOrderRateLimit(key: string): boolean {
   const now = Date.now()
+  if (orderRateLimitMap.size > 500) {
+    Array.from(orderRateLimitMap.entries()).forEach(([k, v]) => {
+      if (now - v.firstOrder > 10 * 60 * 1000) orderRateLimitMap.delete(k)
+    })
+  }
   const record = orderRateLimitMap.get(key)
   if (!record) {
     orderRateLimitMap.set(key, { count: 1, firstOrder: now })
@@ -152,13 +157,14 @@ export async function POST(req: NextRequest) {
       }
 
       // Check stock
-      const quantity = Math.max(1, parseInt(clientItem.quantity) || 1)
+      const quantity = Math.min(100, Math.max(1, parseInt(clientItem.quantity) || 1))
       if (dbProduct.stock < quantity) {
         return NextResponse.json({ error: `Insufficient stock for "${dbProduct.title}"` }, { status: 400 })
       }
 
       // Determine verified price & stock (base product vs variant)
       let verifiedPrice = dbProduct.price
+      let verifiedVariant: any = null
       if (clientItem.variant) {
         const parsedClientVar = typeof clientItem.variant === 'string'
           ? parseJSON<any>(clientItem.variant, null)
@@ -169,6 +175,7 @@ export async function POST(req: NextRequest) {
           (v.label && parsedClientVar && (v.label === parsedClientVar.label || v.color === parsedClientVar.color || v.packSize === parsedClientVar.packSize))
         )
         if (matchedVariant) {
+          verifiedVariant = matchedVariant
           if (matchedVariant.stock !== undefined && Number(matchedVariant.stock) < quantity) {
             return NextResponse.json({ error: `Insufficient stock for selected option of "${dbProduct.title}"` }, { status: 400 })
           }
@@ -178,14 +185,19 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      const dbImages = parseJSON<string[]>(dbProduct.images, [])
+      const serverImage =
+        (typeof verifiedVariant?.image === 'string' && verifiedVariant.image) ||
+        (typeof dbImages[0] === 'string' ? dbImages[0] : '')
+
       const itemTotal = verifiedPrice * quantity
       verifiedSubtotal += itemTotal
 
       verifiedItems.push({
         productId: dbProduct.id,
         title: dbProduct.title,
-        image: clientItem.image || parseJSON<string[]>(dbProduct.images, [])[0] || '',
-        variant: typeof clientItem.variant === 'object' ? JSON.stringify(clientItem.variant) : clientItem.variant,
+        image: serverImage,
+        variant: verifiedVariant ? JSON.stringify(verifiedVariant) : null,
         price: verifiedPrice,
         quantity,
         total: itemTotal,
@@ -199,6 +211,7 @@ export async function POST(req: NextRequest) {
     // 4. Server-side validate coupon code (including maxUses enforcement)
     let verifiedDiscount = 0
     let verifiedCouponCode: string | null = null
+    let verifiedCouponMaxUses: number | null = null
 
     if (body.couponCode && typeof body.couponCode === 'string') {
       const coupon = await prisma.coupon.findUnique({
@@ -208,6 +221,7 @@ export async function POST(req: NextRequest) {
       if (coupon && coupon.isActive && withinUsageLimit && (!coupon.expiresAt || new Date(coupon.expiresAt) > new Date())) {
         if (!coupon.minOrder || verifiedSubtotal >= coupon.minOrder) {
           verifiedCouponCode = coupon.code
+          verifiedCouponMaxUses = coupon.maxUses ?? null
           if (coupon.type === 'percentage') {
             verifiedDiscount = Math.round((verifiedSubtotal * coupon.value) / 100)
           } else {
@@ -242,10 +256,16 @@ export async function POST(req: NextRequest) {
       }
 
       if (verifiedCouponCode) {
-        await tx.coupon.updateMany({
-          where: { code: verifiedCouponCode },
+        const couponUpdated = await tx.coupon.updateMany({
+          where:
+            verifiedCouponMaxUses !== null
+              ? { code: verifiedCouponCode, isActive: true, usedCount: { lt: verifiedCouponMaxUses } }
+              : { code: verifiedCouponCode, isActive: true },
           data: { usedCount: { increment: 1 } },
         })
+        if (couponUpdated.count === 0) {
+          throw new Error('COUPON_LIMIT_EXCEEDED')
+        }
       }
 
       return tx.order.create({
@@ -294,6 +314,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ order }, { status: 201 })
   } catch (error: any) {
+    if (error?.message === 'COUPON_LIMIT_EXCEEDED') {
+      return NextResponse.json({ error: 'This coupon code has just reached its maximum usage limit.' }, { status: 400 })
+    }
     if (typeof error?.message === 'string' && error.message.startsWith('INSUFFICIENT_STOCK:')) {
       const title = error.message.replace('INSUFFICIENT_STOCK:', '')
       return NextResponse.json({ error: `Insufficient stock for "${title}"` }, { status: 400 })

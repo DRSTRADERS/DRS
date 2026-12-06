@@ -1,8 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+const couponRateLimitMap = new Map<string, { count: number; firstAttempt: number }>()
+
+function checkCouponRateLimit(ip: string): boolean {
+  const now = Date.now()
+  if (couponRateLimitMap.size > 500) {
+    Array.from(couponRateLimitMap.entries()).forEach(([k, v]) => {
+      if (now - v.firstAttempt > 10 * 60 * 1000) couponRateLimitMap.delete(k)
+    })
+  }
+  const rec = couponRateLimitMap.get(ip)
+  if (!rec || now - rec.firstAttempt > 10 * 60 * 1000) {
+    couponRateLimitMap.set(ip, { count: 1, firstAttempt: now })
+    return true
+  }
+  if (rec.count >= 20) return false
+  rec.count++
+  return true
+}
+
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    if (!checkCouponRateLimit(clientIp)) {
+      return NextResponse.json(
+        { valid: false, message: 'Too many coupon attempts. Please wait a few minutes.' },
+        { status: 429 }
+      )
+    }
+
     const body = await req.json().catch(() => ({}))
     const { code, orderAmount } = body
 

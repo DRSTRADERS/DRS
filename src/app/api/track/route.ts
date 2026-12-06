@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { isOwnerEmail } from '@/lib/adminAuth'
 
 const trackRateLimitMap = new Map<string, { count: number; firstAttempt: number }>()
 
@@ -21,7 +24,7 @@ function checkTrackRateLimit(ip: string): boolean {
 }
 
 export async function GET(req: NextRequest) {
-  const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  const clientIp = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   if (!checkTrackRateLimit(clientIp)) {
     return NextResponse.json(
       { error: 'Too many tracking requests. Please wait a minute before trying again.' },
@@ -79,24 +82,42 @@ export async function GET(req: NextRequest) {
     )
   }
 
+  const session = await getServerSession(authOptions)
+  const isAdmin = Boolean(session?.user && ((session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email)))
+  const sessionEmail = (session?.user?.email || '').trim().toLowerCase()
+  const orderEmail = (order.customerEmail || '').trim().toLowerCase()
+  const sessionDigits = String((session?.user as any)?.phone || '').replace(/[^0-9]/g, '').slice(-10)
+  const orderDigits = (order.customerPhone || '').replace(/[^0-9]/g, '').slice(-10)
+  const isOwner = Boolean(
+    session?.user && (
+      (sessionEmail && orderEmail && sessionEmail === orderEmail) ||
+      (sessionDigits.length === 10 && orderDigits.length === 10 && sessionDigits === orderDigits)
+    )
+  )
+  const phoneVerified = Boolean(phone10 && phone10.length === 10 && orderDigits === phone10)
+  const canViewDetails = isAdmin || isOwner || phoneVerified
+
   return NextResponse.json({
     order: {
       orderNumber: order.orderNumber,
-      customerName: order.customerName,
-      customerPhone: order.customerPhone.replace(/.(?=.{4})/g, '*'),
+      redacted: !canViewDetails,
+      customerName: canViewDetails ? order.customerName : undefined,
+      customerPhone: canViewDetails ? order.customerPhone.replace(/.(?=.{4})/g, '*') : undefined,
       status: order.status,
       courierName: order.courierName,
       trackingNumber: order.trackingNumber,
-      total: order.total,
-      paymentMode: order.paymentMode,
+      total: canViewDetails ? order.total : undefined,
+      paymentMode: canViewDetails ? order.paymentMode : undefined,
       createdAt: order.createdAt,
       statusHistory: order.statusHistory,
-      items: order.items.map((i) => ({
-        title: i.title,
-        variant: i.variant,
-        quantity: i.quantity,
-        total: i.total,
-      })),
+      items: canViewDetails
+        ? order.items.map((i) => ({
+            title: i.title,
+            variant: i.variant,
+            quantity: i.quantity,
+            total: i.total,
+          }))
+        : [],
     },
   })
 }

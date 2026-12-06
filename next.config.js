@@ -74,7 +74,7 @@ const nextConfig = {
               "frame-src 'self' https://api.razorpay.com https://*.razorpay.com",
               "object-src 'none'",
               "base-uri 'self'",
-              "form-action 'self' https://api.razorpay.com",
+              "form-action 'self' https://api.razorpay.com https://accounts.google.com",
               "frame-ancestors 'self'",
               "upgrade-insecure-requests",
             ].join('; '),

@@ -113,7 +113,12 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
     const { startDate, endDate, periodLabel, filingPeriodMMYYYY } = parsePeriodRange(searchParams)
-    const statusFilter = (searchParams.get('statusFilter') as 'valid' | 'delivered' | 'all') || 'valid'
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime()) || startDate > endDate) {
+      return NextResponse.json({ error: 'Invalid date range parameters' }, { status: 400 })
+    }
+    const rawStatusFilter = searchParams.get('statusFilter') || 'valid'
+    const statusFilter: 'valid' | 'delivered' | 'all' =
+      rawStatusFilter === 'delivered' || rawStatusFilter === 'all' ? rawStatusFilter : 'valid'
     const includeShippingInTax = searchParams.get('includeShippingInTax') !== 'false'
 
     const [orders, gstSetting] = await Promise.all([
@@ -160,7 +165,7 @@ export async function GET(req: NextRequest) {
   } catch (error: any) {
     console.error('[GST Reports API Error]:', error)
     return NextResponse.json(
-      { error: error?.message || 'Failed to generate GST reports' },
+      { error: 'Failed to generate GST reports' },
       { status: 500 }
     )
   }
