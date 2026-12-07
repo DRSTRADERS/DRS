@@ -33,27 +33,36 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicStoreSettings = {
   razorpayMode: 'test',
 }
 
+let inflightFetch: Promise<PublicStoreSettings> | null = null
+
+function fetchPublicSettingsOnce(): Promise<PublicStoreSettings> {
+  if (!inflightFetch) {
+    inflightFetch = fetch('/api/settings/public', { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return DEFAULT_PUBLIC_SETTINGS
+        const data = await res.json().catch(() => ({}))
+        return data.settings ? { ...DEFAULT_PUBLIC_SETTINGS, ...data.settings } : DEFAULT_PUBLIC_SETTINGS
+      })
+      .catch(() => DEFAULT_PUBLIC_SETTINGS)
+      .finally(() => {
+        inflightFetch = null
+      })
+  }
+  return inflightFetch
+}
+
 export function usePublicSettings() {
   const [settings, setSettings] = useState<PublicStoreSettings>(DEFAULT_PUBLIC_SETTINGS)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    const load = async () => {
-      try {
-        const res = await fetch('/api/settings/public', { cache: 'no-store' })
-        if (!res.ok) return
-        const data = await res.json().catch(() => ({}))
-        if (!cancelled && data.settings) {
-          setSettings({ ...DEFAULT_PUBLIC_SETTINGS, ...data.settings })
-        }
-      } catch {
-        // Keep safe defaults
-      } finally {
-        if (!cancelled) setLoaded(true)
+    fetchPublicSettingsOnce().then((next) => {
+      if (!cancelled) {
+        setSettings(next)
+        setLoaded(true)
       }
-    }
-    load()
+    })
     return () => {
       cancelled = true
     }
