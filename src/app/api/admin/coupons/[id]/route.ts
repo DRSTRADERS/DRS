@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/adminAuth'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   if (!(await verifyAdmin(req))) {
@@ -85,6 +89,13 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       data: updateData,
     })
 
+    try {
+      revalidatePath('/account')
+      revalidatePath('/cart')
+      revalidatePath('/checkout')
+      revalidatePath('/admin/coupons')
+    } catch {}
+
     return NextResponse.json({ coupon })
   } catch (error: any) {
     if (error?.code === 'P2002') {
@@ -102,6 +113,12 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 
   try {
     await prisma.coupon.delete({ where: { id: params.id } })
+    try {
+      revalidatePath('/account')
+      revalidatePath('/cart')
+      revalidatePath('/checkout')
+      revalidatePath('/admin/coupons')
+    } catch {}
     return NextResponse.json({ success: true })
   } catch (error: any) {
     if (error?.code === 'P2025') {

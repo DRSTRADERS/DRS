@@ -8,6 +8,7 @@ import { parseJSON } from '@/lib/utils'
 import { sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 import { notFound, redirect } from 'next/navigation'
 import type { Metadata } from 'next'
+import { unstable_noStore as noStore } from 'next/cache'
 
 interface Props {
   params: { slug: string }
@@ -38,6 +39,7 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export default async function ProductDetailPage({ params }: Props) {
+  noStore()
   if (params.slug.toLowerCase().includes('coco')) {
     redirect('/sarees')
   }

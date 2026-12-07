@@ -134,10 +134,17 @@ export async function POST(req: NextRequest) {
       }, { status: 429 })
     }
 
-    // Sanitize customer contact details
+    // Sanitize customer contact details (+ link signed-in account email fallback if blank)
+    const session = await getServerSession(authOptions)
+    const sessionEmail =
+      session?.user?.email && !session.user.email.toLowerCase().endsWith('@drstraders.local')
+        ? session.user.email.trim()
+        : null
     const cleanCustomerName = sanitizePlainText(body.customerName || '').slice(0, 100).trim()
     const cleanCustomerPhone = (body.customerPhone || '').toString().replace(/[^0-9+ ]/g, '').slice(0, 20).trim()
-    const cleanCustomerEmail = body.customerEmail ? sanitizePlainText(body.customerEmail).slice(0, 150).trim() : null
+    const cleanCustomerEmail = body.customerEmail
+      ? sanitizePlainText(body.customerEmail).slice(0, 150).trim()
+      : sessionEmail
     const cleanGstNumber = body.gstNumber ? sanitizePlainText(body.gstNumber).slice(0, 25).trim() : null
 
     // Sanitize shipping address
@@ -338,7 +345,19 @@ export async function POST(req: NextRequest) {
       })
     })
 
-    // 7. Trigger Multi-Channel Notifications asynchronously with sanitized details
+    // 7. Revalidate product stock, orders, and coupons caches across Admin & Customer panels
+    try {
+      const { revalidatePath } = await import('next/cache')
+      revalidatePath('/')
+      revalidatePath('/sarees')
+      revalidatePath('/account')
+      revalidatePath('/admin')
+      revalidatePath('/admin/orders')
+      revalidatePath('/admin/products')
+      revalidatePath('/admin/coupons')
+    } catch {}
+
+    // 8. Trigger Multi-Channel Notifications asynchronously with sanitized details
     notifyOrderPlaced({
       id: order.id,
       orderNumber: order.orderNumber,

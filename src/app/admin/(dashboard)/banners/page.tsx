@@ -27,7 +27,7 @@ export default function AdminBannersPage() {
 
   const fetchBanners = async () => {
     try {
-      const res = await fetch('/api/banners')
+      const res = await fetch('/api/banners', { cache: 'no-store' })
       const data = await res.json()
       setBanners(data.banners || [])
     } catch (err) {

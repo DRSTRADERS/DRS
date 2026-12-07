@@ -4,6 +4,9 @@ import { verifyAdmin } from '@/lib/adminAuth'
 import { normalizeClothesSubcategory, normalizeCoconutSubcategory, normalizeSareeCollection, matchesSareeCollection } from '@/lib/constants'
 import { sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 async function requireAdmin(req: NextRequest): Promise<boolean> {
   return verifyAdmin(req)
 }
@@ -130,7 +133,10 @@ export async function GET(req: NextRequest) {
     ? sanitizedProducts
     : sanitizedProducts.map(({ cost: _cost, ...rest }) => rest)
 
-  return NextResponse.json({ products: safeProducts, total: !isAdmin && collectionParam ? safeProducts.length : total, page, limit })
+  return NextResponse.json(
+    { products: safeProducts, total: !isAdmin && collectionParam ? safeProducts.length : total, page, limit },
+    { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+  )
 }
 
 export async function POST(req: NextRequest) {

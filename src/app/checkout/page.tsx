@@ -1,11 +1,13 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { useCartStore } from '@/store/cart'
 import { useRouter } from 'next/navigation'
 import { formatPrice } from '@/lib/utils'
 import { trackInitiateCheckout, trackPurchase } from '@/lib/fpixel'
+import { usePublicSettings } from '@/hooks/usePublicSettings'
 import { Check, Loader2, Tag } from 'lucide-react'
 
 const STEPS = ['Contact', 'Shipping', 'Payment']
@@ -13,6 +15,8 @@ const STEPS = ['Contact', 'Shipping', 'Payment']
 declare global { interface Window { Razorpay: any } }
 
 export default function CheckoutPage() {
+  const { data: session } = useSession()
+  const { settings: storeSettings } = usePublicSettings()
   const { items, getTotal, getSubtotal, discount, couponCode, applyCoupon, removeCoupon, clearCart } = useCartStore()
   const router = useRouter()
   const [step, setStep] = useState(0)
@@ -26,15 +30,59 @@ export default function CheckoutPage() {
   const [couponInput, setCouponInput] = useState('')
   const [couponError, setCouponError] = useState('')
   const [couponChecking, setCouponChecking] = useState(false)
+  const [availableCoupons, setAvailableCoupons] = useState<Array<{ id: string; code: string; type: string; value: number; minOrder: number }>>([])
 
   const subtotal = getSubtotal()
   const total = getTotal()
-  const shippingFee = shippingMethod === 'express' ? 149 : (subtotal >= 999 ? 0 : 79)
+  const shippingFee =
+    shippingMethod === 'express'
+      ? storeSettings.shippingExpressFee
+      : subtotal >= storeSettings.shippingFreeAbove
+      ? 0
+      : storeSettings.shippingStandardFee
   const finalTotal = total + shippingFee
   const [isClient, setIsClient] = useState(false)
 
   useEffect(() => { 
     setIsClient(true)
+  }, [])
+
+  // Pre-fill customer details from active session when empty
+  useEffect(() => {
+    if (!session?.user) return
+    const userEmail =
+      session.user.email && !session.user.email.toLowerCase().endsWith('@drstraders.local')
+        ? session.user.email
+        : ''
+    const userPhone = String((session.user as any)?.phone || '').replace(/[^0-9]/g, '').slice(-10)
+    setContact((prev) => ({
+      name: prev.name || session.user?.name || '',
+      phone: prev.phone || userPhone,
+      email: prev.email || userEmail,
+    }))
+  }, [session])
+
+  // Enforce COD disabled setting in checkout UI
+  useEffect(() => {
+    if (!storeSettings.codEnabled && paymentMode === 'cod') {
+      setPaymentMode('razorpay')
+    }
+  }, [storeSettings.codEnabled, paymentMode])
+
+  // Load live admin coupons for 1-tap apply in checkout
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/coupons', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!cancelled && Array.isArray(d.coupons)) {
+          setAvailableCoupons(d.coupons)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   useEffect(() => {
@@ -272,8 +320,16 @@ export default function CheckoutPage() {
                   <div className="space-y-2">
                     <p className="text-sm font-medium">Shipping Method:</p>
                     {[
-                      { id: 'standard', label: 'Standard Delivery (5-7 days)', price: '₹79 (Free above ₹999)' },
-                      { id: 'express', label: 'Express Delivery (2-3 days)', price: '₹149' }
+                      {
+                        id: 'standard',
+                        label: `Standard Delivery (${storeSettings.shippingStandardDays} days)`,
+                        price: `${formatPrice(storeSettings.shippingStandardFee)} (Free above ${formatPrice(storeSettings.shippingFreeAbove)})`,
+                      },
+                      {
+                        id: 'express',
+                        label: `Express Delivery (${storeSettings.shippingExpressDays} days)`,
+                        price: formatPrice(storeSettings.shippingExpressFee),
+                      },
                     ].map(m => (
                       <label key={m.id} className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer ${ shippingMethod === m.id ? 'border-brand-500 bg-brand-50' : 'border-gray-200' }`}>
                         <input type="radio" name="shipping" value={m.id} checked={shippingMethod === (m.id as any)} onChange={() => setShippingMethod(m.id as any)} />
@@ -317,7 +373,9 @@ export default function CheckoutPage() {
                   <h2 className="font-semibold text-lg">Payment Method</h2>
                   {[
                     { id: 'razorpay', label: 'UPI / Card / Net Banking / Wallet', icon: '💳', desc: 'Powered by Razorpay — Safe & Secure' },
-                    { id: 'cod', label: 'Cash on Delivery', icon: '💵', desc: 'Pay when your order arrives' }
+                    ...(storeSettings.codEnabled
+                      ? [{ id: 'cod', label: 'Cash on Delivery', icon: '💵', desc: 'Pay when your order arrives' }]
+                      : []),
                   ].map(m => (
                     <label key={m.id} className={`flex items-center gap-3 p-4 border rounded-xl cursor-pointer ${ paymentMode === m.id ? 'border-brand-500 bg-brand-50' : 'border-gray-200' }`}>
                       <input type="radio" name="payment" value={m.id} checked={paymentMode === (m.id as any)} onChange={() => setPaymentMode(m.id as any)} />
@@ -325,6 +383,11 @@ export default function CheckoutPage() {
                       <div><div className="text-sm font-medium">{m.label}</div><div className="text-xs text-gray-500">{m.desc}</div></div>
                     </label>
                   ))}
+                  {!storeSettings.codEnabled && (
+                    <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                      Cash on Delivery is currently disabled in store settings. Prepaid UPI, cards &amp; net banking are active.
+                    </p>
+                  )}
                   <div className="flex gap-3">
                     <button onClick={() => setStep(1)} className="btn-secondary flex-1">Back</button>
                     <button onClick={handlePlaceOrder} disabled={loading} className="btn-primary flex-1 flex items-center justify-center gap-2">
@@ -393,6 +456,44 @@ export default function CheckoutPage() {
                       </button>
                     </div>
                     {couponError && <p className="text-xs text-rose-600">{couponError}</p>}
+                    {availableCoupons.length > 0 && (
+                      <div className="pt-2 space-y-1.5">
+                        <p className="text-[11px] font-semibold text-gray-500">Available Offers (tap to apply):</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {availableCoupons.map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={async () => {
+                                setCouponChecking(true)
+                                setCouponError('')
+                                try {
+                                  const res = await fetch('/api/coupons/validate', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ code: c.code, orderAmount: subtotal }),
+                                  })
+                                  const data = await res.json().catch(() => ({}))
+                                  if (data.valid) {
+                                    applyCoupon(data.code || c.code, Number(data.discount) || 0)
+                                    setCouponInput('')
+                                  } else {
+                                    setCouponError(data.message || 'Not eligible for current subtotal')
+                                  }
+                                } catch {
+                                  setCouponError('Failed to validate coupon')
+                                } finally {
+                                  setCouponChecking(false)
+                                }
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-[11px] font-bold text-purple-800 transition-colors"
+                            >
+                              {c.code} · {c.type === 'percentage' ? `${c.value}% OFF` : `₹${c.value} OFF`}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </form>
                 )}
               </div>

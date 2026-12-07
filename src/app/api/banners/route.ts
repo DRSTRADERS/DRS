@@ -1,13 +1,20 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/adminAuth'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function GET() {
   try {
     const banners = await prisma.banner.findMany({
       orderBy: { order: 'asc' }
     })
-    return NextResponse.json({ banners })
+    return NextResponse.json(
+      { banners },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+    )
   } catch (error) {
     console.error('Error fetching banners:', error)
     return NextResponse.json({ error: 'Failed to fetch banners' }, { status: 500 })
@@ -33,6 +40,11 @@ export async function POST(req: Request) {
         isActive: data.isActive !== undefined ? data.isActive : true,
       }
     })
+    try {
+      revalidatePath('/')
+      revalidatePath('/sarees')
+      revalidatePath('/admin/banners')
+    } catch {}
     return NextResponse.json({ banner })
   } catch (error) {
     console.error('Error creating banner:', error)

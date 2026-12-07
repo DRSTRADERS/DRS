@@ -1,9 +1,18 @@
+'use client'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Phone, Mail, MapPin, Instagram, MessageCircle, Youtube, ShieldCheck, Truck, Clock, Sparkles } from 'lucide-react'
 import { SAREE_COLLECTIONS } from '@/lib/constants'
+import { usePublicSettings, formatIndianPhoneDisplay, instagramHref } from '@/hooks/usePublicSettings'
 
 export default function Footer() {
+  const { settings } = usePublicSettings()
+  const displayPhone = formatIndianPhoneDisplay(settings.phone)
+  const cleanPhoneHref = settings.phone.replace(/[^0-9+]/g, '') || '6374966736'
+  const waHref = `https://wa.me/${settings.whatsappNumber}`
+  const igHref = instagramHref(settings.instagram)
+  const ytHref = settings.youtube || 'https://www.youtube.com/channel/UChvSGREGzy5vEmlvnyPoWmg'
+
   return (
     <footer className="bg-[#0c0a09] text-stone-300 border-t border-amber-950/40 relative overflow-hidden content-visibility-footer">
       {/* Subtle background ambient light */}
@@ -89,7 +98,7 @@ export default function Footer() {
 
             <div className="flex items-center gap-3">
               <a 
-                href="https://instagram.com/drs_traders" 
+                href={igHref}
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-400 hover:text-pink-400 hover:border-pink-500/40 hover:bg-stone-800 transition-all"
@@ -98,7 +107,7 @@ export default function Footer() {
                 <Instagram className="w-4 h-4" />
               </a>
               <a 
-                href="https://www.youtube.com/channel/UChvSGREGzy5vEmlvnyPoWmg" 
+                href={ytHref}
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-400 hover:text-red-400 hover:border-red-500/40 hover:bg-stone-800 transition-all"
@@ -107,7 +116,7 @@ export default function Footer() {
                 <Youtube className="w-4 h-4" />
               </a>
               <a 
-                href="https://wa.me/916374966736" 
+                href={waHref}
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-400 hover:text-emerald-400 hover:border-emerald-500/40 hover:bg-stone-800 transition-all"
@@ -181,16 +190,16 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-stone-400">
               <li>
                 <a 
-                  href="tel:6374966736" 
+                  href={`tel:${cleanPhoneHref}`}
                   className="flex items-center gap-2.5 hover:text-white transition-colors group"
                 >
                   <Phone className="w-4 h-4 text-amber-400/80 group-hover:text-amber-300 flex-shrink-0" />
-                  <span>+91 6374966736</span>
+                  <span>{displayPhone}</span>
                 </a>
               </li>
               <li>
                 <a 
-                  href="https://wa.me/916374966736" 
+                  href={waHref}
                   className="flex items-center gap-2.5 hover:text-white transition-colors group"
                 >
                   <MessageCircle className="w-4 h-4 text-emerald-400/80 group-hover:text-emerald-300 flex-shrink-0" />
@@ -199,11 +208,11 @@ export default function Footer() {
               </li>
               <li>
                 <a 
-                  href="mailto:drstraders07@gmail.com" 
+                  href={`mailto:${settings.email}`}
                   className="flex items-center gap-2.5 hover:text-white transition-colors group"
                 >
                   <Mail className="w-4 h-4 text-amber-400/80 group-hover:text-amber-300 flex-shrink-0" />
-                  <span className="truncate">drstraders07@gmail.com</span>
+                  <span className="truncate">{settings.email}</span>
                 </a>
               </li>
               <li className="flex items-start gap-2.5 pt-1">

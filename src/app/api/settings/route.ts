@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/adminAuth'
 
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function GET(req: NextRequest) {
   if (!(await verifyAdmin(req))) {
@@ -27,7 +29,10 @@ export async function GET(req: NextRequest) {
     ),
     googleConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
   }
-  return NextResponse.json({ settings: map, envStatus })
+  return NextResponse.json(
+    { settings: map, envStatus },
+    { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+  )
 }
 
 export async function POST(req: NextRequest) {
@@ -60,6 +65,17 @@ export async function POST(req: NextRequest) {
       update: { value: value.trim() },
       create: { key, value: value.trim() },
     })
+  }
+
+  try {
+    revalidatePath('/', 'layout')
+    revalidatePath('/')
+    revalidatePath('/sarees')
+    revalidatePath('/cart')
+    revalidatePath('/checkout')
+    revalidatePath('/contact')
+  } catch (e) {
+    console.warn('Settings revalidation warning:', e)
   }
 
   return NextResponse.json({ success: true })

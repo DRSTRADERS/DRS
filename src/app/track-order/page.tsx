@@ -34,7 +34,10 @@ function TrackOrderContent() {
     setLoading(true)
     setError('')
     try {
-      const res = await fetch(`/api/track?orderId=${encodeURIComponent(idToTrack.trim())}&phone=${encodeURIComponent(phoneToTrack || '')}`)
+      const res = await fetch(
+        `/api/track?orderId=${encodeURIComponent(idToTrack.trim())}&phone=${encodeURIComponent(phoneToTrack || '')}`,
+        { cache: 'no-store' }
+      )
       const data = await res.json()
       if (data.error) {
         setError(data.error)

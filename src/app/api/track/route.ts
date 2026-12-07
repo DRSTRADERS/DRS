@@ -4,6 +4,9 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { isOwnerEmail } from '@/lib/adminAuth'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 const trackRateLimitMap = new Map<string, { count: number; firstAttempt: number }>()
 
 function checkTrackRateLimit(ip: string): boolean {
@@ -97,27 +100,30 @@ export async function GET(req: NextRequest) {
   const phoneVerified = Boolean(phone10 && phone10.length === 10 && orderDigits === phone10)
   const canViewDetails = isAdmin || isOwner || phoneVerified
 
-  return NextResponse.json({
-    order: {
-      orderNumber: order.orderNumber,
-      redacted: !canViewDetails,
-      customerName: canViewDetails ? order.customerName : undefined,
-      customerPhone: canViewDetails ? order.customerPhone.replace(/.(?=.{4})/g, '*') : undefined,
-      status: order.status,
-      courierName: order.courierName,
-      trackingNumber: order.trackingNumber,
-      total: canViewDetails ? order.total : undefined,
-      paymentMode: canViewDetails ? order.paymentMode : undefined,
-      createdAt: order.createdAt,
-      statusHistory: order.statusHistory,
-      items: canViewDetails
-        ? order.items.map((i) => ({
-            title: i.title,
-            variant: i.variant,
-            quantity: i.quantity,
-            total: i.total,
-          }))
-        : [],
+  return NextResponse.json(
+    {
+      order: {
+        orderNumber: order.orderNumber,
+        redacted: !canViewDetails,
+        customerName: canViewDetails ? order.customerName : undefined,
+        customerPhone: canViewDetails ? order.customerPhone.replace(/.(?=.{4})/g, '*') : undefined,
+        status: order.status,
+        courierName: order.courierName,
+        trackingNumber: order.trackingNumber,
+        total: canViewDetails ? order.total : undefined,
+        paymentMode: canViewDetails ? order.paymentMode : undefined,
+        createdAt: order.createdAt,
+        statusHistory: order.statusHistory,
+        items: canViewDetails
+          ? order.items.map((i) => ({
+              title: i.title,
+              variant: i.variant,
+              quantity: i.quantity,
+              total: i.total,
+            }))
+          : [],
+      },
     },
-  })
+    { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+  )
 }

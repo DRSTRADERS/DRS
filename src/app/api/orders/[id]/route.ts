@@ -5,6 +5,10 @@ import { authOptions } from '@/lib/auth'
 import { sendWhatsAppText, buildOutForDeliveryMessage } from '@/lib/whatsapp'
 import { notifyOrderShipped, notifyOrderDelivered } from '@/lib/notifications'
 import { verifyAdmin, isOwnerEmail } from '@/lib/adminAuth'
+import { revalidatePath } from 'next/cache'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions)
@@ -34,7 +38,10 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     return NextResponse.json({ error: 'Forbidden: Access denied to this order' }, { status: 403 })
   }
 
-  return NextResponse.json({ order })
+  return NextResponse.json(
+    { order },
+    { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+  )
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
@@ -105,6 +112,14 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     }
   }
 
+  try {
+    revalidatePath('/admin')
+    revalidatePath('/admin/orders')
+    revalidatePath(`/admin/orders/${params.id}`)
+    revalidatePath('/account')
+    revalidatePath('/track-order')
+  } catch {}
+
   return NextResponse.json({ order: updatedOrder })
 }
 
@@ -124,6 +139,13 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     await prisma.whatsAppLog.deleteMany({ where: { orderId: params.id } })
     await prisma.orderItem.deleteMany({ where: { orderId: params.id } })
     await prisma.order.delete({ where: { id: params.id } })
+
+    try {
+      revalidatePath('/admin')
+      revalidatePath('/admin/orders')
+      revalidatePath('/account')
+      revalidatePath('/track-order')
+    } catch {}
 
     return NextResponse.json({ success: true, message: 'Order deleted successfully' })
   } catch (error: any) {

@@ -8,6 +8,7 @@ import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } f
 import { normalizeSareeCollection } from '@/lib/constants'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { unstable_noStore as noStore } from 'next/cache'
 
 export const metadata: Metadata = {
   title: 'Shop Pure Silk & Designer Sarees Online — Kanchipuram, Banarasi, Kubera Pattu | DRS TRADERS',
@@ -48,6 +49,7 @@ function SareeLoadingSkeleton({ bannerImg }: { bannerImg: string }) {
 }
 
 export default async function SareesPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+  noStore()
   const activeCol = normalizeSareeCollection(searchParams?.collection || searchParams?.subcategory)
 
   let products: any[] = []

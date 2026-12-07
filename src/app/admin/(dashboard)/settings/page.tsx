@@ -49,7 +49,7 @@ export default function AdminSettingsPage() {
   }
 
   useEffect(() => {
-    fetch('/api/settings')
+    fetch('/api/settings', { cache: 'no-store' })
       .then(r => r.json())
       .then(d => {
         setSettings(d.settings || {})
@@ -62,13 +62,15 @@ export default function AdminSettingsPage() {
   const save = async () => {
     setSaving(true)
     try {
-      await fetch('/api/settings', {
+      const res = await fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings),
       })
-      setSaved(true)
-      setTimeout(() => setSaved(false), 3000)
+      if (res.ok) {
+        setSaved(true)
+        setTimeout(() => setSaved(false), 3000)
+      }
     } catch (e) {
       console.error(e)
     } finally {

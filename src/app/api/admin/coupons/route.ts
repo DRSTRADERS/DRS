@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/adminAuth'
 
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function GET(req: NextRequest) {
   if (!(await verifyAdmin(req))) {
@@ -13,7 +15,10 @@ export async function GET(req: NextRequest) {
     const coupons = await prisma.coupon.findMany({
       orderBy: { createdAt: 'desc' },
     })
-    return NextResponse.json({ coupons })
+    return NextResponse.json(
+      { coupons },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+    )
   } catch (error) {
     console.error('[Admin Coupons GET Error]:', error)
     return NextResponse.json({ error: 'Failed to fetch coupons' }, { status: 500 })
@@ -84,6 +89,13 @@ export async function POST(req: NextRequest) {
         isActive,
       },
     })
+
+    try {
+      revalidatePath('/account')
+      revalidatePath('/cart')
+      revalidatePath('/checkout')
+      revalidatePath('/admin/coupons')
+    } catch {}
 
     return NextResponse.json({ coupon }, { status: 201 })
   } catch (error: any) {

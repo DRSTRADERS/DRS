@@ -7,21 +7,30 @@ import Link from 'next/link'
 import { Trash2, Minus, Plus, ShoppingBag, ArrowRight, Tag } from 'lucide-react'
 import { formatPrice, getImageUrl } from '@/lib/utils'
 import { useState, useEffect } from 'react'
+import { usePublicSettings } from '@/hooks/usePublicSettings'
 
 export default function CartPage() {
+  const { settings: storeSettings } = usePublicSettings()
   const { items, removeItem, updateQuantity, getSubtotal, getTotal, discount, couponCode, applyCoupon, removeCoupon } = useCartStore()
   const [couponInput, setCouponInput] = useState('')
   const [couponError, setCouponError] = useState('')
   const [couponLoading, setCouponLoading] = useState(false)
+  const [availableCoupons, setAvailableCoupons] = useState<Array<{ id: string; code: string; type: string; value: number }>>([])
   const [isClient, setIsClient] = useState(false)
 
   useEffect(() => {
     setIsClient(true)
+    fetch('/api/coupons', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.coupons)) setAvailableCoupons(d.coupons)
+      })
+      .catch(() => {})
   }, [])
 
   const subtotal = getSubtotal()
   const total = getTotal()
-  const shippingFee = subtotal >= 999 ? 0 : 79
+  const shippingFee = subtotal >= storeSettings.shippingFreeAbove ? 0 : storeSettings.shippingStandardFee
   const finalTotal = total + shippingFee
 
   const applyCouponCode = async () => {
@@ -107,16 +116,49 @@ export default function CartPage() {
                   </div>
                 )}
                 {couponError && <p className="text-red-500 text-xs mt-1">{couponError}</p>}
+                {!couponCode && availableCoupons.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {availableCoupons.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={async () => {
+                          setCouponLoading(true)
+                          setCouponError('')
+                          try {
+                            const res = await fetch('/api/coupons/validate', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ code: c.code, orderAmount: subtotal }),
+                            })
+                            const data = await res.json()
+                            if (data.valid) applyCoupon(data.code || c.code, data.discount)
+                            else setCouponError(data.message || 'Not eligible for current subtotal')
+                          } catch {
+                            setCouponError('Failed to validate coupon')
+                          } finally {
+                            setCouponLoading(false)
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-[11px] font-bold text-purple-800 transition-colors"
+                      >
+                        {c.code} ({c.type === 'percentage' ? `${c.value}% OFF` : `₹${c.value} OFF`})
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               <div className="card p-4 space-y-3">
                 <h3 className="font-semibold">Order Summary</h3>
                 <div className="flex justify-between text-sm"><span className="text-gray-600">Subtotal</span><span>{formatPrice(subtotal)}</span></div>
                 {discount > 0 && <div className="flex justify-between text-sm text-green-600"><span>Discount</span><span>-{formatPrice(discount)}</span></div>}
                 <div className="flex justify-between text-sm"><span className="text-gray-600">Shipping</span><span>{shippingFee === 0 ? <span className="text-green-600">FREE</span> : formatPrice(shippingFee)}</span></div>
-                {shippingFee > 0 && <p className="text-xs text-gray-500">Add {formatPrice(999 - subtotal)} more for free shipping</p>}
+                {shippingFee > 0 && <p className="text-xs text-gray-500">Add {formatPrice(Math.max(0, storeSettings.shippingFreeAbove - subtotal))} more for free shipping</p>}
                 <div className="flex justify-between font-bold text-lg border-t pt-3"><span>Total</span><span>{formatPrice(finalTotal)}</span></div>
                 <Link href="/checkout" className="btn-primary w-full flex items-center gap-2 justify-center">Proceed to Checkout <ArrowRight className="w-4 h-4" /></Link>
-                <p className="text-center text-xs text-gray-500">UPI · Cards · COD Available</p>
+                <p className="text-center text-xs text-gray-500">
+                  {storeSettings.codEnabled ? 'UPI · Cards · COD Available' : 'UPI · Cards · Net Banking Available'}
+                </p>
               </div>
             </div>
           </div>

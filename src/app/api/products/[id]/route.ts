@@ -3,6 +3,9 @@ import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 import { verifyAdmin } from '@/lib/adminAuth'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 async function requireAdmin(req: NextRequest): Promise<boolean> {
   return verifyAdmin(req)
 }
@@ -42,7 +45,10 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       return NextResponse.json({ error: 'Product not found' }, { status: 404 })
     }
     const safeProduct = isAdmin ? product : (({ cost: _cost, ...rest }) => rest)(product)
-    return NextResponse.json({ product: safeProduct })
+    return NextResponse.json(
+      { product: safeProduct },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+    )
   } catch (error: any) {
     console.error('Error fetching product:', error)
     return NextResponse.json({ error: 'Failed to fetch product' }, { status: 500 })

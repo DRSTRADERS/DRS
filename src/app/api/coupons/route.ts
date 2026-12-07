@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function GET() {
   try {
@@ -25,7 +26,10 @@ export async function GET() {
         expiresAt: c.expiresAt ? c.expiresAt.toISOString() : null,
       }))
 
-    return NextResponse.json({ coupons })
+    return NextResponse.json(
+      { coupons },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+    )
   } catch (error) {
     console.error('[Public Coupons GET Error]:', error)
     return NextResponse.json({ error: 'Failed to load offers' }, { status: 500 })

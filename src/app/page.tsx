@@ -7,12 +7,15 @@ import BestsellerCarousel from '@/components/home/BestsellerCarousel'
 import TrustBlock from '@/components/home/TrustBlock'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
+import { unstable_noStore as noStore } from 'next/cache'
 import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 import FadeIn from '@/components/ui/FadeIn'
 
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export default async function HomePage() {
+  noStore()
   let sareeProducts: any[] = []
   let banners: any[] = []
 
