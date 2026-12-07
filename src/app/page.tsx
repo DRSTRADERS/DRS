@@ -30,7 +30,7 @@ export default async function HomePage() {
       }),
       prisma.banner.findMany({
         where: { isActive: true, type: { in: ['hero', 'saree', 'clothes'] } },
-        orderBy: { order: 'asc' },
+        orderBy: [{ order: 'asc' }, { updatedAt: 'desc' }],
       }),
     ])
     sareeProducts = results[0]
@@ -66,9 +66,9 @@ export default async function HomePage() {
   const sarees = expandVariants(
     sareeProducts.map(p => ({
       ...p,
-      images: sanitizeProductImages(p.id, p.images),
+      images: sanitizeProductImages(p.id, p.images, p.updatedAt),
       specs: parseJSON(p.specs, {}),
-      variants: sanitizeProductVariants(p.id, p.variants),
+      variants: sanitizeProductVariants(p.id, p.variants, p.updatedAt),
       tags: parseJSON(p.tags, []),
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),

@@ -105,9 +105,9 @@ export default async function SareesPage({ searchParams }: { searchParams: Recor
   const parsed = expandVariants(
     products.map(p => ({
       ...p,
-      images: sanitizeProductImages(p.id, p.images),
+      images: sanitizeProductImages(p.id, p.images, p.updatedAt),
       specs: parseJSON(p.specs, {}),
-      variants: sanitizeProductVariants(p.id, p.variants),
+      variants: sanitizeProductVariants(p.id, p.variants, p.updatedAt),
       tags: parseJSON(p.tags, []),
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),

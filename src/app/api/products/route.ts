@@ -125,8 +125,8 @@ export async function GET(req: NextRequest) {
 
   const sanitizedProducts = resultProducts.map((p) => ({
     ...p,
-    images: JSON.stringify(sanitizeProductImages(p.id, p.images)),
-    variants: JSON.stringify(sanitizeProductVariants(p.id, p.variants)),
+    images: JSON.stringify(sanitizeProductImages(p.id, p.images, p.updatedAt)),
+    variants: JSON.stringify(sanitizeProductVariants(p.id, p.variants, p.updatedAt)),
   }))
 
   const safeProducts = isAdmin

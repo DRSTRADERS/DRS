@@ -63,9 +63,9 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const serialized = {
     ...product,
-    images: sanitizeProductImages(product.id, product.images),
+    images: sanitizeProductImages(product.id, product.images, product.updatedAt),
     specs: parseJSON(product.specs, {}),
-    variants: sanitizeProductVariants(product.id, product.variants),
+    variants: sanitizeProductVariants(product.id, product.variants, product.updatedAt),
     tags: parseJSON(product.tags, []),
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
@@ -81,9 +81,9 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const relatedParsed = related.map(p => ({
     ...p,
-    images: sanitizeProductImages(p.id, p.images),
+    images: sanitizeProductImages(p.id, p.images, p.updatedAt),
     specs: parseJSON(p.specs, {}),
-    variants: sanitizeProductVariants(p.id, p.variants),
+    variants: sanitizeProductVariants(p.id, p.variants, p.updatedAt),
     tags: parseJSON(p.tags, []),
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),

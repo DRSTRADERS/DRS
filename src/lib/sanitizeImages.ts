@@ -1,14 +1,25 @@
 /**
  * Image URL Sanitizer & Performance Optimizer
- * 
- * Prevents embedding multi-megabyte base64 strings into the HTML DOM and Next.js Flight payload,
- * which was inflating page download size from ~100KB to 10.3MB.
- * Instead, base64 strings are mapped to lightweight, CDN-cached endpoints or static assets.
+ *
+ * Maps base64 data URIs stored in PostgreSQL to lightweight, versioned
+ * /api/images/... endpoints so HTML/RSC payloads stay small while updates
+ * from the Admin Console take effect immediately on the storefront.
  */
 
 import { parseJSON } from './utils'
 
-export function sanitizeBannerImage(banner: { id: string; image?: string | null; type?: string }): string {
+function getVersionSuffix(updatedAt?: Date | string | null): string {
+  if (!updatedAt) return ''
+  const ms = new Date(updatedAt).getTime()
+  return Number.isFinite(ms) && ms > 0 ? `?v=${ms}` : ''
+}
+
+export function sanitizeBannerImage(banner: {
+  id: string
+  image?: string | null
+  type?: string
+  updatedAt?: Date | string | null
+}): string {
   const img = banner.image || ''
   if (!img || img.toLowerCase().includes('coco')) return '/saree-banner.jpg'
 
@@ -17,56 +28,68 @@ export function sanitizeBannerImage(banner: { id: string; image?: string | null;
     return img
   }
 
-  // If it's a base64 data URI
+  // Serve base64 data URI through versioned /api/images/banner/[id] endpoint
   if (img.startsWith('data:image')) {
-    if (banner.id === 'cmvffs4v20000rqc1kocbfiln' || banner.type === 'hero' || img.length > 500000) {
-      return '/saree-banner.jpg'
-    }
-    return `/api/images/banner/${banner.id}`
+    return `/api/images/banner/${banner.id}${getVersionSuffix(banner.updatedAt)}`
   }
 
   return img
 }
 
-export function sanitizeProductImages(productId: string, images: any = []): string[] {
+export function sanitizeProductImages(
+  productId: string,
+  images: any = [],
+  updatedAt?: Date | string | null
+): string[] {
   const rawList = Array.isArray(images) ? images : parseJSON<string[]>(images, [])
   if (!Array.isArray(rawList) || rawList.length === 0) {
     return ['/images/placeholder.jpg']
   }
 
+  const version = getVersionSuffix(updatedAt)
   return rawList.map((img, idx) => {
     if (!img || typeof img !== 'string') return '/images/placeholder.jpg'
 
-    // If it's a base64 string, serve through fast cached image API endpoint
+    // If it's a base64 string, serve through versioned image API endpoint
     if (img.startsWith('data:image')) {
-      return `/api/images/product/${productId}/${idx}`
+      return `/api/images/product/${productId}/${idx}${version}`
     }
 
     return img
   })
 }
 
-export function sanitizeProductVariants(productId: string, variants: any): any[] {
+export function sanitizeProductVariants(
+  productId: string,
+  variants: any,
+  updatedAt?: Date | string | null
+): any[] {
   const rawVariants = Array.isArray(variants) ? variants : parseJSON<any[]>(variants, [])
   if (!Array.isArray(rawVariants)) return []
 
+  const version = getVersionSuffix(updatedAt)
   return rawVariants.map((v, vIdx) => {
     let vImages = v.images
     if (Array.isArray(vImages)) {
       vImages = vImages.map((img: string, idx: number) => {
         if (typeof img === 'string' && img.startsWith('data:image')) {
-          return `/api/images/product/${productId}/v-${vIdx}-${idx}`
+          return `/api/images/product/${productId}/v-${vIdx}-${idx}${version}`
         }
         return img
       })
     } else if (typeof v.image === 'string' && v.image.startsWith('data:image')) {
-      vImages = [`/api/images/product/${productId}/v-${vIdx}-0`]
+      vImages = [`/api/images/product/${productId}/v-${vIdx}-0${version}`]
     }
 
     return {
       ...v,
       images: vImages,
-      image: Array.isArray(vImages) && vImages.length > 0 ? vImages[0] : (typeof v.image === 'string' && v.image.startsWith('data:image') ? `/api/images/product/${productId}/v-${vIdx}-0` : v.image)
+      image:
+        Array.isArray(vImages) && vImages.length > 0
+          ? vImages[0]
+          : typeof v.image === 'string' && v.image.startsWith('data:image')
+          ? `/api/images/product/${productId}/v-${vIdx}-0${version}`
+          : v.image,
     }
   })
 }

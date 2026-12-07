@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export async function GET(
   req: NextRequest,
@@ -69,12 +70,16 @@ export async function GET(
     const base64Data = match[2]
     const buffer = Buffer.from(base64Data, 'base64')
 
+    const hasVersion = Boolean(req.nextUrl.searchParams.get('v'))
+
     return new NextResponse(buffer, {
       status: 200,
       headers: {
         'Content-Type': mime,
         'Content-Length': buffer.length.toString(),
-        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Cache-Control': hasVersion
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=0, must-revalidate',
       },
     })
   } catch (error: any) {

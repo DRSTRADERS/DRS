@@ -1,9 +1,11 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Plus, Edit2, Trash2, Save, X, Image as ImageIcon, Loader2, Sparkles, Check, ExternalLink } from 'lucide-react'
 import { Banner } from '@prisma/client'
 
 export default function AdminBannersPage() {
+  const router = useRouter()
   const [banners, setBanners] = useState<Banner[]>([])
   const [loading, setLoading] = useState(true)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -37,18 +39,69 @@ export default function AdminBannersPage() {
     }
   }
 
+  const compressBannerIfNeeded = (file: File): Promise<File> =>
+    new Promise((resolve) => {
+      if (file.size <= 1.5 * 1024 * 1024) {
+        resolve(file)
+        return
+      }
+      const img = new Image()
+      const objectUrl = URL.createObjectURL(file)
+      img.onload = () => {
+        try {
+          const maxWidth = 1920
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.round(img.width * scale)
+          canvas.height = Math.round(img.height * scale)
+          const ctx = canvas.getContext('2d')
+          if (!ctx) {
+            URL.revokeObjectURL(objectUrl)
+            resolve(file)
+            return
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+          canvas.toBlob(
+            (blob) => {
+              URL.revokeObjectURL(objectUrl)
+              if (!blob) {
+                resolve(file)
+                return
+              }
+              const compressed = new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), {
+                type: 'image/webp',
+              })
+              resolve(compressed.size < file.size ? compressed : file)
+            },
+            'image/webp',
+            0.86
+          )
+        } catch {
+          URL.revokeObjectURL(objectUrl)
+          resolve(file)
+        }
+      }
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl)
+        resolve(file)
+      }
+      img.src = objectUrl
+    })
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files?.[0]) return
+    const picked = e.target.files?.[0]
+    if (!picked) return
     setUploadingImage(true)
-    const formData = new FormData()
-    formData.append('file', e.target.files[0])
     try {
+      const optimized = await compressBannerIfNeeded(picked)
+      const formData = new FormData()
+      formData.append('file', optimized)
       const res = await fetch('/api/upload', { method: 'POST', body: formData })
-      const data = await res.json()
-      if (data.url) {
-        setForm({ ...form, image: data.url })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.url) {
+        setForm((prev) => ({ ...prev, image: data.url }))
       } else {
-        alert('Upload failed: No URL returned')
+        alert(data.error || 'Upload failed: Please try a smaller JPG or WebP image (under 3 MB).')
       }
     } catch (err) {
       console.error('Upload failed', err)
@@ -60,22 +113,26 @@ export default function AdminBannersPage() {
 
   const handleSave = async () => {
     try {
-      if (editingId) {
-        await fetch(`/api/banners/${editingId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form)
-        })
-      } else {
-        await fetch('/api/banners', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form)
-        })
+      const res = editingId
+        ? await fetch(`/api/banners/${editingId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(form),
+          })
+        : await fetch('/api/banners', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(form),
+          })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        alert(data.error || 'Failed to save banner. Please ensure image size is under 3 MB.')
+        return
       }
       setEditingId(null)
       setIsCreating(false)
-      fetchBanners()
+      await fetchBanners()
+      router.refresh()
     } catch (err) {
       console.error(err)
       alert('Failed to save banner')
@@ -85,8 +142,14 @@ export default function AdminBannersPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this banner?')) return
     try {
-      await fetch(`/api/banners/${id}`, { method: 'DELETE' })
-      fetchBanners()
+      const res = await fetch(`/api/banners/${id}`, { method: 'DELETE' })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        alert(data.error || 'Failed to delete banner')
+        return
+      }
+      await fetchBanners()
+      router.refresh()
     } catch (err) {
       console.error(err)
       alert('Failed to delete banner')
