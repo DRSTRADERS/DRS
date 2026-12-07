@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { signOut } from 'next-auth/react'
+import { signOut, useSession } from 'next-auth/react'
 import { 
   LayoutDashboard, 
   Package, 
@@ -32,9 +32,24 @@ const navItems = [
   { href: '/admin/settings', label: 'Store Settings', icon: Settings },
 ]
 
-export default function AdminSidebar() {
+interface AdminSidebarProps {
+  adminEmail?: string
+  adminName?: string
+}
+
+export default function AdminSidebar({ adminEmail, adminName }: AdminSidebarProps) {
   const pathname = usePathname()
+  const { data: session } = useSession()
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const displayEmail = session?.user?.email || adminEmail || 'Signed in'
+  const displayName = session?.user?.name || adminName || 'Admin Account'
+  const initials = (displayName || displayEmail || 'AD')
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'AD'
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-gradient-to-b from-[#1b0b24] via-[#12071a] to-[#0a030f] text-gray-200 select-none">
@@ -130,16 +145,21 @@ export default function AdminSidebar() {
       {/* Admin User & Sign Out Footer */}
       <div className="p-4 border-t border-purple-900/30 bg-black/20">
         <div className="flex items-center justify-between mb-3 px-1">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-amber-500 flex items-center justify-center text-white font-bold text-xs shadow-md">
-              DRS
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-amber-500 flex items-center justify-center text-white font-bold text-xs shadow-md flex-shrink-0">
+              {initials}
             </div>
-            <div>
-              <p className="text-xs font-semibold text-white leading-tight flex items-center gap-1">
-                Owner Account
-                <ShieldCheck className="w-3 h-3 text-emerald-400" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-white leading-tight flex items-center gap-1 truncate">
+                <span className="truncate">{displayName}</span>
+                <ShieldCheck className="w-3 h-3 text-emerald-400 flex-shrink-0" />
               </p>
-              <p className="text-[10px] text-purple-300/60 leading-none mt-0.5">admin@drstraders.com</p>
+              <p
+                className="text-[11px] text-purple-200/80 leading-none mt-1 truncate max-w-[165px]"
+                title={displayEmail}
+              >
+                {displayEmail}
+              </p>
             </div>
           </div>
         </div>

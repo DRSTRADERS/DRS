@@ -313,6 +313,8 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
           <OrderStatusUpdater
             orderId={order.id}
             currentStatus={order.status}
+            currentCourier={order.courierName || ''}
+            currentTracking={order.trackingNumber || ''}
             statusHistory={order.statusHistory as any}
             whatsappLogs={order.whatsappLogs as any}
           />

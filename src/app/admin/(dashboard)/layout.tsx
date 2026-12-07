@@ -8,6 +8,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const session = await getServerSession(authOptions)
   if (!session || (session.user as any)?.role !== 'admin') redirect('/admin/login')
 
+  const adminEmail = session.user?.email || ''
+  const adminName = session.user?.name || 'Admin Account'
+
   return (
     <div className="min-h-[100dvh] bg-gradient-to-br from-slate-50 via-[#fdf4ff]/40 to-[#fffbeb]/40 flex print:bg-white print:block relative">
       {/* Subtle ambient decorative gradient orbs */}
@@ -16,13 +19,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
       {/* Sidebar */}
       <div className="print:hidden">
-        <AdminSidebar />
+        <AdminSidebar adminEmail={adminEmail} adminName={adminName} />
       </div>
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 ml-0 lg:ml-64 p-3.5 sm:p-6 lg:p-8 min-h-[100dvh] print:ml-0 print:p-0 print:min-h-0 pt-[72px] lg:pt-8 transition-all">
         <div className="max-w-7xl mx-auto">
-          <AdminHeader />
+          <AdminHeader adminEmail={adminEmail} />
           {children}
         </div>
       </main>

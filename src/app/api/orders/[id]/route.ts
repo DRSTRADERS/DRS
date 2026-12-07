@@ -62,13 +62,18 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
   const updateData: any = {}
   if (status) updateData.status = status
-  if (courierName) updateData.courierName = courierName
-  if (trackingNumber) updateData.trackingNumber = trackingNumber
+  if (typeof courierName === 'string' && courierName.trim()) {
+    updateData.courierName = courierName.trim()
+  }
+  if (typeof trackingNumber === 'string' && trackingNumber.trim()) {
+    updateData.trackingNumber = trackingNumber.trim()
+  }
   if (paymentStatus) updateData.paymentStatus = paymentStatus
 
   const updatedOrder = await prisma.order.update({
     where: { id: params.id },
     data: updateData,
+    include: { statusHistory: { orderBy: { createdAt: 'asc' } } },
   })
 
   if (status) {
@@ -80,23 +85,23 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   // Trigger Multi-Channel Notifications (WhatsApp + SMS + Email)
   if (status) {
     if (status === 'shipped') {
-      notifyOrderShipped(order as any, {
-        courierName: courierName || 'Our Courier Partner',
-        trackingNumber: trackingNumber || 'N/A',
+      notifyOrderShipped(updatedOrder as any, {
+        courierName: updatedOrder.courierName || courierName || 'Our Courier Partner',
+        trackingNumber: updatedOrder.trackingNumber || trackingNumber || 'N/A',
       }).catch(err => console.error('[Orders API] Shipped notification error:', err))
     } else if (status === 'delivered') {
-      notifyOrderDelivered(order as any).catch(err => console.error('[Orders API] Delivered notification error:', err))
+      notifyOrderDelivered(updatedOrder as any).catch(err => console.error('[Orders API] Delivered notification error:', err))
     } else if (status === 'out_for_delivery') {
-      const trackingLink = `${process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.in'}/track-order?orderId=${order.orderNumber}`
-      let addr = order.shippingAddr as any
+      const trackingLink = `${process.env.NEXT_PUBLIC_APP_URL || 'https://drstraders.in'}/track-order?orderId=${updatedOrder.orderNumber}`
+      let addr = updatedOrder.shippingAddr as any
       try { if (typeof addr === 'string') addr = JSON.parse(addr) } catch {}
       const msg = buildOutForDeliveryMessage({
-        customerName: order.customerName,
-        orderId: order.orderNumber,
+        customerName: updatedOrder.customerName,
+        orderId: updatedOrder.orderNumber,
         address: `${addr?.city || ''}, ${addr?.pincode || ''}`,
         trackingLink,
       })
-      sendWhatsAppText({ to: order.customerPhone, body: msg }).catch(() => {})
+      sendWhatsAppText({ to: updatedOrder.customerPhone, body: msg }).catch(() => {})
     }
   }
 

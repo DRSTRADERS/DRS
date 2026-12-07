@@ -25,36 +25,64 @@ const STATUSES = [
 interface Props {
   orderId: string
   currentStatus: string
+  currentCourier?: string
+  currentTracking?: string
   statusHistory: any[]
   whatsappLogs: any[]
 }
 
-export default function OrderStatusUpdater({ orderId, currentStatus, statusHistory, whatsappLogs }: Props) {
+export default function OrderStatusUpdater({
+  orderId,
+  currentStatus,
+  currentCourier = '',
+  currentTracking = '',
+  statusHistory,
+  whatsappLogs,
+}: Props) {
   const [status, setStatus] = useState(currentStatus)
   const [note, setNote] = useState('')
-  const [courier, setCourier] = useState('')
-  const [tracking, setTracking] = useState('')
+  const [courier, setCourier] = useState(currentCourier)
+  const [tracking, setTracking] = useState(currentTracking)
   const [sendWA, setSendWA] = useState(true)
   const [loading, setLoading] = useState(false)
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const router = useRouter()
 
   const updateStatus = async () => {
     setLoading(true)
+    setFeedback(null)
     try {
-      await fetch(`/api/orders/${orderId}`, {
+      const res = await fetch(`/api/orders/${orderId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          status, 
-          note, 
-          courierName: courier, 
-          trackingNumber: tracking, 
-          sendWhatsApp: sendWA 
+        body: JSON.stringify({
+          status,
+          note,
+          courierName: courier,
+          trackingNumber: tracking,
+          sendWhatsApp: sendWA,
         }),
       })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setFeedback({
+          type: 'error',
+          text: data.error || 'Could not update shipping fulfillment. Please try again.',
+        })
+        return
+      }
+      setFeedback({
+        type: 'success',
+        text: `Updated to "${status.replace(/_/g, ' ')}" — Customer dashboard & tracking synced.`,
+      })
+      setNote('')
       router.refresh()
     } catch (e) {
       console.error(e)
+      setFeedback({
+        type: 'error',
+        text: 'Network error while updating fulfillment. Please retry.',
+      })
     } finally {
       setLoading(false)
     }
@@ -137,10 +165,28 @@ export default function OrderStatusUpdater({ orderId, currentStatus, statusHisto
             </label>
           </div>
 
+          {feedback && (
+            <div
+              role="status"
+              className={`rounded-2xl px-4 py-3 text-xs font-semibold flex items-start gap-2 border ${
+                feedback.type === 'success'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-rose-50 text-rose-800 border-rose-200'
+              }`}
+            >
+              {feedback.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+              )}
+              <span>{feedback.text}</span>
+            </div>
+          )}
+
           <button
             onClick={updateStatus}
             disabled={loading}
-            className="w-full mt-2 flex items-center justify-center gap-2 py-3 rounded-2xl saree-gradient text-white font-bold text-sm shadow-md shadow-fuchsia-600/20 hover:shadow-lg hover:shadow-fuchsia-600/30 transition-all hover:-translate-y-0.5"
+            className="w-full mt-2 flex items-center justify-center gap-2 py-3 rounded-2xl saree-gradient text-white font-bold text-sm shadow-md shadow-fuchsia-600/20 hover:shadow-lg hover:shadow-fuchsia-600/30 transition-all hover:-translate-y-0.5 disabled:opacity-60"
           >
             {loading ? (
               <>

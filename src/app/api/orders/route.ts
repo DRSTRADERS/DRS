@@ -46,12 +46,52 @@ export async function GET(req: NextRequest) {
   
   // Non-admins can only see their own orders (IDOR protection)
   if (!isAdmin) {
-    const userEmail = session.user?.email
-    const userPhone = (session.user as any)?.phone
-    where.OR = [
-      { customerEmail: userEmail || '___none___' },
-      ...(userPhone ? [{ customerPhone: userPhone }] : [])
-    ]
+    const userId = (session.user as any)?.id as string | undefined
+    const sessionEmail = (session.user?.email || '').trim()
+    const dbUser = userId || sessionEmail
+      ? await prisma.user.findFirst({
+          where: userId
+            ? { id: userId }
+            : { email: { equals: sessionEmail, mode: 'insensitive' } },
+          select: { email: true, phone: true },
+        })
+      : null
+
+    const emails = new Set<string>()
+    if (sessionEmail) emails.add(sessionEmail)
+    if (dbUser?.email) emails.add(dbUser.email.trim())
+
+    const phoneCandidates = new Set<string>()
+    const addPhoneVariants = (raw?: string | null) => {
+      if (!raw) return
+      const trimmed = raw.trim()
+      if (trimmed) phoneCandidates.add(trimmed)
+      const digits = trimmed.replace(/\D/g, '')
+      if (digits.length >= 10) {
+        const last10 = digits.slice(-10)
+        phoneCandidates.add(last10)
+        phoneCandidates.add(`+91${last10}`)
+        phoneCandidates.add(`91${last10}`)
+        phoneCandidates.add(`+91 ${last10}`)
+      }
+    }
+
+    addPhoneVariants((session.user as any)?.phone)
+    addPhoneVariants(dbUser?.phone)
+    emails.forEach((em) => {
+      const syntheticMatch = em.match(/^phone_(\d{10})@drstraders\.local$/i)
+      if (syntheticMatch) addPhoneVariants(syntheticMatch[1])
+    })
+
+    const orClauses: any[] = []
+    emails.forEach((em) => {
+      orClauses.push({ customerEmail: { equals: em, mode: 'insensitive' } })
+    })
+    phoneCandidates.forEach((ph) => {
+      orClauses.push({ customerPhone: ph })
+    })
+
+    where.OR = orClauses.length > 0 ? orClauses : [{ customerEmail: '___none___' }]
   }
 
   if (status) where.status = status
@@ -67,7 +107,10 @@ export async function GET(req: NextRequest) {
     prisma.order.count({ where }),
   ])
 
-  return NextResponse.json({ orders, total, page, limit })
+  return NextResponse.json(
+    { orders, total, page, limit },
+    { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+  )
 }
 
 export async function POST(req: NextRequest) {
