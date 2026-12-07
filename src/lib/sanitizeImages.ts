@@ -10,7 +10,7 @@ import { parseJSON } from './utils'
 
 export function sanitizeBannerImage(banner: { id: string; image?: string | null; type?: string }): string {
   const img = banner.image || ''
-  if (!img) return '/saree-banner.jpg'
+  if (!img || img.toLowerCase().includes('coco')) return '/saree-banner.jpg'
 
   // If already a regular relative or HTTP URL, use directly
   if (img.startsWith('/') || img.startsWith('http://') || img.startsWith('https://')) {
@@ -19,9 +19,8 @@ export function sanitizeBannerImage(banner: { id: string; image?: string | null;
 
   // If it's a base64 data URI
   if (img.startsWith('data:image')) {
-    // If it's the hero banner or any large hero banner data URI, serve the optimized static file
     if (banner.id === 'cmvffs4v20000rqc1kocbfiln' || banner.type === 'hero' || img.length > 500000) {
-      return '/images/hero-banner.jpg'
+      return '/saree-banner.jpg'
     }
     return `/api/images/banner/${banner.id}`
   }

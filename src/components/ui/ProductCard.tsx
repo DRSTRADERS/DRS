@@ -174,17 +174,17 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
 
           {/* Pricing Row */}
-          <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 mb-2.5 sm:mb-3">
-            <span className="font-sans font-extrabold text-sm sm:text-base md:text-lg text-stone-900 tracking-tight">
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mb-2.5 sm:mb-3">
+            <span className="font-sans font-extrabold text-sm sm:text-base md:text-lg text-stone-900 tracking-tight whitespace-nowrap">
               {formatPrice(product.price)}
             </span>
             {product.mrp && product.mrp > product.price && (
-              <span className="text-[10px] sm:text-xs text-stone-400 line-through">
+              <span className="text-[10px] sm:text-xs text-stone-400 line-through whitespace-nowrap">
                 {formatPrice(product.mrp)}
               </span>
             )}
             {discount > 0 && product.mrp && (
-              <span className="text-[10px] sm:text-[11px] font-semibold text-emerald-700">
+              <span className="basis-full sm:basis-auto text-[10px] sm:text-[11px] font-semibold text-emerald-700 leading-tight">
                 Save {formatPrice(product.mrp - product.price)}
               </span>
             )}

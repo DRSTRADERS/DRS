@@ -119,7 +119,7 @@ export default function ProductDetail({ product, related }: Props) {
   const currentImage = displayImages[selectedImage] || displayImages[0] || ''
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-32 sm:pb-16">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-500 mb-6 flex-wrap">
         <Link href="/" className="hover:text-brand-600">Home</Link>
@@ -166,7 +166,7 @@ export default function ProductDetail({ product, related }: Props) {
             )}
           </div>
           {displayImages.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto pb-1 justify-center sm:justify-start">
+            <div className="flex gap-2 overflow-x-auto pb-1 justify-center sm:justify-start no-scrollbar" style={{ scrollbarWidth: 'none' }}>
               {displayImages.map((img: string, i: number) => (
                 <button key={i} onClick={() => runSilkTransition(() => setSelectedImage(i))}
                   className={`relative ${isClothes ? 'w-14 h-24 sm:w-16 sm:h-28 aspect-[9/16]' : 'w-16 h-16 sm:w-18 sm:h-18 aspect-square'} rounded-xl overflow-hidden flex-shrink-0 border-2 bg-stone-50 p-1 flex items-center justify-center transition-all ${
@@ -180,7 +180,7 @@ export default function ProductDetail({ product, related }: Props) {
         </div>
 
         {/* Product Info */}
-        <div>
+        <div className="bg-white/92 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none rounded-2xl p-4 sm:p-5 lg:p-0 border border-stone-200/70 lg:border-0 shadow-xs lg:shadow-none">
           <div className="flex items-start justify-between gap-3 mb-3">
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">{product.title}</h1>
             <ShareSareeButton

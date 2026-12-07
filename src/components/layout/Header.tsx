@@ -77,8 +77,8 @@ export default function Header() {
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
           isScrolled
-            ? 'bg-gradient-to-r from-[#0d0114]/98 via-[#1e042a]/98 to-[#0d0114]/98 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.6)] border-b border-amber-400/30'
-            : 'bg-gradient-to-r from-[#12021c] via-[#240636] to-[#12021c] border-b border-amber-400/25 shadow-lg'
+            ? 'bg-[#12021c]/95 bg-gradient-to-r from-[#0d0114]/95 via-[#1e042a]/95 to-[#0d0114]/95 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.6)] border-b border-amber-400/30'
+            : 'bg-[#12021c] bg-gradient-to-r from-[#12021c] via-[#240636] to-[#12021c] border-b border-amber-400/25 shadow-lg'
         }`}
       >
         {/* Subtle Top Gold Radiance Hairline */}
@@ -93,10 +93,10 @@ export default function Header() {
                 <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-lg sm:rounded-xl" />
               </div>
               <div className="flex flex-col min-w-0">
-                <div className="font-serif font-black text-sm xs:text-base sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm truncate">
+                <div className="font-serif font-black text-sm xs:text-[15px] sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm whitespace-nowrap">
                   DRS TRADERS
                 </div>
-                <div className="text-[7.5px] sm:text-[9.5px] uppercase tracking-[0.2em] sm:tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans block truncate">
+                <div className="text-[7.5px] sm:text-[9.5px] uppercase tracking-[0.18em] sm:tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans block whitespace-nowrap">
                   Salem, Tamil Nadu
                 </div>
               </div>
@@ -310,7 +310,7 @@ export default function Header() {
               {/* Shopping Bag Button (Royal Gold Metallic Capsule) */}
               <button
                 onClick={openCart}
-                className="relative flex items-center gap-1 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold transition-all shadow-md hover:shadow-amber-500/40 hover:scale-105 active:scale-95 flex-shrink-0"
+                className="relative flex items-center justify-center gap-1 sm:gap-2 min-w-[40px] px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold transition-all shadow-md hover:shadow-amber-500/40 hover:scale-105 active:scale-95 flex-shrink-0"
                 aria-label="Shopping Bag"
               >
                 <div className="relative">
@@ -325,7 +325,7 @@ export default function Header() {
                     </motion.span>
                   )}
                 </div>
-                <span className="text-xs font-extrabold tracking-wide hidden xs:inline">
+                <span className="text-xs font-extrabold tracking-wide hidden sm:inline">
                   Bag {isClient && itemCount > 0 ? `(${itemCount})` : ''}
                 </span>
               </button>
@@ -425,35 +425,36 @@ export default function Header() {
             </a>
           </div>
         </nav>
+      </header>
 
-        {/* ─── Mobile Drawer (Centered Attractive Pill Buttons) ─── */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <>
-              {/* Backdrop */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden"
-                onClick={() => setIsMobileMenuOpen(false)}
-              />
+      {/* ─── Mobile Drawer Rendered Outside Sticky Header Stacking Context ─── */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/65 backdrop-blur-xs z-[60] lg:hidden"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
 
-              {/* Slide Drawer */}
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                className="fixed top-0 right-0 bottom-0 w-[85%] max-w-sm bg-white z-50 lg:hidden overflow-y-auto shadow-2xl flex flex-col justify-between"
-              >
-                <div>
-                  {/* Drawer Header */}
-                  <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-[#12021c] via-[#240636] to-[#12021c] border-b border-amber-400/25 text-white">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-white p-0.5 border border-amber-400/50">
-                        <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-md" />
-                      </div>
+            {/* Slide Drawer */}
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="fixed top-0 right-0 bottom-0 w-[85%] max-w-sm bg-white z-[70] lg:hidden overflow-y-auto shadow-2xl flex flex-col justify-between"
+            >
+              <div>
+                {/* Drawer Header */}
+                <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-[#12021c] via-[#240636] to-[#12021c] border-b border-amber-400/25 text-white">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-lg bg-white p-0.5 border border-amber-400/50 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                      <img src="/logo.jpg" alt="DRS TRADERS" width={32} height={32} loading="eager" className="w-8 h-8 object-contain rounded-md block" />
+                    </div>
                       <div>
                         <span className="font-serif font-black text-base text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500">DRS TRADERS</span>
                         <p className="text-[9px] uppercase tracking-wider text-amber-300 font-bold">Salem, Tamil Nadu</p>
@@ -560,7 +561,7 @@ export default function Header() {
                 </div>
 
                 {/* Mobile WhatsApp CTA */}
-                <div className="p-4 border-t border-stone-100">
+                <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] border-t border-stone-100">
                   <a
                     href="https://wa.me/916374966736"
                     target="_blank"
@@ -575,7 +576,6 @@ export default function Header() {
             </>
           )}
         </AnimatePresence>
-      </header>
 
       <CartDrawer />
     </>

@@ -749,7 +749,7 @@ function LoginFormContent() {
                             autoCapitalize="none"
                             autoCorrect="off"
                             spellCheck="false"
-                            placeholder="you@example.com or 9876543210"
+                            placeholder="Email or 10-digit mobile"
                             className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
                           />
                           <Mail className="w-4 h-4 text-gray-400 group-focus-within:text-fuchsia-400 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors duration-200 pointer-events-none" />
@@ -841,7 +841,7 @@ function LoginFormContent() {
                             autoCapitalize="none"
                             autoCorrect="off"
                             spellCheck="false"
-                            placeholder="9876543210 or you@example.com"
+                            placeholder="Mobile (+91) or email"
                             className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition-all duration-200 cursor-text"
                           />
                           <Smartphone className="w-4 h-4 text-gray-400 group-focus-within:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors duration-200 pointer-events-none" />
@@ -1186,7 +1186,7 @@ function LoginFormContent() {
                             autoCapitalize="none"
                             autoCorrect="off"
                             spellCheck="false"
-                            placeholder="e.g. you@example.com or 9876543210"
+                            placeholder="Registered email or mobile"
                             className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
                           />
                           {forgotIdentifier.includes('@') ? (

@@ -68,7 +68,7 @@ p, li {
   align-items: center;
 }
 
-.icon-hit-target {
+.icon-hit-target:not(.absolute) {
   position: relative;
 }
 
@@ -76,6 +76,15 @@ p, li {
   content: "";
   position: absolute;
   inset: -8px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 @layer utilities {
   .perspective-1000 {
@@ -173,11 +182,13 @@ p, li {
   50% { box-shadow: 0 4px 30px rgba(37, 211, 102, 0.7); }
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #C026D3; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #a21caf; }
+/* Scrollbar (desktop pointer devices only so mobile viewports stay flush) */
+@media (hover: hover) {
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f1f1; }
+  ::-webkit-scrollbar-thumb { background: #C026D3; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a21caf; }
+}
 
 /* Custom Components */
 @layer components {

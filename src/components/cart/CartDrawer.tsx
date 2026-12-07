@@ -80,7 +80,7 @@ export default function CartDrawer() {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Shopping Bag">
+        <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Shopping Bag">
           {/* Backdrop */}
           <motion.div 
             initial={{ opacity: 0 }}

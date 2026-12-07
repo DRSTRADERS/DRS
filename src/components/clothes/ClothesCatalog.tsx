@@ -167,7 +167,7 @@ export default function ClothesCatalog({
 
       {/* Product Grid Area */}
       <div
-        className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8"
+        className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-5 pb-24 sm:py-8"
         style={{ viewTransitionName: 'saree-catalog-grid' }}
       >
         <ProductGrid
