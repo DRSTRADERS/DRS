@@ -1,14 +1,64 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useCartStore } from '@/store/cart'
-import { X, ShoppingBag, Minus, Plus, Trash2, ShieldCheck, ArrowRight } from 'lucide-react'
+import { X, ShoppingBag, Minus, Plus, Trash2, ShieldCheck, ArrowRight, Tag } from 'lucide-react'
 import Link from 'next/link'
 import { formatPrice, getImageUrl } from '@/lib/utils'
 
 export default function CartDrawer() {
-  const { items, isOpen, closeCart, removeItem, updateQuantity, getTotal, discount } = useCartStore()
+  const { items, isOpen, closeCart, removeItem, updateQuantity, getTotal, getSubtotal, discount, couponCode, applyCoupon, removeCoupon } = useCartStore()
   const prefersReduced = useReducedMotion()
+  const [couponInput, setCouponInput] = useState('')
+  const [couponError, setCouponError] = useState('')
+  const [couponLoading, setCouponLoading] = useState(false)
+  const subtotal = getSubtotal()
+
+  useEffect(() => {
+    if (!couponCode || subtotal <= 0) return
+    let cancelled = false
+    fetch('/api/coupons/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: couponCode, orderAmount: subtotal }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled) return
+        if (d.valid) applyCoupon(d.code || couponCode, Number(d.discount) || 0)
+        else if (discount !== 0) applyCoupon(couponCode, 0)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [couponCode, subtotal, applyCoupon])
+
+  const handleApplyDrawerCoupon = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const clean = couponInput.trim().toUpperCase()
+    if (!clean) return
+    setCouponLoading(true)
+    setCouponError('')
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: clean, orderAmount: subtotal }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (data.valid) {
+        applyCoupon(data.code || clean, Number(data.discount) || 0)
+        setCouponInput('')
+      } else {
+        setCouponError(data.message || 'Invalid coupon')
+      }
+    } catch {
+      setCouponError('Failed to check coupon')
+    } finally {
+      setCouponLoading(false)
+    }
+  }
 
   // Lock body scroll and listen for Escape key when cart drawer is open
   useEffect(() => {
@@ -184,6 +234,45 @@ export default function CartDrawer() {
             {/* Footer */}
             {items.length > 0 && (
               <div className="border-t border-stone-200 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] bg-white shadow-[0_-8px_20px_-5px_rgba(0,0,0,0.04)] space-y-3.5">
+                {couponCode ? (
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                    <span className="font-bold text-emerald-800 flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5" />
+                      {couponCode} applied
+                    </span>
+                    <button
+                      type="button"
+                      onClick={removeCoupon}
+                      className="text-rose-600 font-semibold hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleApplyDrawerCoupon} className="space-y-1">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        placeholder="Coupon code"
+                        aria-label="Coupon code"
+                        autoCorrect="off"
+                        autoCapitalize="characters"
+                        className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-200 text-base sm:text-xs font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                      />
+                      <button
+                        type="submit"
+                        disabled={couponLoading}
+                        className="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-purple-900 text-white text-xs font-bold flex-shrink-0"
+                      >
+                        {couponLoading ? '...' : 'Apply'}
+                      </button>
+                    </div>
+                    {couponError && <p className="text-[11px] text-rose-600">{couponError}</p>}
+                  </form>
+                )}
+
                 {discount > 0 && (
                   <div className="flex justify-between text-xs">
                     <span className="text-emerald-700 font-medium">Promotional Discount</span>

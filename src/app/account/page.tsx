@@ -6,16 +6,44 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import ShareSareeButton from '@/components/ui/ShareSareeButton'
-import { LogOut, Package, User, Sparkles, ArrowRight, ShoppingBag } from 'lucide-react'
+import { useCartStore } from '@/store/cart'
+import {
+  LogOut,
+  Package,
+  User,
+  Sparkles,
+  ArrowRight,
+  ShoppingBag,
+  Tag,
+  Copy,
+  Check,
+  Loader2,
+  Percent,
+} from 'lucide-react'
 import Link from 'next/link'
 import { formatPrice, parseJSON, getImageUrl } from '@/lib/utils'
 import { Product } from '@/types'
 
+interface PublicCoupon {
+  id: string
+  code: string
+  type: 'percentage' | 'fixed' | string
+  value: number
+  minOrder: number
+  expiresAt: string | null
+}
+
 export default function AccountPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const { getSubtotal, couponCode, discount, applyCoupon, removeCoupon } = useCartStore()
   const [sarees, setSarees] = useState<Product[]>([])
   const [orders, setOrders] = useState<any[]>([])
+  const [availableCoupons, setAvailableCoupons] = useState<PublicCoupon[]>([])
+  const [couponInput, setCouponInput] = useState('')
+  const [couponStatus, setCouponStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [couponLoading, setCouponLoading] = useState(false)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
   const [loadingData, setLoadingData] = useState(true)
 
   useEffect(() => {
@@ -30,9 +58,10 @@ export default function AccountPage() {
 
     const loadDashboard = async () => {
       try {
-        const [prodRes, ordRes] = await Promise.all([
+        const [prodRes, ordRes, coupRes] = await Promise.all([
           fetch('/api/products?limit=12'),
           fetch('/api/orders?limit=5'),
+          fetch('/api/coupons'),
         ])
         if (!cancelled && prodRes.ok) {
           const pData = await prodRes.json().catch(() => ({}))
@@ -50,6 +79,10 @@ export default function AccountPage() {
           const oData = await ordRes.json().catch(() => ({}))
           if (Array.isArray(oData.orders)) setOrders(oData.orders)
         }
+        if (!cancelled && coupRes.ok) {
+          const cData = await coupRes.json().catch(() => ({}))
+          if (Array.isArray(cData.coupons)) setAvailableCoupons(cData.coupons)
+        }
       } catch {
         // Non-blocking fallback
       } finally {
@@ -62,6 +95,54 @@ export default function AccountPage() {
       cancelled = true
     }
   }, [status])
+
+  const handleApplyCouponCode = async (rawCode: string, e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    const clean = rawCode.trim().toUpperCase()
+    if (!clean) return
+
+    setCouponLoading(true)
+    setCouponStatus(null)
+    const subtotal = getSubtotal()
+
+    try {
+      const checkAmount = subtotal > 0 ? subtotal : 0
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: clean, orderAmount: checkAmount }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (data.valid) {
+        applyCoupon(data.code || clean, Number(data.discount) || 0)
+        setCouponInput('')
+        setCouponStatus({
+          type: 'success',
+          text:
+            subtotal > 0
+              ? `Coupon ${data.code || clean} applied! Saving ${formatPrice(data.discount || 0)} on your bag.`
+              : `Coupon ${data.code || clean} saved! Your discount will apply automatically when you add sarees to your bag.`,
+        })
+      } else {
+        setCouponStatus({
+          type: 'error',
+          text: data.message || 'Invalid or ineligible coupon code.',
+        })
+      }
+    } catch {
+      setCouponStatus({ type: 'error', text: 'Could not validate coupon right now.' })
+    } finally {
+      setCouponLoading(false)
+    }
+  }
+
+  const handleCopyCoupon = async (coupon: PublicCoupon) => {
+    try {
+      await navigator.clipboard.writeText(coupon.code)
+      setCopiedId(coupon.id)
+      setTimeout(() => setCopiedId((curr) => (curr === coupon.id ? null : curr)), 2000)
+    } catch {}
+  }
 
   if (status === 'loading' || status === 'unauthenticated') {
     return null
@@ -128,6 +209,150 @@ export default function AccountPage() {
               </Link>
             </div>
           </div>
+
+          {/* Coupon Code & Offers Section */}
+          <section className="bg-white rounded-3xl shadow-sm border border-amber-200/60 p-5 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-amber-50 text-amber-900 border border-amber-200 mb-2">
+                  <Tag className="w-3 h-3 text-amber-600" />
+                  <span>Exclusive Saree Savings</span>
+                </div>
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+                  Coupon Code &amp; Offers
+                </h2>
+              </div>
+
+              {couponCode && (
+                <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-xs sm:text-sm">
+                  <span className="font-bold text-emerald-800">
+                    Active: {couponCode} {discount > 0 ? `(-${formatPrice(discount)})` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={removeCoupon}
+                    className="text-rose-600 font-semibold hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Enter Custom Coupon Form */}
+            <form
+              onSubmit={(e) => handleApplyCouponCode(couponInput, e)}
+              className="flex flex-col sm:flex-row sm:items-end gap-3 mb-6 p-4 rounded-2xl bg-purple-50/60 border border-purple-100"
+            >
+              <div className="flex-1">
+                <label htmlFor="dashboard-coupon" className="block text-xs font-bold uppercase tracking-wider text-purple-900 mb-1.5">
+                  Have a Coupon Code?
+                </label>
+                <input
+                  id="dashboard-coupon"
+                  name="couponCode"
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  autoCorrect="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  placeholder="Enter coupon code (e.g. SILK20)"
+                  className="input-field bg-white font-bold tracking-wider uppercase"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={couponLoading}
+                className="btn-saree px-6 py-3.5 text-sm font-bold flex-shrink-0"
+              >
+                {couponLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Checking...</span>
+                  </>
+                ) : (
+                  <span>Apply Coupon</span>
+                )}
+              </button>
+            </form>
+
+            {couponStatus && (
+              <div
+                role="status"
+                className={`mb-6 p-3.5 rounded-2xl text-xs sm:text-sm font-medium border ${
+                  couponStatus.type === 'success'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-rose-50 border-rose-200 text-rose-800'
+                }`}
+              >
+                {couponStatus.text}
+              </div>
+            )}
+
+            {/* Available Store Coupons */}
+            {availableCoupons.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {availableCoupons.map((c) => {
+                  const isApplied = couponCode === c.code
+                  return (
+                    <article
+                      key={c.id}
+                      className="p-4 rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/40 via-white to-purple-50/40 flex flex-col justify-between gap-3"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-900 text-amber-300 text-xs font-extrabold">
+                            <Percent className="w-3 h-3" />
+                            {c.type === 'percentage' ? `${c.value}% OFF` : `${formatPrice(c.value)} OFF`}
+                          </span>
+                          {c.minOrder > 0 && (
+                            <span className="text-[11px] font-semibold text-stone-500">
+                              Min order {formatPrice(c.minOrder)}
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-mono font-extrabold text-base text-stone-900 tracking-wider">
+                          {c.code}
+                        </p>
+                        {c.expiresAt && (
+                          <p className="text-[11px] text-stone-500 mt-1">
+                            Valid till {new Date(c.expiresAt).toLocaleDateString('en-IN')}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-2 border-t border-stone-100">
+                        <button
+                          type="button"
+                          onClick={() => handleApplyCouponCode(c.code)}
+                          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                            isApplied
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-stone-900 hover:bg-purple-900 text-white'
+                          }`}
+                        >
+                          {isApplied ? 'Applied ✓' : 'Apply to Bag'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyCoupon(c)}
+                          aria-label={`Copy coupon code ${c.code}`}
+                          className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700"
+                        >
+                          {copiedId === c.id ? (
+                            <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                          ) : (
+                            <Copy className="w-4 h-4" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            )}
+          </section>
 
           {/* Shareable Saree Collection Section inside Customer Dashboard */}
           <section className="bg-white rounded-3xl shadow-sm border border-amber-200/60 p-5 sm:p-8">

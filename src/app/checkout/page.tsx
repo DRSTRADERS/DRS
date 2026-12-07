@@ -6,14 +6,14 @@ import { useCartStore } from '@/store/cart'
 import { useRouter } from 'next/navigation'
 import { formatPrice } from '@/lib/utils'
 import { trackInitiateCheckout, trackPurchase } from '@/lib/fpixel'
-import { Check, Loader2 } from 'lucide-react'
+import { Check, Loader2, Tag } from 'lucide-react'
 
 const STEPS = ['Contact', 'Shipping', 'Payment']
 
 declare global { interface Window { Razorpay: any } }
 
 export default function CheckoutPage() {
-  const { items, getTotal, getSubtotal, discount, couponCode, clearCart } = useCartStore()
+  const { items, getTotal, getSubtotal, discount, couponCode, applyCoupon, removeCoupon, clearCart } = useCartStore()
   const router = useRouter()
   const [step, setStep] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -23,6 +23,9 @@ export default function CheckoutPage() {
   const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard')
   const [gstInvoice, setGstInvoice] = useState(false)
   const [gstNumber, setGstNumber] = useState('')
+  const [couponInput, setCouponInput] = useState('')
+  const [couponError, setCouponError] = useState('')
+  const [couponChecking, setCouponChecking] = useState(false)
 
   const subtotal = getSubtotal()
   const total = getTotal()
@@ -33,6 +36,52 @@ export default function CheckoutPage() {
   useEffect(() => { 
     setIsClient(true)
   }, [])
+
+  useEffect(() => {
+    if (!isClient || !couponCode || subtotal <= 0) return
+    let cancelled = false
+    fetch('/api/coupons/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: couponCode, orderAmount: subtotal }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled) return
+        if (d.valid) applyCoupon(d.code || couponCode, Number(d.discount) || 0)
+        else if (discount !== 0) applyCoupon(couponCode, 0)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [isClient, couponCode, subtotal, applyCoupon])
+
+  const handleApplyCheckoutCoupon = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const clean = couponInput.trim().toUpperCase()
+    if (!clean) return
+    setCouponChecking(true)
+    setCouponError('')
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: clean, orderAmount: subtotal }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (data.valid) {
+        applyCoupon(data.code || clean, Number(data.discount) || 0)
+        setCouponInput('')
+      } else {
+        setCouponError(data.message || 'Invalid coupon code')
+      }
+    } catch {
+      setCouponError('Failed to validate coupon')
+    } finally {
+      setCouponChecking(false)
+    }
+  }
 
   useEffect(() => {
     if (!isClient) return
@@ -307,9 +356,45 @@ export default function CheckoutPage() {
               </div>
               <div className="border-t pt-3 space-y-2 text-sm">
                 <div className="flex justify-between"><span className="text-gray-600">Subtotal</span><span>{formatPrice(subtotal)}</span></div>
-                {discount > 0 && <div className="flex justify-between text-green-600"><span>Discount</span><span>-{formatPrice(discount)}</span></div>}
+                {discount > 0 && <div className="flex justify-between text-green-600"><span>Discount ({couponCode})</span><span>-{formatPrice(discount)}</span></div>}
                 <div className="flex justify-between"><span className="text-gray-600">Shipping</span><span>{shippingFee === 0 ? 'FREE' : formatPrice(shippingFee)}</span></div>
                 <div className="flex justify-between font-bold text-base border-t pt-2"><span>Total</span><span>{formatPrice(finalTotal)}</span></div>
+              </div>
+
+              <div className="border-t mt-4 pt-3">
+                {couponCode ? (
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-xs">
+                    <span className="font-bold text-emerald-800 flex items-center gap-1">
+                      <Tag className="w-3.5 h-3.5" />
+                      {couponCode} applied
+                    </span>
+                    <button type="button" onClick={removeCoupon} className="text-rose-600 font-semibold hover:underline">
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleApplyCheckoutCoupon} className="space-y-1.5">
+                    <label htmlFor="checkout-coupon" className="block text-xs font-semibold text-gray-600">
+                      Have a coupon code?
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="checkout-coupon"
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        placeholder="Enter code"
+                        autoCorrect="off"
+                        autoCapitalize="characters"
+                        className="input-field py-2 px-3 flex-1 uppercase font-bold"
+                      />
+                      <button type="submit" disabled={couponChecking} className="btn-primary py-2 px-4 text-xs flex-shrink-0">
+                        {couponChecking ? '...' : 'Apply'}
+                      </button>
+                    </div>
+                    {couponError && <p className="text-xs text-rose-600">{couponError}</p>}
+                  </form>
+                )}
               </div>
             </div>
           </div>

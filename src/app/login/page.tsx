@@ -43,32 +43,27 @@ const smoothSpring = {
 
 const slideVariants = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 32 : -32,
+    x: direction > 0 ? 24 : -24,
     opacity: 0,
-    filter: 'blur(4px)',
-    scale: 0.98,
+    scale: 0.985,
   }),
   center: {
     x: 0,
     opacity: 1,
-    filter: 'blur(0px)',
     scale: 1,
     transition: {
       x: smoothSpring,
-      opacity: { duration: 0.25 },
-      filter: { duration: 0.22 },
+      opacity: { duration: 0.22 },
       scale: smoothSpring,
     },
   },
   exit: (direction: number) => ({
-    x: direction < 0 ? 32 : -32,
+    x: direction < 0 ? 24 : -24,
     opacity: 0,
-    filter: 'blur(4px)',
-    scale: 0.98,
+    scale: 0.985,
     transition: {
-      x: { duration: 0.2, ease: 'easeIn' },
-      opacity: { duration: 0.18 },
-      filter: { duration: 0.18 },
+      x: { duration: 0.18, ease: 'easeIn' },
+      opacity: { duration: 0.16 },
     },
   }),
 }
@@ -538,18 +533,18 @@ function LoginFormContent() {
       {/* ========================================================================= */}
       {/* Modern Atmospheric Stage                                                  */}
       {/* ========================================================================= */}
-      <main className="relative min-h-[calc(100vh-80px)] py-6 sm:py-12 flex items-center justify-center overflow-hidden bg-[#06030c] px-4 sm:px-6">
+      <main className="relative min-h-[calc(100dvh-110px)] lg:min-h-[calc(100dvh-82px)] py-6 sm:py-12 flex items-center justify-center overflow-hidden bg-[#06030c] px-3.5 sm:px-6">
         
         {/* Layer 1: Ambient Fluid Light Orbs */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
-          <div className="absolute -top-36 -left-36 w-[600px] h-[600px] bg-gradient-to-br from-fuchsia-600/25 via-pink-600/15 to-transparent rounded-full blur-[140px] animate-float-orb-1" />
-          <div className="absolute -bottom-36 -right-36 w-[650px] h-[650px] bg-gradient-to-tl from-amber-500/20 via-orange-600/12 to-transparent rounded-full blur-[160px] animate-float-orb-2" />
-          <div className="absolute top-1/3 right-1/4 w-[450px] h-[450px] bg-gradient-to-tr from-purple-700/25 via-indigo-600/15 to-transparent rounded-full blur-[130px] animate-float-orb-3" />
-          <div className="absolute bottom-12 left-1/4 w-[400px] h-[400px] bg-gradient-to-r from-emerald-500/12 via-teal-600/8 to-transparent rounded-full blur-[120px]" />
+          <div className="absolute -top-36 -left-36 w-[520px] h-[520px] sm:w-[600px] sm:h-[600px] bg-gradient-to-br from-fuchsia-600/25 via-pink-600/15 to-transparent rounded-full blur-[110px] sm:blur-[140px] animate-float-orb-1" />
+          <div className="hidden md:block absolute -bottom-36 -right-36 w-[650px] h-[650px] bg-gradient-to-tl from-amber-500/20 via-orange-600/12 to-transparent rounded-full blur-[160px] animate-float-orb-2" />
+          <div className="hidden md:block absolute top-1/3 right-1/4 w-[450px] h-[450px] bg-gradient-to-tr from-purple-700/25 via-indigo-600/15 to-transparent rounded-full blur-[130px] animate-float-orb-3" />
+          <div className="hidden md:block absolute bottom-12 left-1/4 w-[400px] h-[400px] bg-gradient-to-r from-emerald-500/12 via-teal-600/8 to-transparent rounded-full blur-[120px]" />
 
           {/* Micro-dot Starfield Matrix */}
           <div 
-            className="absolute inset-0 opacity-[0.16]"
+            className="hidden sm:block absolute inset-0 opacity-[0.16]"
             style={{
               backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.65) 1px, transparent 1px)',
               backgroundSize: '28px 28px',
@@ -558,7 +553,7 @@ function LoginFormContent() {
 
           {/* 3D Moving Perspective Cyber-Spatial Floor Grid */}
           <div 
-            className="absolute -bottom-24 left-[-50%] right-[-50%] h-[420px] opacity-25 animate-grid-move"
+            className="hidden md:block absolute -bottom-24 left-[-50%] right-[-50%] h-[420px] opacity-25 animate-grid-move"
             style={{
               backgroundImage: 'linear-gradient(to right, rgba(217, 70, 239, 0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(217, 70, 239, 0.3) 1px, transparent 1px)',
               backgroundSize: '48px 48px',
@@ -629,7 +624,7 @@ function LoginFormContent() {
             <motion.div 
               layout
               transition={{ layout: smoothSpring }}
-              className="relative rounded-[26px] bg-[#0c071dee] backdrop-blur-2xl p-7 sm:p-9 text-white overflow-hidden border border-white/10"
+              className="relative rounded-[26px] bg-[#0c071dee] backdrop-blur-2xl p-5 sm:p-8 text-white overflow-hidden border border-white/10"
             >
               
               {/* Corner Ambient Shimmers */}
@@ -749,11 +744,13 @@ function LoginFormContent() {
                             required
                             value={email}
                             onChange={e => setEmail(e.target.value)}
+                            autoComplete="username"
+                            enterKeyHint="next"
                             autoCapitalize="none"
                             autoCorrect="off"
                             spellCheck="false"
                             placeholder="you@example.com or 9876543210"
-                            className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
+                            className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
                           />
                           <Mail className="w-4 h-4 text-gray-400 group-focus-within:text-fuchsia-400 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors duration-200 pointer-events-none" />
                         </div>
@@ -784,14 +781,18 @@ function LoginFormContent() {
                             required
                             value={password}
                             onChange={e => setPassword(e.target.value)}
+                            autoComplete="current-password"
+                            enterKeyHint="done"
                             placeholder="••••••••"
-                            className="w-full pl-10 pr-10 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
+                            className="w-full pl-10 pr-12 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
                           />
                           <Lock className="w-4 h-4 text-gray-400 group-focus-within:text-fuchsia-400 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors duration-200 pointer-events-none" />
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="p-1 text-gray-400 hover:text-white transition-colors absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            aria-pressed={showPassword}
+                            className="icon-hit-target p-2 text-gray-400 hover:text-white transition-colors absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
                           >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -835,11 +836,13 @@ function LoginFormContent() {
                             required
                             value={otpIdentifier}
                             onChange={e => setOtpIdentifier(e.target.value)}
+                            autoComplete="username"
+                            enterKeyHint="send"
                             autoCapitalize="none"
                             autoCorrect="off"
                             spellCheck="false"
                             placeholder="9876543210 or you@example.com"
-                            className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition-all duration-200 cursor-text"
+                            className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition-all duration-200 cursor-text"
                           />
                           <Smartphone className="w-4 h-4 text-gray-400 group-focus-within:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors duration-200 pointer-events-none" />
                         </div>
@@ -982,7 +985,7 @@ function LoginFormContent() {
                         <label className="block text-xs font-semibold text-gray-300 mb-2 text-center uppercase tracking-wider">
                           Enter 6-Digit OTP
                         </label>
-                        <div className="flex justify-center gap-2">
+                        <div className="flex justify-center gap-1.5 sm:gap-2">
                           {loginOtpDigits.map((digit, idx) => (
                             <input
                               key={idx}
@@ -991,11 +994,13 @@ function LoginFormContent() {
                               }}
                               type="text"
                               inputMode="numeric"
+                              autoComplete={idx === 0 ? 'one-time-code' : 'off'}
                               maxLength={6}
                               value={digit}
                               onChange={e => handleLoginOtpChange(idx, e.target.value)}
                               onKeyDown={e => handleLoginOtpKeyDown(idx, e)}
-                              className="w-10 h-12 sm:w-11 sm:h-12 text-center text-lg font-bold bg-white/[0.06] border border-white/15 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition-all"
+                              aria-label={`OTP digit ${idx + 1}`}
+                              className="flex-1 min-w-0 max-w-[46px] h-12 text-center text-base sm:text-lg font-bold bg-white/[0.06] border border-white/15 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition-all"
                             />
                           ))}
                         </div>
@@ -1177,8 +1182,12 @@ function LoginFormContent() {
                             required
                             value={forgotIdentifier}
                             onChange={e => setForgotIdentifier(e.target.value)}
+                            autoComplete="username"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck="false"
                             placeholder="e.g. you@example.com or 9876543210"
-                            className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
+                            className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
                           />
                           {forgotIdentifier.includes('@') ? (
                             <Mail className="w-4 h-4 text-fuchsia-400 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors pointer-events-none" />
@@ -1309,18 +1318,20 @@ function LoginFormContent() {
                         <label className="block text-xs font-semibold text-gray-300 mb-2.5 uppercase tracking-wider text-center">
                           Verification Code
                         </label>
-                        <div className="flex justify-between gap-2" onPaste={handleOtpPaste}>
+                        <div className="flex justify-center gap-1.5 sm:gap-2" onPaste={handleOtpPaste}>
                           {otpDigits.map((digit, idx) => (
                             <input
                               key={idx}
                               ref={el => { otpInputRefs.current[idx] = el }}
                               type="text"
                               inputMode="numeric"
+                              autoComplete={idx === 0 ? 'one-time-code' : 'off'}
                               maxLength={1}
                               value={digit}
                               onChange={e => handleOtpChange(idx, e.target.value)}
                               onKeyDown={e => handleOtpKeyDown(idx, e)}
-                              className={`w-11 sm:w-12 h-12 text-center text-lg font-bold rounded-xl text-white transition-all shadow-inner focus:outline-none focus:ring-2 focus:ring-fuchsia-500 cursor-text ${
+                              aria-label={`Verification digit ${idx + 1}`}
+                              className={`flex-1 min-w-0 max-w-[46px] h-12 text-center text-base sm:text-lg font-bold rounded-xl text-white transition-all shadow-inner focus:outline-none focus:ring-2 focus:ring-fuchsia-500 cursor-text ${
                                 digit 
                                   ? 'bg-fuchsia-500/20 border-fuchsia-500/60 shadow-fuchsia-500/20' 
                                   : 'bg-white/[0.05] border-white/20'
@@ -1360,14 +1371,17 @@ function LoginFormContent() {
                             required
                             value={newPassword}
                             onChange={e => setNewPassword(e.target.value)}
+                            autoComplete="new-password"
                             placeholder="At least 6 characters"
-                            className="w-full pl-10 pr-10 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
+                            className="w-full pl-10 pr-12 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
                           />
                           <Lock className="w-4 h-4 text-gray-400 group-focus-within:text-fuchsia-400 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors pointer-events-none" />
                           <button
                             type="button"
                             onClick={() => setShowNewPassword(!showNewPassword)}
-                            className="p-1 text-gray-400 hover:text-white transition-colors absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+                            aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                            aria-pressed={showNewPassword}
+                            className="icon-hit-target p-2 text-gray-400 hover:text-white transition-colors absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
                           >
                             {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -1405,8 +1419,9 @@ function LoginFormContent() {
                             required
                             value={confirmPassword}
                             onChange={e => setConfirmPassword(e.target.value)}
+                            autoComplete="new-password"
                             placeholder="Re-type your password"
-                            className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
+                            className="w-full pl-10 pr-4 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
                           />
                           <ShieldCheck className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors pointer-events-none ${
                             confirmPassword && confirmPassword === newPassword ? 'text-emerald-400' : 'text-gray-400'

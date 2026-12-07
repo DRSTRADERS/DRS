@@ -185,7 +185,7 @@ export default function RegisterPage() {
         >
           <div className="relative rounded-[28px] p-[1.5px] bg-gradient-to-b from-fuchsia-500/40 via-amber-400/25 to-indigo-500/30 shadow-[0_15px_60px_-15px_rgba(0,0,0,0.8),0_0_50px_-10px_rgba(217,70,239,0.3)]">
             
-            <div className="relative rounded-[26px] bg-[#0c071dee] backdrop-blur-2xl p-7 sm:p-9 text-white overflow-hidden border border-white/10">
+            <div className="relative rounded-[26px] bg-[#0c071dee] backdrop-blur-2xl p-5 sm:p-8 text-white overflow-hidden border border-white/10">
               
               {/* Corner Ambient Radial Shimmers */}
               <div className="absolute -top-16 -right-16 w-48 h-48 bg-fuchsia-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -231,8 +231,9 @@ export default function RegisterPage() {
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
+                      autoComplete="name"
                       placeholder="e.g. Priya Sharma"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-400 text-white placeholder-stone-500 text-xs sm:text-sm font-medium transition-all"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-400 text-white placeholder-stone-500 text-base sm:text-sm font-medium transition-all"
                     />
                     <User className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -248,8 +249,12 @@ export default function RegisterPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck="false"
                       placeholder="name@example.com"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-400 text-white placeholder-stone-500 text-xs sm:text-sm font-medium transition-all"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-400 text-white placeholder-stone-500 text-base sm:text-sm font-medium transition-all"
                     />
                     <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -264,8 +269,10 @@ export default function RegisterPage() {
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
+                      autoComplete="tel"
+                      inputMode="tel"
                       placeholder="e.g. 9876543210"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-400 text-white placeholder-stone-500 text-xs sm:text-sm font-medium transition-all font-mono"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-400 text-white placeholder-stone-500 text-base sm:text-sm font-medium transition-all font-mono"
                     />
                     <Phone className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -281,15 +288,17 @@ export default function RegisterPage() {
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
+                      autoComplete="new-password"
                       placeholder="Minimum 6 characters"
-                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-400 text-white placeholder-stone-500 text-xs sm:text-sm font-medium transition-all"
+                      className="w-full pl-10 pr-12 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-400 text-white placeholder-stone-500 text-base sm:text-sm font-medium transition-all"
                     />
                     <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="p-1 text-stone-400 hover:text-white transition-colors absolute right-3 top-1/2 -translate-y-1/2"
-                      aria-label="Toggle password visibility"
+                      className="icon-hit-target p-2 text-stone-400 hover:text-white transition-colors absolute right-2 top-1/2 -translate-y-1/2"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
