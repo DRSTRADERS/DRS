@@ -22,6 +22,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
   const [isUserPaused, setIsUserPaused] = useState(false)
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const [touchEndX, setTouchEndX] = useState<number | null>(null)
+  const [tallSlides, setTallSlides] = useState<Record<string, boolean>>({})
 
   const cleanHref = (url?: string, fallback: string = '/sarees') => {
     if (!url || typeof url !== 'string' || !url.trim()) return fallback
@@ -113,7 +114,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       className={`relative w-full overflow-hidden bg-[#12021c] select-none group ${
         slide.hasText
           ? 'min-h-[210px] aspect-[16/9] sm:aspect-auto sm:h-[420px] md:h-[490px] lg:h-[560px] xl:h-[620px]'
-          : 'min-h-[160px]'
+          : ''
       }`}
     >
       {/* Background Slides */}
@@ -121,6 +122,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
         {slides.map((s, i) => {
           const isCurrent = i === current
           const fitMode = !s.hasText
+          const isTall = Boolean(tallSlides[s.id])
           return (
             <div
               key={s.id}
@@ -132,7 +134,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                   : `absolute inset-0 ${isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}`
               }`}
             >
-              {fitMode && (
+              {fitMode && isTall && (
                 <img
                   src={s.image}
                   alt=""
@@ -146,7 +148,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                 className={fitMode ? 'relative z-10 block w-full' : 'absolute inset-0 block'}
                 aria-label={s.title || 'Shop Collection'}
               >
-                <picture className="w-full h-full block">
+                <picture className={fitMode ? 'w-full block' : 'w-full h-full block'}>
                   {(s.image === '/images/hero-banner.jpg' || s.image.includes('hero-banner')) && (
                     <source media="(max-width: 640px)" srcSet="/images/hero-banner-mobile.jpg" />
                   )}
@@ -155,12 +157,23 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                     alt={s.title || 'DRS Traders'}
                     className={
                       fitMode
-                        ? 'w-full h-auto max-h-[78dvh] object-contain object-center block mx-auto'
+                        ? isTall
+                          ? 'w-full h-auto max-h-[75dvh] object-contain object-center block mx-auto'
+                          : 'w-full h-auto block object-center'
                         : 'w-full h-full object-cover object-center'
                     }
                     loading={i === 0 ? 'eager' : 'lazy'}
                     fetchPriority={i === 0 ? 'high' : 'low'}
                     decoding={i === 0 ? 'sync' : 'async'}
+                    onLoad={(e) => {
+                      const img = e.currentTarget
+                      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                        const aspect = img.naturalWidth / img.naturalHeight
+                        if (aspect < 1.5 && !tallSlides[s.id]) {
+                          setTallSlides((prev) => ({ ...prev, [s.id]: true }))
+                        }
+                      }
+                    }}
                     onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/saree-banner.jpg' }}
                   />
                 </picture>

@@ -119,32 +119,54 @@ export default function ClothesCatalog({
   return (
     <main className="min-h-[100dvh]">
       {/* Luxury Saree Boutique Hero Banner */}
-      <div className="relative w-full overflow-hidden bg-[#1a0526]">
-        <img
-          src={bannerImg}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 pointer-events-none"
-        />
-        <img
-          src={bannerImg}
-          alt={bannerTitle || 'DRS Traders Saree Collection'}
-          className="relative z-10 w-full h-auto max-h-[320px] sm:max-h-[420px] md:max-h-[480px] object-contain object-center block mx-auto"
-        />
-        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#14021c]/85 via-[#2a0638]/25 to-transparent pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-4 sm:bottom-7 flex flex-col items-center text-center px-4 z-20">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-2 backdrop-blur-md">
-            <Sparkles className="w-3 h-3 text-amber-300" />
-            <span>Salem Silk &amp; Zari Heritage</span>
-          </span>
-          <h1 className="font-serif text-xl sm:text-3xl md:text-4xl font-bold text-white drop-shadow">
-            {activeLabel || (bannerTitle?.trim() || 'Signature Saree Boutique')}
-          </h1>
-          <p className="text-amber-100/90 text-[11px] sm:text-xs mt-1 font-medium">
-            {filteredProducts.length} {filteredProducts.length === 1 ? 'Exquisite Drape' : 'Exquisite Drapes'} · Insured Pan-India Dispatch
-          </p>
+      {bannerImg !== '/saree-banner.jpg' && !bannerTitle?.trim() ? (
+        <div>
+          <div className="relative w-full overflow-hidden bg-[#1a0526]">
+            <img
+              src={bannerImg}
+              alt="DRS Traders Saree Collection"
+              className="w-full h-auto block object-center"
+            />
+          </div>
+          <div className="bg-gradient-to-r from-[#1a0526] via-[#2b083d] to-[#1a0526] border-b border-amber-400/20 px-4 py-3.5 sm:py-4 text-center">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2">
+              <div className="flex items-center gap-2.5 flex-wrap justify-center">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[10px] sm:text-xs font-bold uppercase tracking-widest">
+                  <Sparkles className="w-3 h-3 text-amber-300" />
+                  <span>Salem Silk &amp; Zari Heritage</span>
+                </span>
+                <h1 className="font-serif text-lg sm:text-2xl font-bold text-white">
+                  {activeLabel || 'Signature Saree Boutique'}
+                </h1>
+              </div>
+              <p className="text-amber-100/90 text-[11px] sm:text-xs font-medium">
+                {filteredProducts.length} {filteredProducts.length === 1 ? 'Exquisite Drape' : 'Exquisite Drapes'} · Insured Pan-India Dispatch
+              </p>
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="relative w-full overflow-hidden bg-[#1a0526]">
+          <img
+            src={bannerImg}
+            alt={bannerTitle || 'DRS Traders Saree Collection'}
+            className="w-full h-auto max-h-[460px] object-cover object-center block"
+          />
+          <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#14021c]/85 via-[#2a0638]/25 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-4 sm:bottom-7 flex flex-col items-center text-center px-4 z-20">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-2 backdrop-blur-md">
+              <Sparkles className="w-3 h-3 text-amber-300" />
+              <span>Salem Silk &amp; Zari Heritage</span>
+            </span>
+            <h1 className="font-serif text-xl sm:text-3xl md:text-4xl font-bold text-white drop-shadow">
+              {activeLabel || (bannerTitle?.trim() || 'Signature Saree Boutique')}
+            </h1>
+            <p className="text-amber-100/90 text-[11px] sm:text-xs mt-1 font-medium">
+              {filteredProducts.length} {filteredProducts.length === 1 ? 'Exquisite Drape' : 'Exquisite Drapes'} · Insured Pan-India Dispatch
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Filter Navigation Bar */}
       <div className="sticky top-[110px] sm:top-[126px] lg:top-[82px] z-30 bg-white/85 backdrop-blur-xl border-b border-amber-200/50 shadow-xs">
