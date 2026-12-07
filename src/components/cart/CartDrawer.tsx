@@ -142,31 +142,31 @@ export default function CartDrawer() {
                       </div>
 
                       <div className="flex items-center justify-between mt-3 pt-2 border-t border-stone-100">
-                        <div className="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-lg p-0.5">
+                        <div className="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-xl p-0.5">
                           <button
                             onClick={() => updateQuantity(item.productId, item.quantity - 1, JSON.stringify(item.variant))}
-                            className="w-6 h-6 rounded-md flex items-center justify-center text-stone-600 hover:bg-white transition-colors"
+                            className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white transition-colors"
                             aria-label="Decrease quantity"
                           >
-                            <Minus className="w-3 h-3" />
+                            <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="text-xs font-semibold w-5 text-center text-stone-900">{item.quantity}</span>
+                          <span className="text-xs font-semibold w-6 text-center text-stone-900">{item.quantity}</span>
                           <button
                             onClick={() => updateQuantity(item.productId, item.quantity + 1, JSON.stringify(item.variant))}
-                            className="w-6 h-6 rounded-md flex items-center justify-center text-stone-600 hover:bg-white transition-colors"
+                            className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white transition-colors"
                             aria-label="Increase quantity"
                           >
-                            <Plus className="w-3 h-3" />
+                            <Plus className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2.5">
                           <span className="text-sm font-bold text-stone-900">
                             {formatPrice(item.price * item.quantity)}
                           </span>
                           <button
                             onClick={() => removeItem(item.productId, JSON.stringify(item.variant))}
-                            className="p-1 text-stone-400 hover:text-red-500 transition-colors"
+                            className="icon-hit-target p-2 text-stone-400 hover:text-red-500 transition-colors"
                             aria-label="Remove item"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -183,7 +183,7 @@ export default function CartDrawer() {
 
             {/* Footer */}
             {items.length > 0 && (
-              <div className="border-t border-stone-200 p-5 bg-white shadow-[0_-8px_20px_-5px_rgba(0,0,0,0.04)] space-y-3.5">
+              <div className="border-t border-stone-200 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] bg-white shadow-[0_-8px_20px_-5px_rgba(0,0,0,0.04)] space-y-3.5">
                 {discount > 0 && (
                   <div className="flex justify-between text-xs">
                     <span className="text-emerald-700 font-medium">Promotional Discount</span>

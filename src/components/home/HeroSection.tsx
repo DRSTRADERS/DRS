@@ -110,7 +110,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       onTouchEnd={handleTouchEnd}
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
-      className="relative w-full aspect-[16/9] sm:aspect-[2.34/1] md:aspect-auto md:h-[500px] lg:h-[560px] xl:h-[620px] overflow-hidden bg-stone-900 select-none group"
+      className="relative w-full min-h-[210px] aspect-[16/9] sm:aspect-auto sm:h-[420px] md:h-[490px] lg:h-[560px] xl:h-[620px] overflow-hidden bg-stone-900 select-none group"
     >
       {/* Background Slides */}
       <div className="absolute inset-0">
@@ -186,7 +186,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                     initial={prefersReduced ? false : { opacity: 0, y: 26 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                    className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-[1.1] mb-4 sm:mb-5 tracking-tight"
+                    className="font-serif text-[clamp(1.75rem,3vw+0.75rem,3.75rem)] font-bold text-white leading-[1.1] mb-3 sm:mb-5 tracking-tight"
                   >
                     {slide.title}
                   </motion.h1>
@@ -298,14 +298,14 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
           {/* Arrows */}
           <button
             onClick={goPrev}
-            className="hidden sm:flex absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 p-2.5 bg-black/30 hover:bg-black/50 text-white rounded-full backdrop-blur-sm border border-white/10 transition-all opacity-0 group-hover:opacity-100"
+            className="hidden sm:flex absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 items-center justify-center bg-black/35 hover:bg-black/55 text-white rounded-full backdrop-blur-sm border border-white/15 transition-all sm:opacity-80 md:opacity-0 md:group-hover:opacity-100"
             aria-label="Previous"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             onClick={goNext}
-            className="hidden sm:flex absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 p-2.5 bg-black/30 hover:bg-black/50 text-white rounded-full backdrop-blur-sm border border-white/10 transition-all opacity-0 group-hover:opacity-100"
+            className="hidden sm:flex absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 items-center justify-center bg-black/35 hover:bg-black/55 text-white rounded-full backdrop-blur-sm border border-white/15 transition-all sm:opacity-80 md:opacity-0 md:group-hover:opacity-100"
             aria-label="Next"
           >
             <ChevronRight className="w-5 h-5" />

@@ -117,9 +117,9 @@ export default function ClothesCatalog({
   const activeLabel = filters.find((f) => f.value === activeCollection && f.value !== '')?.label
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-[100dvh]">
       {/* Luxury Saree Boutique Hero Banner */}
-      <div className="relative w-full h-[200px] xs:h-[230px] sm:h-[290px] md:h-[350px] lg:h-[390px] overflow-hidden bg-[#1a0526]">
+      <div className="relative w-full h-[210px] xs:h-[240px] sm:h-[300px] md:h-[350px] lg:h-[390px] overflow-hidden bg-[#1a0526]">
         <img
           src={bannerImg}
           alt={bannerTitle || 'DRS Traders Saree Collection'}
@@ -141,9 +141,9 @@ export default function ClothesCatalog({
       </div>
 
       {/* Filter Navigation Bar */}
-      <div className="sticky top-[94px] lg:top-[80px] z-30 bg-white/80 backdrop-blur-xl border-b border-amber-200/50 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-2 overflow-x-auto py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
+      <div className="sticky top-[110px] sm:top-[126px] lg:top-[82px] z-30 bg-white/85 backdrop-blur-xl border-b border-amber-200/50 shadow-xs">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex gap-2 overflow-x-auto py-2.5 sm:py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
             {filters.map((f) => {
               const isSelected = activeCollection === f.value
               return (
@@ -151,7 +151,7 @@ export default function ClothesCatalog({
                   key={f.value || 'all'}
                   type="button"
                   onClick={() => handleSelectCollection(f.value)}
-                  className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  className={`flex-shrink-0 min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     isSelected
                       ? 'saree-gradient text-white shadow-md shadow-fuchsia-900/25 scale-[1.02]'
                       : 'bg-white/80 border border-amber-200/70 text-stone-700 hover:border-fuchsia-300 hover:text-purple-900'

@@ -57,7 +57,7 @@ export default function CartPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-gray-50 py-4 sm:py-6">
+      <main className="min-h-[100dvh] bg-gray-50 py-4 sm:py-6">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
           <h1 className="text-2xl font-bold text-gray-900 mb-6">Shopping Cart ({items.length} items)</h1>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -77,15 +77,15 @@ export default function CartPage() {
                   <div className="flex-1">
                     <Link href={`/products/${item.slug}`} className="font-medium text-gray-900 hover:text-brand-600 line-clamp-2">{item.title}</Link>
                     {item.variant && <p className="text-xs text-gray-500 mt-0.5">{Object.entries(item.variant).map(([k, v]) => `${k}: ${v}`).join(', ')}</p>}
-                    <div className="flex items-center justify-between mt-2">
-                      <div className="flex items-center border rounded-lg">
-                        <button onClick={() => updateQuantity(item.productId, item.quantity - 1, JSON.stringify(item.variant))} className="px-2 py-1 hover:bg-gray-50"><Minus className="w-3 h-3" /></button>
-                        <span className="px-3 text-sm font-medium">{item.quantity}</span>
-                        <button onClick={() => updateQuantity(item.productId, item.quantity + 1, JSON.stringify(item.variant))} className="px-2 py-1 hover:bg-gray-50"><Plus className="w-3 h-3" /></button>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
+                      <div className="flex items-center border rounded-xl bg-white">
+                        <button onClick={() => updateQuantity(item.productId, item.quantity - 1, JSON.stringify(item.variant))} aria-label="Decrease quantity" className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 rounded-l-xl"><Minus className="w-3.5 h-3.5" /></button>
+                        <span className="px-3 text-sm font-semibold min-w-[32px] text-center">{item.quantity}</span>
+                        <button onClick={() => updateQuantity(item.productId, item.quantity + 1, JSON.stringify(item.variant))} aria-label="Increase quantity" className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 rounded-r-xl"><Plus className="w-3.5 h-3.5" /></button>
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="font-bold">{formatPrice(item.price * item.quantity)}</span>
-                        <button onClick={() => removeItem(item.productId, JSON.stringify(item.variant))} className="text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                        <button onClick={() => removeItem(item.productId, JSON.stringify(item.variant))} aria-label="Remove item" className="p-2 text-gray-400 hover:text-red-500 rounded-lg"><Trash2 className="w-4 h-4" /></button>
                       </div>
                     </div>
                   </div>
@@ -101,9 +101,9 @@ export default function CartPage() {
                     <button onClick={removeCoupon} className="text-red-500 text-xs hover:underline">Remove</button>
                   </div>
                 ) : (
-                  <div className="flex gap-2">
-                    <input value={couponInput} onChange={e => setCouponInput(e.target.value.toUpperCase())} placeholder="Enter code" className="input-field flex-1 text-sm" />
-                    <button onClick={applyCouponCode} disabled={couponLoading} className="btn-primary text-sm px-4">{couponLoading ? '...' : 'Apply'}</button>
+                  <div className="flex flex-col xs:flex-row gap-2">
+                    <input value={couponInput} onChange={e => setCouponInput(e.target.value.toUpperCase())} placeholder="Enter code" className="input-field flex-1" />
+                    <button onClick={applyCouponCode} disabled={couponLoading} className="btn-primary text-sm px-5">{couponLoading ? '...' : 'Apply'}</button>
                   </div>
                 )}
                 {couponError && <p className="text-red-500 text-xs mt-1">{couponError}</p>}

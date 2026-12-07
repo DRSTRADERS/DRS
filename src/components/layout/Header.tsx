@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ShoppingBag,
@@ -25,6 +25,7 @@ import { SAREE_COLLECTIONS } from '@/lib/constants'
 
 export default function Header() {
   const router = useRouter()
+  const pathname = usePathname()
   const { data: session } = useSession()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -87,26 +88,31 @@ export default function Header() {
           <div className="flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-20">
             
             {/* 1. LEFT: Brand Logo */}
-            <Link href="/" className="flex items-center gap-2 sm:gap-3 group flex-shrink-0">
-              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden shadow-lg group-hover:scale-105 transition-all bg-white border-2 border-amber-400/50 p-0.5 shadow-amber-500/10">
+            <Link href="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 flex-shrink">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden shadow-lg group-hover:scale-105 transition-all bg-white border-2 border-amber-400/50 p-0.5 shadow-amber-500/10 flex-shrink-0">
                 <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-lg sm:rounded-xl" />
               </div>
-              <div className="flex flex-col">
-                <div className="font-serif font-black text-sm xs:text-base sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm">
+              <div className="flex flex-col min-w-0">
+                <div className="font-serif font-black text-sm xs:text-base sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm truncate">
                   DRS TRADERS
                 </div>
-                <div className="text-[7.5px] sm:text-[9.5px] uppercase tracking-[0.2em] sm:tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans block">
+                <div className="text-[7.5px] sm:text-[9.5px] uppercase tracking-[0.2em] sm:tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans block truncate">
                   Salem, Tamil Nadu
                 </div>
               </div>
             </Link>
 
             {/* 2. CENTRE: Modern Attractive Navigation Buttons */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 bg-white/[0.08] backdrop-blur-xl px-2.5 py-1.5 rounded-full border border-amber-400/30 shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 xl:gap-2 bg-white/[0.08] backdrop-blur-xl px-2.5 py-1.5 rounded-full border border-amber-400/30 shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
               {/* Home Button */}
               <Link
                 href="/"
-                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
+                aria-current={pathname === '/' ? 'page' : undefined}
+                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                  pathname === '/'
+                    ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-sm shadow-amber-400/30'
+                    : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30'
+                }`}
               >
                 Home
               </Link>
@@ -120,14 +126,15 @@ export default function Header() {
               >
                 <Link
                   href="/sarees"
+                  aria-current={pathname?.startsWith('/sarees') ? 'page' : undefined}
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
-                    clothesOpen
+                    clothesOpen || pathname?.startsWith('/sarees')
                       ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-md shadow-amber-400/25'
                       : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300'
                   }`}
                 >
                   <span>Sarees</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen ? 'rotate-180 text-stone-950' : 'text-amber-300'}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen || pathname?.startsWith('/sarees') ? 'rotate-180 text-stone-950' : 'text-amber-300'}`} />
                 </Link>
 
                 <AnimatePresence>
@@ -177,7 +184,12 @@ export default function Header() {
               {/* About Us Button */}
               <Link
                 href="/about"
-                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
+                aria-current={pathname === '/about' ? 'page' : undefined}
+                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                  pathname === '/about'
+                    ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-sm shadow-amber-400/30'
+                    : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30'
+                }`}
               >
                 About Us
               </Link>
@@ -201,7 +213,7 @@ export default function Header() {
               {/* Mobile Search Trigger */}
               <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="md:hidden p-2 rounded-full bg-white/10 text-stone-200 hover:text-white transition-colors border border-white/15"
+                className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-full bg-white/10 text-stone-200 hover:text-white transition-colors border border-white/15"
                 aria-label="Search"
               >
                 <Search className="w-4 h-4 text-amber-300" />
@@ -321,7 +333,7 @@ export default function Header() {
               {/* Mobile Hamburger Trigger */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15 active:scale-95 flex-shrink-0"
+                className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15 active:scale-95 flex-shrink-0"
                 aria-label="Menu"
               >
                 {isMobileMenuOpen ? <X className="w-5 h-5 text-amber-300" /> : <Menu className="w-5 h-5" />}
@@ -346,7 +358,7 @@ export default function Header() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search silk, Banarasi, cotton sarees..."
-                    className="w-full pl-10 pr-20 py-2.5 bg-white/15 border border-white/25 rounded-full text-white placeholder:text-purple-200/70 focus:bg-white focus:text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium"
+                    className="w-full pl-10 pr-20 py-2.5 bg-white/15 border border-white/25 rounded-full text-white placeholder:text-purple-200/70 focus:bg-white focus:text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-400 text-base sm:text-sm font-medium"
                     autoFocus
                   />
                   <button
@@ -361,12 +373,13 @@ export default function Header() {
           </AnimatePresence>
         </div>
 
-        {/* ─── Mobile Quick Department & Action Bar (Zero Gaps, 1-Tap Access) ─── */}
-        <div className="lg:hidden border-t border-amber-400/20 bg-gradient-to-r from-[#0d0114]/95 via-[#1a0425]/95 to-[#0d0114]/95 px-3 py-1.5 backdrop-blur-md shadow-xs">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth" style={{ scrollbarWidth: 'none' }}>
+        {/* ─── Mobile & Tablet Quick Department & Action Bar (Fixed h-11 so sticky filter aligns cleanly) ─── */}
+        <nav aria-label="Quick collections" className="lg:hidden h-11 flex items-center border-t border-amber-400/20 bg-gradient-to-r from-[#0d0114]/95 via-[#1a0425]/95 to-[#0d0114]/95 px-3 backdrop-blur-md shadow-xs">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth w-full" style={{ scrollbarWidth: 'none' }}>
             <Link
               href="/"
-              className="flex-shrink-0 px-3 py-1 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 text-[11px] font-bold uppercase tracking-wider transition-all border border-white/10"
+              aria-current={pathname === '/' ? 'page' : undefined}
+              className="flex-shrink-0 px-3 py-1.5 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 text-[11px] font-bold uppercase tracking-wider transition-all border border-white/10"
             >
               Home
             </Link>
@@ -411,7 +424,7 @@ export default function Header() {
               <span>WhatsApp</span>
             </a>
           </div>
-        </div>
+        </nav>
 
         {/* ─── Mobile Drawer (Centered Attractive Pill Buttons) ─── */}
         <AnimatePresence>

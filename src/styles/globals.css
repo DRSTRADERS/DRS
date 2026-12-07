@@ -2,11 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body {
-  overflow-x: hidden;
-  max-width: 100vw;
+html {
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(7.5rem + env(safe-area-inset-top, 0px));
+  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p, li {
+  text-wrap: pretty;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
 }
 
 :root {
@@ -20,6 +36,7 @@ html, body {
 
   /* Form & Interactive elements */
   accent-color: var(--color-brand-primary);
+  --target-size: 24px;
 
   /* Glassmorphism */
   --glass-bg: rgba(255, 255, 255, 0.08);
@@ -34,6 +51,31 @@ html, body {
 .dark {
   --glass-bg: rgba(0, 0, 0, 0.3);
   --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+:where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], label:has(input[type="checkbox"], input[type="radio"])) {
+  min-block-size: var(--target-size);
+}
+
+:where([role="button"], label:has(input[type="checkbox"], input[type="radio"])) {
+  display: inline-flex;
+  align-items: center;
+}
+
+.icon-hit-target {
+  position: relative;
+}
+
+.icon-hit-target::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
 }
 @layer utilities {
   .perspective-1000 {
@@ -160,7 +202,7 @@ html, body {
   }
 
   .input-field {
-    @apply w-full px-5 py-3.5 border border-stone-200 bg-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all duration-200;
+    @apply w-full px-4 sm:px-5 py-3 sm:py-3.5 border border-stone-200 bg-white rounded-2xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all duration-200;
   }
 
   .card {
@@ -168,7 +210,8 @@ html, body {
   }
 
   .section-title {
-    @apply text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-gray-900 tracking-tight;
+    @apply font-serif font-bold text-gray-900 tracking-tight;
+    font-size: clamp(1.5rem, 1.15rem + 1.8vw, 2.35rem);
   }
 
   .badge-discount {
@@ -713,12 +756,12 @@ html, body {
 /* ─── Defer Rendering Heavy Content (Modern Web Guidance) ─── */
 .content-visibility-auto {
   content-visibility: auto;
-  contain-intrinsic-size: auto none auto 450px;
+  contain-intrinsic-block-size: auto 28rem;
 }
 
 .content-visibility-footer {
   content-visibility: auto;
-  contain-intrinsic-size: auto none auto 380px;
+  contain-intrinsic-block-size: auto 22rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -52,9 +52,9 @@ function AnimatedBackgroundComponent() {
         }}
       />
 
-      {/* 1C. Crimson Sindoor & Rose Silk Aurora — lower-left */}
+      {/* 1C. Crimson Sindoor & Rose Silk Aurora — lower-left (Desktop/Tablet) */}
       <div
-        className="absolute bottom-[6%] -left-36 w-[620px] h-[620px] md:w-[820px] md:h-[820px] rounded-full will-change-transform animate-premium-orb-3"
+        className="hidden md:block absolute bottom-[6%] -left-36 w-[620px] h-[620px] md:w-[820px] md:h-[820px] rounded-full animate-premium-orb-3"
         style={{
           background:
             'radial-gradient(circle at 38% 54%, rgba(190,18,60,0.24) 0%, rgba(219,39,119,0.14) 44%, rgba(245,158,11,0.08) 70%, transparent 82%)',
@@ -62,9 +62,9 @@ function AnimatedBackgroundComponent() {
         }}
       />
 
-      {/* 1D. Imperial Amethyst Silk Cloud — mid-right */}
+      {/* 1D. Imperial Amethyst Silk Cloud — mid-right (Desktop/Tablet) */}
       <div
-        className="absolute top-[42%] right-[6%] w-[520px] h-[520px] md:w-[700px] md:h-[700px] rounded-full will-change-transform animate-premium-orb-4"
+        className="hidden md:block absolute top-[42%] right-[6%] w-[520px] h-[520px] md:w-[700px] md:h-[700px] rounded-full animate-premium-orb-4"
         style={{
           background:
             'radial-gradient(circle at 50% 50%, rgba(126,34,206,0.22) 0%, rgba(192,38,211,0.12) 48%, transparent 78%)',
@@ -72,9 +72,9 @@ function AnimatedBackgroundComponent() {
         }}
       />
 
-      {/* 1E. Warm Champagne Brocade Glow — lower-right */}
+      {/* 1E. Warm Champagne Brocade Glow — lower-right (Desktop/Tablet) */}
       <div
-        className="absolute -bottom-24 right-[8%] w-[580px] h-[580px] md:w-[760px] md:h-[760px] rounded-full will-change-transform animate-premium-orb-2"
+        className="hidden md:block absolute -bottom-24 right-[8%] w-[580px] h-[580px] md:w-[760px] md:h-[760px] rounded-full animate-premium-orb-2"
         style={{
           background:
             'radial-gradient(circle at 46% 42%, rgba(217,119,6,0.22) 0%, rgba(162,28,175,0.13) 48%, transparent 78%)',
@@ -83,9 +83,9 @@ function AnimatedBackgroundComponent() {
         }}
       />
 
-      {/* 1F. Soft Bridal Rose Centre Radiance */}
+      {/* 1F. Soft Bridal Rose Centre Radiance (Desktop/Tablet) */}
       <div
-        className="absolute top-[52%] left-[22%] w-[440px] h-[440px] md:w-[580px] md:h-[580px] rounded-full will-change-transform animate-premium-orb-1"
+        className="hidden md:block absolute top-[52%] left-[22%] w-[440px] h-[440px] md:w-[580px] md:h-[580px] rounded-full animate-premium-orb-1"
         style={{
           background:
             'radial-gradient(circle at 50% 50%, rgba(236,72,153,0.20) 0%, rgba(245,158,11,0.10) 52%, transparent 80%)',
@@ -154,9 +154,9 @@ function AnimatedBackgroundComponent() {
         />
       </svg>
 
-      {/* 3B. Center-lower Silk Pleat Wave (Sindoor Crimson -> Champagne Gold) */}
+      {/* 3B. Center-lower Silk Pleat Wave (Desktop/Tablet) */}
       <svg
-        className="absolute top-[48%] left-0 w-[135vw] will-change-transform animate-saree-fold-2"
+        className="hidden md:block absolute top-[48%] left-0 w-[135vw] animate-saree-fold-2"
         viewBox="0 0 1440 240"
         fill="none"
         preserveAspectRatio="none"
@@ -201,10 +201,10 @@ function AnimatedBackgroundComponent() {
       </svg>
 
       {/* ══════════════════════════════════════════════════
-          LAYER 4 — Sweeping Diagonal Zari Brocade Sheen Rays
+          LAYER 4 — Sweeping Diagonal Zari Brocade Sheen Rays (Desktop/Tablet GPU Budget)
          ══════════════════════════════════════════════════ */}
       <div
-        className="absolute top-0 left-0 w-[90px] h-[150vh] will-change-transform animate-saree-ray-1"
+        className="hidden sm:block absolute top-0 left-0 w-[90px] h-[150vh] animate-saree-ray-1"
         style={{
           background:
             'linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.22) 35%, rgba(217,70,239,0.18) 65%, transparent 100%)',
@@ -212,7 +212,7 @@ function AnimatedBackgroundComponent() {
         }}
       />
       <div
-        className="absolute top-0 left-0 w-[70px] h-[145vh] will-change-transform animate-saree-ray-2"
+        className="hidden md:block absolute top-0 left-0 w-[70px] h-[145vh] animate-saree-ray-2"
         style={{
           background:
             'linear-gradient(90deg, transparent 0%, rgba(244,63,94,0.18) 40%, rgba(245,158,11,0.20) 70%, transparent 100%)',
@@ -337,10 +337,10 @@ function AnimatedBackgroundComponent() {
       </div>
 
       {/* ══════════════════════════════════════════════════
-          LAYER 6 — Top Conic Temple Halo Crown
+          LAYER 6 — Top Conic Temple Halo Crown (Desktop/Tablet)
          ══════════════════════════════════════════════════ */}
       <div
-        className="absolute -top-[62%] left-1/2 -translate-x-1/2 w-[140vw] aspect-square rounded-full will-change-transform animate-premium-halo"
+        className="hidden md:block absolute -top-[62%] left-1/2 -translate-x-1/2 w-[140vw] aspect-square rounded-full animate-premium-halo"
         style={{
           background:
             'conic-gradient(from 200deg at 50% 50%, transparent 0deg, rgba(162,28,175,0.12) 60deg, rgba(245,158,11,0.12) 120deg, rgba(190,24,93,0.11) 180deg, transparent 240deg)',

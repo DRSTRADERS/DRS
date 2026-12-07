@@ -16,6 +16,7 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
+  viewportFit: 'cover' as const,
 }
 
 export const metadata: Metadata = {
@@ -234,7 +235,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </>
         )}
       </head>
-      <body className="font-sans antialiased text-stone-900 overflow-x-hidden bg-[#FAF9F6] min-h-screen selection:bg-amber-100 selection:text-stone-950 relative">
+      <body className="font-sans antialiased text-stone-900 bg-[#FAF9F6] min-h-[100dvh] selection:bg-amber-100 selection:text-stone-950 relative">
         <AnimatedBackground />
         <FacebookPixel />
         <SessionProvider>

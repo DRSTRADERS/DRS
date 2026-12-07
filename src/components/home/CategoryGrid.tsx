@@ -69,13 +69,15 @@ export default function CategoryGrid() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {collections.map((c) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {collections.map((c, idx) => {
             const Icon = c.icon
             return (
               <div
                 key={c.title}
-                className={`group silk-sheen-card scroll-reveal-item relative rounded-3xl overflow-hidden p-6 sm:p-7 bg-gradient-to-br ${c.bg} text-white shadow-2xl shadow-purple-950/20 flex flex-col justify-between min-h-[270px] border ${c.border}`}
+                className={`group silk-sheen-card scroll-reveal-item relative rounded-3xl overflow-hidden p-5 sm:p-7 bg-gradient-to-br ${c.bg} text-white shadow-2xl shadow-purple-950/20 flex flex-col justify-between min-h-[250px] sm:min-h-[270px] border ${c.border} ${
+                  idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
+                }`}
               >
                 <div className={`absolute -top-10 -right-10 w-52 h-52 ${c.glow} rounded-full blur-3xl pointer-events-none`} />
                 <div className="relative z-10">

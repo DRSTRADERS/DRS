@@ -233,7 +233,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="border-t border-stone-800/80 bg-black/60">
+      <div className="border-t border-stone-800/80 bg-black/60 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
             <div>

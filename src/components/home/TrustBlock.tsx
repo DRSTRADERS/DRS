@@ -45,8 +45,8 @@ export default function TrustBlock() {
       {/* Ambient background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[420px] bg-gradient-to-r from-fuchsia-200/40 via-amber-200/35 to-emerald-200/40 blur-3xl pointer-events-none -z-10" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative bg-white/75 backdrop-blur-xl rounded-3xl border border-amber-200/60 p-8 sm:p-12 lg:p-14 shadow-[0_24px_60px_-20px_rgba(88,28,135,0.14)]">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="relative bg-white/75 backdrop-blur-xl rounded-3xl border border-amber-200/60 p-5 sm:p-10 lg:p-14 shadow-[0_24px_60px_-20px_rgba(88,28,135,0.14)]">
           {/* Header */}
           <div className="text-center max-w-2xl mx-auto mb-12">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-amber-50 text-amber-900 border border-amber-200/80 mb-3 shadow-xs">

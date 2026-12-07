@@ -146,7 +146,7 @@ export default function ProductDetail({ product, related }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Image Gallery */}
         <div className={`w-full ${isClothes ? 'max-w-sm sm:max-w-md' : 'max-w-lg'} mx-auto`}>
-          <div className={`relative w-full ${isClothes ? 'aspect-[9/16] max-h-[580px]' : 'h-72 sm:h-96 md:h-[420px] max-h-[440px] aspect-square'} rounded-2xl overflow-hidden bg-stone-50 border border-stone-200/80 mb-3 flex items-center justify-center p-2.5 sm:p-4 shadow-sm`}>
+          <div className={`relative w-full ${isClothes ? 'aspect-[3/4] sm:aspect-[4/5] lg:aspect-[9/16] max-h-[68dvh] sm:max-h-[580px]' : 'h-72 sm:h-96 md:h-[420px] max-h-[440px] aspect-square'} rounded-2xl overflow-hidden bg-stone-50 border border-stone-200/80 mb-3 flex items-center justify-center p-2.5 sm:p-4 shadow-sm`}>
             <img
               src={getImageUrl(currentImage)}
               alt={product.title}
@@ -287,10 +287,10 @@ export default function ProductDetail({ product, related }: Props) {
           {/* Quantity */}
           <div className="flex items-center gap-3 mb-6">
             <label className="text-sm font-semibold text-gray-700">Qty:</label>
-            <div className="flex items-center border border-gray-200 rounded-xl">
-              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-3 py-2 hover:bg-gray-50 rounded-l-xl">−</button>
-              <span className="px-4 py-2 font-medium">{quantity}</span>
-              <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} className="px-3 py-2 hover:bg-gray-50 rounded-r-xl">+</button>
+            <div className="flex items-center border border-gray-200 rounded-xl bg-white">
+              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Decrease quantity" className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-50 rounded-l-xl font-bold">−</button>
+              <span className="px-4 py-2 font-medium min-w-[40px] text-center">{quantity}</span>
+              <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} aria-label="Increase quantity" className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-50 rounded-r-xl font-bold">+</button>
             </div>
           </div>
 
@@ -404,7 +404,7 @@ export default function ProductDetail({ product, related }: Props) {
       )}
 
       {/* Mobile Sticky Purchase Action Bar */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md px-4 py-2.5 border-t border-stone-200 shadow-2xl flex items-center justify-between gap-3 pb-[max(10px,env(safe-area-inset-bottom))]">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md px-3.5 py-2.5 border-t border-stone-200 shadow-2xl flex items-center justify-between gap-2.5 pb-[max(10px,env(safe-area-inset-bottom,0px))]">
         <div className="flex flex-col min-w-0">
           <span className="text-[10px] text-stone-500 uppercase tracking-wider font-semibold">Total Price</span>
           <span className="font-sans font-extrabold text-base text-stone-900 leading-tight">

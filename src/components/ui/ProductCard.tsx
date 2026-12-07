@@ -82,7 +82,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           e.stopPropagation()
           setIsWishlisted(!isWishlisted)
         }}
-        className="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/85 backdrop-blur-md hover:bg-white text-stone-600 hover:text-rose-500 shadow-sm transition-all duration-200 hover:scale-110 active:scale-95"
+        className="icon-hit-target absolute top-3 right-3 z-10 p-2 rounded-full bg-white/85 backdrop-blur-md hover:bg-white text-stone-600 hover:text-rose-500 shadow-sm transition-all duration-200 hover:scale-110 active:scale-95"
         aria-label="Add to wishlist"
       >
         <Heart className={`w-4 h-4 transition-colors ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
@@ -90,7 +90,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Product Image Frame */}
       <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-stone-50/90 flex-shrink-0 border-b border-stone-100">
-        <div className={`relative w-full ${isClothes ? 'aspect-[9/16]' : 'aspect-square sm:h-56'} flex items-center justify-center p-2 sm:p-2.5`}>
+        <div className={`relative w-full ${isClothes ? 'aspect-[3/4] sm:aspect-[4/5] lg:aspect-[9/16]' : 'aspect-square sm:h-56'} flex items-center justify-center p-2 sm:p-2.5`}>
           <img
             src={getImageUrl(images[0] || '')}
             alt={product.title}

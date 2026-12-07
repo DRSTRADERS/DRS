@@ -102,7 +102,7 @@ export default function BestsellerCarousel({ title, products, theme }: Props) {
                 onClick={() => scroll('left')} 
                 disabled={!canScrollLeft}
                 aria-label="Previous products"
-                className={`w-10 h-10 rounded-full border transition-all duration-200 flex items-center justify-center ${
+                className={`w-11 h-11 rounded-full border transition-all duration-200 flex items-center justify-center ${
                   canScrollLeft
                     ? 'border-stone-300 bg-white text-stone-800 hover:bg-stone-900 hover:text-white hover:border-stone-900 shadow-sm cursor-pointer active:scale-95'
                     : 'border-stone-200 bg-stone-100/60 text-stone-300 cursor-not-allowed'
@@ -114,7 +114,7 @@ export default function BestsellerCarousel({ title, products, theme }: Props) {
                 onClick={() => scroll('right')} 
                 disabled={!canScrollRight}
                 aria-label="Next products"
-                className={`w-10 h-10 rounded-full border transition-all duration-200 flex items-center justify-center ${
+                className={`w-11 h-11 rounded-full border transition-all duration-200 flex items-center justify-center ${
                   canScrollRight
                     ? 'border-stone-300 bg-white text-stone-800 hover:bg-stone-900 hover:text-white hover:border-stone-900 shadow-sm cursor-pointer active:scale-95'
                     : 'border-stone-200 bg-stone-100/60 text-stone-300 cursor-not-allowed'
@@ -144,7 +144,7 @@ export default function BestsellerCarousel({ title, products, theme }: Props) {
             {products.map((product, idx) => (
               <div 
                 key={`${product.id}__${product.slug || idx}`} 
-                className="flex-shrink-0 w-[240px] sm:w-[270px] lg:w-[290px] snap-start"
+                className="flex-shrink-0 w-[70vw] min-w-[215px] max-w-[255px] sm:w-[270px] sm:max-w-none lg:w-[290px] snap-start"
               >
                 <ProductCard product={product} />
               </div>
