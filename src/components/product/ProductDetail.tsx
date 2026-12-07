@@ -3,10 +3,11 @@ import { useState, useEffect } from 'react'
 import { flushSync } from 'react-dom'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ShoppingCart, Zap, MessageCircle, Star, Share2, Package, Shield, RefreshCw, ChevronRight } from 'lucide-react'
+import { ShoppingCart, Zap, MessageCircle, Star, Package, Shield, RefreshCw, ChevronRight } from 'lucide-react'
 import { formatPrice, getDiscountPercent, getImageUrl } from '@/lib/utils'
 import { useCartStore } from '@/store/cart'
 import ProductCard from '@/components/ui/ProductCard'
+import ShareSareeButton from '@/components/ui/ShareSareeButton'
 import ProductReviewSection from '@/components/product/ProductReviewSection'
 import { trackAddToCart, trackViewContent } from '@/lib/fpixel'
 import { Product } from '@/types'
@@ -180,7 +181,16 @@ export default function ProductDetail({ product, related }: Props) {
 
         {/* Product Info */}
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{product.title}</h1>
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">{product.title}</h1>
+            <ShareSareeButton
+              title={product.title}
+              slug={product.slug}
+              price={selectedVariant?.price || product.price}
+              variant="pill"
+              className="flex-shrink-0"
+            />
+          </div>
 
           {/* Rating */}
           <div className="flex items-center gap-3 mb-4">

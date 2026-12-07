@@ -8,6 +8,7 @@ import { trackAddToCart } from '@/lib/fpixel'
 import { formatPrice, getDiscountPercent, parseJSON, getImageUrl } from '@/lib/utils'
 import { getSareeDisplayLabel } from '@/lib/constants'
 import { useCartStore } from '@/store/cart'
+import ShareSareeButton from '@/components/ui/ShareSareeButton'
 
 interface ProductCardProps {
   product: Product
@@ -75,18 +76,28 @@ export default function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      {/* Floating Wishlist Button */}
-      <button
-        onClick={(e) => {
-          e.preventDefault()
-          e.stopPropagation()
-          setIsWishlisted(!isWishlisted)
-        }}
-        className="icon-hit-target absolute top-3 right-3 z-10 p-2 rounded-full bg-white/85 backdrop-blur-md hover:bg-white text-stone-600 hover:text-rose-500 shadow-sm transition-all duration-200 hover:scale-110 active:scale-95"
-        aria-label="Add to wishlist"
-      >
-        <Heart className={`w-4 h-4 transition-colors ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
-      </button>
+      {/* Floating Wishlist & Share Actions */}
+      <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            setIsWishlisted(!isWishlisted)
+          }}
+          className="icon-hit-target p-2 rounded-full bg-white/85 backdrop-blur-md hover:bg-white text-stone-600 hover:text-rose-500 shadow-sm transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center"
+          aria-label={`Add ${product.title} to wishlist`}
+        >
+          <Heart className={`w-4 h-4 transition-colors ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
+        </button>
+
+        <ShareSareeButton
+          title={product.title}
+          slug={product.slug}
+          price={product.price}
+          variant="icon"
+        />
+      </div>
 
       {/* Product Image Frame */}
       <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-stone-50/90 flex-shrink-0 border-b border-stone-100">
