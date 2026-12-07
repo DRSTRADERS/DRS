@@ -110,52 +110,82 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
       onTouchEnd={handleTouchEnd}
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
-      className="relative w-full min-h-[210px] aspect-[16/9] sm:aspect-auto sm:h-[420px] md:h-[490px] lg:h-[560px] xl:h-[620px] overflow-hidden bg-stone-900 select-none group"
+      className={`relative w-full overflow-hidden bg-[#12021c] select-none group ${
+        slide.hasText
+          ? 'min-h-[210px] aspect-[16/9] sm:aspect-auto sm:h-[420px] md:h-[490px] lg:h-[560px] xl:h-[620px]'
+          : 'min-h-[160px]'
+      }`}
     >
       {/* Background Slides */}
-      <div className="absolute inset-0">
-        {slides.map((s, i) => (
-          <div
-            key={s.id}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              i === current ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-            }`}
-          >
-            <Link href={s.cta.href} className="absolute inset-0 block" aria-label={s.title || 'Shop Collection'}>
-              <picture className="w-full h-full block">
-                {(s.image === '/images/hero-banner.jpg' || s.image.includes('hero-banner')) && (
-                  <source media="(max-width: 640px)" srcSet="/images/hero-banner-mobile.jpg" />
-                )}
+      <div className={slide.hasText ? 'absolute inset-0' : 'relative w-full'}>
+        {slides.map((s, i) => {
+          const isCurrent = i === current
+          const fitMode = !s.hasText
+          return (
+            <div
+              key={s.id}
+              className={`transition-opacity duration-1000 ease-in-out ${
+                fitMode
+                  ? isCurrent
+                    ? 'relative w-full opacity-100 z-10'
+                    : 'absolute inset-0 opacity-0 z-0 pointer-events-none'
+                  : `absolute inset-0 ${isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}`
+              }`}
+            >
+              {fitMode && (
                 <img
                   src={s.image}
-                  alt={s.title || 'DRS Traders'}
-                  style={{ transitionDuration: '8000ms' }}
-                  className={`w-full h-full object-cover object-center sm:transform sm:transition-transform sm:ease-out ${
-                    i === current ? 'sm:scale-105' : 'sm:scale-100'
-                  }`}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={i === 0 ? 'high' : 'low'}
-                  decoding={i === 0 ? 'sync' : 'async'}
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/saree-banner.jpg' }}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 pointer-events-none"
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
                 />
-              </picture>
-            </Link>
+              )}
+              <Link
+                href={s.cta.href}
+                className={fitMode ? 'relative z-10 block w-full' : 'absolute inset-0 block'}
+                aria-label={s.title || 'Shop Collection'}
+              >
+                <picture className="w-full h-full block">
+                  {(s.image === '/images/hero-banner.jpg' || s.image.includes('hero-banner')) && (
+                    <source media="(max-width: 640px)" srcSet="/images/hero-banner-mobile.jpg" />
+                  )}
+                  <img
+                    src={s.image}
+                    alt={s.title || 'DRS Traders'}
+                    className={
+                      fitMode
+                        ? 'w-full h-auto max-h-[78dvh] object-contain object-center block mx-auto'
+                        : 'w-full h-full object-cover object-center'
+                    }
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={i === 0 ? 'high' : 'low'}
+                    decoding={i === 0 ? 'sync' : 'async'}
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/saree-banner.jpg' }}
+                  />
+                </picture>
+              </Link>
 
-            {/* Gradient Overlay - Desktop only to keep mobile banner 100% visible and un-obscured */}
-            <div className={`hidden sm:block absolute inset-0 bg-gradient-to-r ${s.gradient}`} />
-            <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
+              {/* Gradient Overlay - Only when banner has headline text */}
+              {s.hasText && (
+                <>
+                  <div className={`hidden sm:block absolute inset-0 bg-gradient-to-r ${s.gradient}`} />
+                  <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
+                </>
+              )}
 
-            {/* Image-only badge for desktop */}
-            {!s.hasText && s.cta.text && (
-              <div className="hidden sm:block absolute bottom-6 left-6 sm:bottom-10 sm:left-10 z-20 pointer-events-none">
-                <span className="inline-flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm text-stone-900 bg-white/95 backdrop-blur-md shadow-xl">
-                  {s.cta.text}
-                  <ArrowRight className="w-4 h-4" />
-                </span>
-              </div>
-            )}
-          </div>
-        ))}
+              {/* Image-only badge for desktop */}
+              {!s.hasText && s.cta.text && (
+                <div className="hidden sm:block absolute bottom-6 left-6 sm:bottom-10 sm:left-10 z-20 pointer-events-none">
+                  <span className="inline-flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm text-stone-900 bg-white/95 backdrop-blur-md shadow-xl">
+                    {s.cta.text}
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
 
       {/* Mobile Floating Shop Badge (Only if slide has dynamic text, so Canva graphics remain clean) */}

@@ -119,14 +119,20 @@ export default function ClothesCatalog({
   return (
     <main className="min-h-[100dvh]">
       {/* Luxury Saree Boutique Hero Banner */}
-      <div className="relative w-full h-[210px] xs:h-[240px] sm:h-[300px] md:h-[350px] lg:h-[390px] overflow-hidden bg-[#1a0526]">
+      <div className="relative w-full overflow-hidden bg-[#1a0526]">
+        <img
+          src={bannerImg}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 pointer-events-none"
+        />
         <img
           src={bannerImg}
           alt={bannerTitle || 'DRS Traders Saree Collection'}
-          className="w-full h-full object-cover object-center block"
+          className="relative z-10 w-full h-auto max-h-[320px] sm:max-h-[420px] md:max-h-[480px] object-contain object-center block mx-auto"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#14021c]/85 via-[#2a0638]/40 to-transparent pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-5 sm:bottom-7 flex flex-col items-center text-center px-4 z-10">
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#14021c]/85 via-[#2a0638]/25 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-4 sm:bottom-7 flex flex-col items-center text-center px-4 z-20">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-2 backdrop-blur-md">
             <Sparkles className="w-3 h-3 text-amber-300" />
             <span>Salem Silk &amp; Zari Heritage</span>
