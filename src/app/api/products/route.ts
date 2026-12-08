@@ -221,6 +221,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, product }, { status: 201 })
   } catch (error: any) {
     console.error("Failed to create product:", error)
-    return NextResponse.json({ error: 'Failed to create product' }, { status: 500 })
+    if (error?.code === 'P2002') {
+      return NextResponse.json(
+        { error: 'A product with this SKU or slug already exists. Please use a unique SKU or leave SKU blank.' },
+        { status: 409 }
+      )
+    }
+    return NextResponse.json({ error: error?.message || 'Failed to create product' }, { status: 500 })
   }
 }

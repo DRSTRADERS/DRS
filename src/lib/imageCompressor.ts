@@ -1,27 +1,34 @@
 /**
  * Client-side high performance image compressor for web and mobile devices.
- * Compresses large camera photos (e.g. 5MB-12MB) down to ~150KB-300KB
+ * Compresses large camera photos (e.g. 5MB-12MB) down to ~80KB-200KB
  * preserving crystal-clear e-commerce product display quality.
  */
+function canvasToBlobPromise(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality: number
+): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), type, quality)
+  })
+}
+
 export async function compressImage(
   file: File,
   maxWidth = 1080,
-  maxHeight = 1920,
-  quality = 0.82
+  maxHeight = 1600,
+  quality = 0.78
 ): Promise<File> {
-  // If not an image or SVG/GIF, return as is
   if (!file.type.startsWith('image/') || file.type.includes('svg') || file.type.includes('gif')) {
     return file
   }
 
   return new Promise((resolve) => {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = (event) => {
-      const img = new Image()
-      img.src = event.target?.result as string
+    const objectUrl = URL.createObjectURL(file)
+    const img = new Image()
 
-      img.onload = () => {
+    img.onload = async () => {
+      try {
         let width = img.width
         let height = img.height
 
@@ -37,47 +44,49 @@ export async function compressImage(
 
         const ctx = canvas.getContext('2d')
         if (!ctx) {
+          URL.revokeObjectURL(objectUrl)
           resolve(file)
           return
         }
 
-        // Draw image smoothly onto canvas
         ctx.imageSmoothingEnabled = true
         ctx.imageSmoothingQuality = 'high'
         ctx.drawImage(img, 0, 0, width, height)
 
-        canvas.toBlob(
-          (blob) => {
-            if (!blob) {
-              resolve(file)
-              return
-            }
+        let blob = await canvasToBlobPromise(canvas, 'image/webp', quality)
+        // Second pass at slightly lower quality if photo is still large (>220KB)
+        if (blob && blob.size > 220 * 1024) {
+          const tighter = await canvasToBlobPromise(canvas, 'image/webp', 0.65)
+          if (tighter && tighter.size < blob.size) blob = tighter
+        }
 
-            // Create compressed File object with same name
-            const compressedFile = new File(
-              [blob],
-              file.name.replace(/\.[^/.]+$/, '') + '.webp',
-              {
-                type: 'image/webp',
-                lastModified: Date.now(),
-              }
-            )
+        URL.revokeObjectURL(objectUrl)
+        if (!blob) {
+          resolve(file)
+          return
+        }
 
-            // If compressed is smaller, return compressed, else return original
-            if (compressedFile.size < file.size) {
-              resolve(compressedFile)
-            } else {
-              resolve(file)
-            }
-          },
-          'image/webp',
-          quality
+        const compressedFile = new File(
+          [blob],
+          file.name.replace(/\.[^/.]+$/, '') + '.webp',
+          {
+            type: 'image/webp',
+            lastModified: Date.now(),
+          }
         )
-      }
 
-      img.onerror = () => resolve(file)
+        resolve(compressedFile.size < file.size ? compressedFile : file)
+      } catch {
+        URL.revokeObjectURL(objectUrl)
+        resolve(file)
+      }
     }
 
-    reader.onerror = () => resolve(file)
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl)
+      resolve(file)
+    }
+
+    img.src = objectUrl
   })
 }

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { slugify } from '@/lib/utils'
 import { compressImage } from '@/lib/imageCompressor'
+import { saveProductSafely } from '@/lib/saveProduct'
 
 export default function NewProductPage() {
   const router = useRouter()
@@ -60,11 +61,11 @@ export default function NewProductPage() {
           credentials: 'include',
           body: formData 
         })
-        const data = await res.json()
+        const data = await res.json().catch(() => ({}))
         if (res.ok && data.url) {
           newImages.push(data.url)
         } else {
-          alert(`Image upload error: ${data?.error || 'Failed to upload image'}`)
+          alert(`Image upload error: ${res.status === 413 ? 'Image file is too large (max ~3 MB).' : (data?.error || 'Failed to upload image')}`)
         }
       } catch (err: any) {
         console.error('Upload error', err)
@@ -99,11 +100,11 @@ export default function NewProductPage() {
           credentials: 'include',
           body: formData 
         })
-        const data = await res.json()
+        const data = await res.json().catch(() => ({}))
         if (res.ok && data.url) {
           newV[index].images.push(data.url)
         } else {
-          alert(`Variant image error: ${data?.error || 'Failed to upload image'}`)
+          alert(`Variant image error: ${res.status === 413 ? 'Image file is too large (max ~3 MB).' : (data?.error || 'Failed to upload image')}`)
         }
       } catch (err: any) {
         console.error('Upload error', err)
@@ -163,16 +164,7 @@ export default function NewProductPage() {
         variants: form.variants.filter(v => Object.values(v).some(Boolean)),
         specs: Object.fromEntries(form.specs.filter(s => s.key && s.value).map(s => [s.key, s.value])),
       }
-      const res = await fetch('/api/products', { 
-        method: 'POST', 
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' }, 
-        body: JSON.stringify(payload) 
-      })
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}))
-        throw new Error(errData.error || 'Server error occurred while saving product')
-      }
+      await saveProductSafely('create', payload)
       window.location.href = '/admin/products'
     } catch (err: any) {
       console.error(err)

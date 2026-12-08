@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 import { verifyAdmin } from '@/lib/adminAuth'
+import { parseJSON } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -83,9 +84,63 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (!body || typeof body !== 'object') {
     return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
   }
-  const { id: _ignoredId, createdAt: _ignoredCreatedAt, updatedAt: _ignoredUpdatedAt, reviews: _ignoredReviews, orderItems: _ignoredOrderItems, images, variants, tags, specs, ...rest } = body
+  const {
+    id: _ignoredId,
+    createdAt: _ignoredCreatedAt,
+    updatedAt: _ignoredUpdatedAt,
+    reviews: _ignoredReviews,
+    orderItems: _ignoredOrderItems,
+    images,
+    variants,
+    tags,
+    specs,
+    appendImagesBatch,
+    ...rest
+  } = body
 
   try {
+    // Support chunked image appending so large multi-photo galleries never exceed Vercel's 4.5MB limit
+    if (appendImagesBatch && typeof appendImagesBatch === 'object') {
+      const batchUpdate: any = {}
+      if (Array.isArray(appendImagesBatch.productImages) && appendImagesBatch.productImages.length > 0) {
+        const currentImages = parseJSON<string[]>(existing.images, [])
+        batchUpdate.images = JSON.stringify([
+          ...currentImages.filter(Boolean),
+          ...appendImagesBatch.productImages.filter((u: any) => typeof u === 'string' && u.length > 0),
+        ])
+      }
+      if (Array.isArray(appendImagesBatch.variantImages) && appendImagesBatch.variantImages.length > 0) {
+        const currentVariants = parseJSON<any[]>(existing.variants, [])
+        for (const item of appendImagesBatch.variantImages) {
+          if (
+            typeof item?.variantIndex === 'number' &&
+            currentVariants[item.variantIndex] &&
+            Array.isArray(item.images)
+          ) {
+            const targetVar = currentVariants[item.variantIndex]
+            const existingVarImgs = Array.isArray(targetVar.images)
+              ? targetVar.images
+              : targetVar.image
+              ? [targetVar.image]
+              : []
+            targetVar.images = [
+              ...existingVarImgs.filter(Boolean),
+              ...item.images.filter((u: any) => typeof u === 'string' && u.length > 0),
+            ]
+            delete targetVar.image
+          }
+        }
+        batchUpdate.variants = JSON.stringify(currentVariants)
+      }
+      if (typeof appendImagesBatch.isActive === 'boolean') {
+        batchUpdate.isActive = appendImagesBatch.isActive
+      }
+
+      const product = await prisma.product.update({ where: { id: existing.id }, data: batchUpdate })
+      triggerRevalidation(product.slug)
+      return NextResponse.json({ product })
+    }
+
     const updateData: any = {}
 
     // Only assign allowed fields from rest
@@ -166,7 +221,13 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     return NextResponse.json({ product })
   } catch (error: any) {
     console.error('Error updating product:', error)
-    return NextResponse.json({ error: 'Failed to update product' }, { status: 500 })
+    if (error?.code === 'P2002') {
+      return NextResponse.json(
+        { error: 'A product with this SKU or slug already exists. Please use a unique SKU.' },
+        { status: 409 }
+      )
+    }
+    return NextResponse.json({ error: error?.message || 'Failed to update product' }, { status: 500 })
   }
 }
 

@@ -21,6 +21,7 @@ import {
 import Link from 'next/link'
 import { parseJSON } from '@/lib/utils'
 import { compressImage } from '@/lib/imageCompressor'
+import { saveProductSafely } from '@/lib/saveProduct'
 
 export default function EditProductPage({ params }: { params: { id: string } }) {
   const router = useRouter()
@@ -62,11 +63,11 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
           credentials: 'include',
           body: formData 
         })
-        const data = await res.json()
+        const data = await res.json().catch(() => ({}))
         if (res.ok && data.url) {
           newImages.push(data.url)
         } else {
-          alert(`Image upload error: ${data?.error || 'Failed to upload image'}`)
+          alert(`Image upload error: ${res.status === 413 ? 'Image file is too large (max ~3 MB).' : (data?.error || 'Failed to upload image')}`)
         }
       } catch (err: any) {
         console.error('Upload error', err)
@@ -101,11 +102,11 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
           credentials: 'include',
           body: formData 
         })
-        const data = await res.json()
+        const data = await res.json().catch(() => ({}))
         if (res.ok && data.url) {
           newV[index].images.push(data.url)
         } else {
-          alert(`Variant image error: ${data?.error || 'Failed to upload image'}`)
+          alert(`Variant image error: ${res.status === 413 ? 'Image file is too large (max ~3 MB).' : (data?.error || 'Failed to upload image')}`)
         }
       } catch (err: any) {
         console.error('Upload error', err)
@@ -183,16 +184,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
     }
     try {
       const targetId = form?.id || productId
-      const res = await fetch(`/api/products/${encodeURIComponent(targetId)}`, {
-        method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (!res.ok) {
-        const errData = await res.json()
-        throw new Error(errData.error || 'Failed to update product')
-      }
+      await saveProductSafely('update', payload, targetId)
       window.location.href = '/admin/products'
     } catch (err: any) {
       console.error('Submit error:', err)
