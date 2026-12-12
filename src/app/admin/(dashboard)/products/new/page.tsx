@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { 
@@ -15,15 +15,21 @@ import {
   Sparkles, 
   Flame, 
   Check,
-  Link as LinkIcon
+  Link as LinkIcon,
+  FileCheck2
 } from 'lucide-react'
 import { slugify } from '@/lib/utils'
 import { compressImage } from '@/lib/imageCompressor'
 import { saveProductSafely } from '@/lib/saveProduct'
 
+const DRAFT_STORAGE_KEY = 'drs-new-product-draft'
+
 export default function NewProductPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [savingMode, setSavingMode] = useState<'publish' | 'draft' | null>(null)
+  const [statusBanner, setStatusBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [hasStoredDraft, setHasStoredDraft] = useState(false)
   const [form, setForm] = useState({
     title: '', category: 'saree', subcategory: 'Saree', description: '', careUsage: '',
     price: '', mrp: '', cost: '', sku: '', stock: '0',
@@ -35,6 +41,54 @@ export default function NewProductPage() {
   const [uploadingImage, setUploadingImage] = useState(false)
   const [showUrlInput, setShowUrlInput] = useState(false)
   const [customUrl, setCustomUrl] = useState('')
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed && (parsed.title || parsed.price || parsed.description)) {
+          setHasStoredDraft(true)
+        }
+      }
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    if (!form.title && !form.price && !form.description && !form.careUsage) return
+    try {
+      // Save text/metadata + URL images safely without overflowing localStorage with huge data URIs
+      const lightweight = {
+        ...form,
+        images: form.images.filter((img) => typeof img === 'string' && !img.startsWith('data:image')),
+        variants: form.variants.map((v) => ({
+          ...v,
+          images: Array.isArray(v.images)
+            ? v.images.filter((img: string) => typeof img === 'string' && !img.startsWith('data:image'))
+            : [],
+        })),
+      }
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(lightweight))
+    } catch {}
+  }, [form])
+
+  const restoreLocalDraft = () => {
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY)
+      if (!raw) return
+      const parsed = JSON.parse(raw)
+      setForm((prev) => ({ ...prev, ...parsed }))
+      setHasStoredDraft(false)
+      setStatusBanner({ type: 'success', text: 'Restored your unsaved product draft.' })
+    } catch {}
+  }
+
+  const discardLocalDraft = () => {
+    try {
+      localStorage.removeItem(DRAFT_STORAGE_KEY)
+    } catch {}
+    setHasStoredDraft(false)
+  }
 
   const handleAddCustomUrl = () => {
     if (!customUrl.trim()) return
@@ -115,20 +169,24 @@ export default function NewProductPage() {
     setUploadingVariantImg(null)
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const submitProduct = async (mode: 'publish' | 'draft') => {
     setLoading(true)
+    setSavingMode(mode)
+    setStatusBanner(null)
 
     if (!form.title.trim()) {
-      alert('Please enter a product title.')
+      setStatusBanner({ type: 'error', text: 'Please enter a product title.' })
       setLoading(false)
+      setSavingMode(null)
       return
     }
 
-    const cleanPrice = parseFloat(form.price)
+    const rawPrice = form.price.trim()
+    const cleanPrice = rawPrice ? parseFloat(rawPrice) : mode === 'draft' ? 0 : NaN
     if (isNaN(cleanPrice) || cleanPrice < 0) {
-      alert('Please enter a valid price for the product.')
+      setStatusBanner({ type: 'error', text: 'Please enter a valid price for the product.' })
       setLoading(false)
+      setSavingMode(null)
       return
     }
 
@@ -159,25 +217,40 @@ export default function NewProductPage() {
         seoDesc: form.seoDesc?.trim() || undefined,
         isBestseller: Boolean(form.isBestseller),
         isFeatured: Boolean(form.isFeatured),
-        isActive: Boolean(form.isActive),
+        isActive: mode === 'draft' ? false : Boolean(form.isActive),
         images: finalImages,
         variants: form.variants.filter(v => Object.values(v).some(Boolean)),
         specs: Object.fromEntries(form.specs.filter(s => s.key && s.value).map(s => [s.key, s.value])),
       }
-      await saveProductSafely('create', payload)
+      const result = await saveProductSafely('create', payload)
+      try {
+        localStorage.removeItem(DRAFT_STORAGE_KEY)
+      } catch {}
+
+      if (mode === 'draft' && result?.product?.id) {
+        setStatusBanner({ type: 'success', text: 'Saved as draft! Opening product editor...' })
+        window.location.href = `/admin/products/${encodeURIComponent(result.product.id)}/edit`
+        return
+      }
       window.location.href = '/admin/products'
     } catch (err: any) {
       console.error(err)
-      alert(`Failed to create product: ${err.message}`)
+      setStatusBanner({ type: 'error', text: `Failed to save product: ${err.message}` })
     } finally {
       setLoading(false)
+      setSavingMode(null)
     }
   }
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    await submitProduct('publish')
+  }
+
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-32">
+    <div className="max-w-4xl mx-auto space-y-6 pb-36">
       {/* Top Banner Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/admin/products"
           className="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-purple-700 bg-white/80 backdrop-blur-md px-4 py-2 rounded-2xl border border-gray-200 shadow-sm transition-all hover:-translate-x-0.5"
@@ -185,10 +258,58 @@ export default function NewProductPage() {
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Catalog</span>
         </Link>
-        <span className="text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1.5 rounded-2xl border border-purple-200/50">
-          New Catalog Entry
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => submitProduct('draft')}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 px-3.5 py-2 rounded-2xl border border-purple-200 transition-colors disabled:opacity-50"
+          >
+            <Save className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{savingMode === 'draft' ? 'Saving Draft...' : 'Save Draft'}</span>
+          </button>
+          <span className="text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1.5 rounded-2xl border border-purple-200/50 hidden sm:inline">
+            New Catalog Entry
+          </span>
+        </div>
       </div>
+
+      {hasStoredDraft && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950">
+          <span className="font-medium">You have an unsaved product draft from an earlier session.</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={restoreLocalDraft}
+              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold transition-colors"
+            >
+              Restore Draft
+            </button>
+            <button
+              type="button"
+              onClick={discardLocalDraft}
+              className="px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-amber-900 font-semibold hover:bg-amber-100 transition-colors"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      {statusBanner && (
+        <div
+          role={statusBanner.type === 'error' ? 'alert' : 'status'}
+          aria-live={statusBanner.type === 'error' ? 'assertive' : 'polite'}
+          className={`rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border flex items-center gap-2 ${
+            statusBanner.type === 'error'
+              ? 'bg-rose-50 text-rose-800 border-rose-200'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          }`}
+        >
+          <FileCheck2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+          <span>{statusBanner.text}</span>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Section 1: Basic Information */}
@@ -702,32 +823,53 @@ export default function NewProductPage() {
 
         {/* Floating Action Bar */}
         <div className="fixed bottom-4 left-0 right-0 lg:left-64 z-40 px-4 pointer-events-none">
-          <div className="pointer-events-auto max-w-4xl mx-auto p-3.5 bg-white/95 backdrop-blur-2xl border border-white/80 rounded-3xl shadow-2xl shadow-purple-950/20 flex items-center justify-between gap-3">
+          <div className="pointer-events-auto max-w-4xl mx-auto p-3 sm:p-3.5 bg-white/95 backdrop-blur-2xl border border-white/80 rounded-3xl shadow-2xl shadow-purple-950/20 flex flex-wrap items-center justify-between gap-2.5">
             <button
               type="button"
               onClick={() => router.back()}
-              className="px-6 py-2.5 border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 font-bold rounded-2xl text-xs sm:text-sm transition-all"
+              className="px-4 sm:px-5 py-2.5 border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 font-bold rounded-2xl text-xs sm:text-sm transition-all"
             >
               Cancel
             </button>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-8 py-2.5 saree-gradient text-white font-bold rounded-2xl text-xs sm:text-sm shadow-lg shadow-fuchsia-600/30 hover:shadow-xl hover:shadow-fuchsia-600/40 transition-all hover:scale-105 active:scale-95 flex items-center gap-2 disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Publishing Product...</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4" />
-                  <span>PUBLISH PRODUCT</span>
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-2 sm:gap-2.5 ml-auto">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => submitProduct('draft')}
+                className="px-4 sm:px-5 py-2.5 border border-purple-200 text-purple-800 bg-purple-50 hover:bg-purple-100 font-bold rounded-2xl text-xs sm:text-sm transition-all flex items-center gap-1.5 disabled:opacity-50"
+              >
+                {savingMode === 'draft' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4" aria-hidden="true" />
+                    <span>Save Draft</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="px-5 sm:px-7 py-2.5 saree-gradient text-white font-bold rounded-2xl text-xs sm:text-sm shadow-lg shadow-fuchsia-600/30 hover:shadow-xl hover:shadow-fuchsia-600/40 transition-all hover:scale-105 active:scale-95 flex items-center gap-2 disabled:opacity-50"
+              >
+                {savingMode === 'publish' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Saving &amp; Publishing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                    <span>SAVE &amp; PUBLISH</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </form>

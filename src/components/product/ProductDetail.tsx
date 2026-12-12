@@ -3,9 +3,10 @@ import { useState, useEffect } from 'react'
 import { flushSync } from 'react-dom'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ShoppingCart, Zap, MessageCircle, Star, Package, Shield, RefreshCw, ChevronRight } from 'lucide-react'
+import { ShoppingCart, Zap, MessageCircle, Star, Package, Shield, RefreshCw, ChevronRight, Heart } from 'lucide-react'
 import { formatPrice, getDiscountPercent, getImageUrl } from '@/lib/utils'
 import { useCartStore } from '@/store/cart'
+import { useWishlistStore } from '@/store/wishlist'
 import ProductCard from '@/components/ui/ProductCard'
 import ShareSareeButton from '@/components/ui/ShareSareeButton'
 import ProductReviewSection from '@/components/product/ProductReviewSection'
@@ -66,6 +67,15 @@ export default function ProductDetail({ product, related }: Props) {
     }
   }
   const { addItem } = useCartStore()
+  const { items: wishlistItems, toggleItem: toggleWishlist } = useWishlistStore()
+  const [wishlistMounted, setWishlistMounted] = useState(false)
+  const [wishlistNotice, setWishlistNotice] = useState('')
+
+  useEffect(() => {
+    setWishlistMounted(true)
+  }, [])
+
+  const isSaved = wishlistMounted && wishlistItems.some((item) => item.productId === product.id)
   const specs = product.specs as Record<string, string> || {}
   const reviews = (product as any).reviews || []
   const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
@@ -183,14 +193,47 @@ export default function ProductDetail({ product, related }: Props) {
         <div className="bg-white/92 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none rounded-2xl p-4 sm:p-5 lg:p-0 border border-stone-200/70 lg:border-0 shadow-xs lg:shadow-none">
           <div className="flex items-start justify-between gap-3 mb-3">
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">{product.title}</h1>
-            <ShareSareeButton
-              title={product.title}
-              slug={product.slug}
-              price={selectedVariant?.price || product.price}
-              variant="pill"
-              className="flex-shrink-0"
-            />
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                aria-pressed={isSaved}
+                aria-label={`Save ${product.title} to wishlist`}
+                onClick={() => {
+                  const nowSaved = toggleWishlist({
+                    productId: product.id,
+                    title: product.title,
+                    slug: product.slug,
+                    price: selectedVariant?.price || product.price,
+                    mrp: selectedVariant?.mrp || product.mrp,
+                    image: currentImage || images[0] || '',
+                    subcategory: product.subcategory,
+                    category: product.category,
+                  })
+                  setWishlistNotice(nowSaved ? 'Saved to your wishlist!' : 'Removed from saved sarees.')
+                }}
+                className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-all active:scale-95 ${
+                  isSaved
+                    ? 'bg-rose-50 text-rose-700 border-rose-200 shadow-xs'
+                    : 'bg-white text-stone-700 border-stone-200 hover:border-rose-300 hover:text-rose-600'
+                }`}
+              >
+                <Heart className={`w-4 h-4 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
+                <span>{isSaved ? 'Saved' : 'Save'}</span>
+              </button>
+              <ShareSareeButton
+                title={product.title}
+                slug={product.slug}
+                price={selectedVariant?.price || product.price}
+                variant="pill"
+                className="flex-shrink-0"
+              />
+            </div>
           </div>
+          {wishlistNotice && (
+            <p role="status" aria-live="polite" className="text-xs font-medium text-rose-700 mb-2">
+              {wishlistNotice}
+            </p>
+          )}
 
           {/* Rating */}
           <div className="flex items-center gap-3 mb-4">

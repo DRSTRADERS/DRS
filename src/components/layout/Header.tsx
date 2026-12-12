@@ -17,8 +17,10 @@ import {
   ChevronDown,
   ArrowRight,
   Sparkles,
+  Heart,
 } from 'lucide-react'
 import { useCartStore } from '@/store/cart'
+import { useWishlistStore } from '@/store/wishlist'
 import CartDrawer from '@/components/cart/CartDrawer'
 import { useSession, signOut } from 'next-auth/react'
 import { SAREE_COLLECTIONS } from '@/lib/constants'
@@ -39,6 +41,7 @@ export default function Header() {
   const clothesRef = useRef<HTMLDivElement>(null)
 
   const { getItemCount, openCart } = useCartStore()
+  const wishlistCount = useWishlistStore((s) => s.items.length)
   const itemCount = getItemCount()
 
   useEffect(() => {
@@ -284,6 +287,21 @@ export default function Header() {
                             Admin Console
                           </Link>
                         )}
+                        <Link
+                          href="/account#saved-sarees"
+                          onClick={() => setIsAccountOpen(false)}
+                          className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl hover:bg-rose-50 text-stone-700 text-xs font-medium transition-colors"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Heart className="w-4 h-4 text-rose-500" aria-hidden="true" />
+                            <span>Saved Sarees</span>
+                          </span>
+                          {isClient && wishlistCount > 0 && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">
+                              {wishlistCount}
+                            </span>
+                          )}
+                        </Link>
                         <Link
                           href="/track-order"
                           onClick={() => setIsAccountOpen(false)}

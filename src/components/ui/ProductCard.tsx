@@ -8,6 +8,7 @@ import { trackAddToCart } from '@/lib/fpixel'
 import { formatPrice, getDiscountPercent, parseJSON, getImageUrl } from '@/lib/utils'
 import { getSareeDisplayLabel } from '@/lib/constants'
 import { useCartStore } from '@/store/cart'
+import { useWishlistStore } from '@/store/wishlist'
 import ShareSareeButton from '@/components/ui/ShareSareeButton'
 
 interface ProductCardProps {
@@ -16,15 +17,19 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCartStore()
-  const [isWishlisted, setIsWishlisted] = useState(false)
+  const { items: wishlistItems, toggleItem: toggleWishlist } = useWishlistStore()
+  const [mounted, setMounted] = useState(false)
   const [addedToCart, setAddedToCart] = useState(false)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
+    setMounted(true)
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
   }, [])
+
+  const isWishlisted = mounted && wishlistItems.some((item) => item.productId === product.id)
 
   const images = parseJSON<string[]>(product.images, [])
   const variants = parseJSON<any[]>(product.variants, [])
@@ -80,13 +85,27 @@ export default function ProductCard({ product }: ProductCardProps) {
       <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
         <button
           type="button"
+          aria-pressed={isWishlisted}
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
-            setIsWishlisted(!isWishlisted)
+            toggleWishlist({
+              productId: product.id,
+              title: product.title,
+              slug: product.slug,
+              price: product.price,
+              mrp: product.mrp,
+              image: images[0] || '',
+              subcategory: product.subcategory,
+              category: product.category,
+            })
           }}
-          className="icon-hit-target p-2 rounded-full bg-white/85 backdrop-blur-md hover:bg-white text-stone-600 hover:text-rose-500 shadow-sm transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center"
-          aria-label={`Add ${product.title} to wishlist`}
+          className={`icon-hit-target min-w-[44px] min-h-[44px] p-2 rounded-full backdrop-blur-md shadow-sm transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center ${
+            isWishlisted
+              ? 'bg-rose-50 text-rose-600 border border-rose-200'
+              : 'bg-white/85 hover:bg-white text-stone-600 hover:text-rose-500'
+          }`}
+          aria-label={`Save ${product.title} to wishlist`}
         >
           <Heart className={`w-4 h-4 transition-colors ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
         </button>

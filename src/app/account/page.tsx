@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import ShareSareeButton from '@/components/ui/ShareSareeButton'
 import { useCartStore } from '@/store/cart'
+import { useWishlistStore } from '@/store/wishlist'
 import {
   LogOut,
   Package,
@@ -24,6 +25,8 @@ import {
   Clock,
   RefreshCw,
   XCircle,
+  Heart,
+  Trash2,
 } from 'lucide-react'
 import Link from 'next/link'
 import { formatPrice, parseJSON, getImageUrl } from '@/lib/utils'
@@ -41,8 +44,16 @@ interface PublicCoupon {
 export default function AccountPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
-  const { getSubtotal, couponCode, discount, applyCoupon, removeCoupon } = useCartStore()
+  const { addItem, getSubtotal, couponCode, discount, applyCoupon, removeCoupon } = useCartStore()
+  const { items: rawWishlistItems, toggleItem: toggleWishlist, removeItem: removeWishlistItem } = useWishlistStore()
+  const [wishlistMounted, setWishlistMounted] = useState(false)
   const [sarees, setSarees] = useState<Product[]>([])
+
+  useEffect(() => {
+    setWishlistMounted(true)
+  }, [])
+
+  const wishlistItems = wishlistMounted ? rawWishlistItems : []
   const [orders, setOrders] = useState<any[]>([])
   const [availableCoupons, setAvailableCoupons] = useState<PublicCoupon[]>([])
   const [couponInput, setCouponInput] = useState('')
@@ -221,17 +232,30 @@ export default function AccountPage() {
             </div>
 
             {/* Quick Links */}
-            <div className="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <a
                 href="#my-orders-fulfillment"
                 className="flex items-start gap-4 p-5 rounded-2xl border border-stone-200/80 hover:border-amber-300 hover:shadow-md transition-all group bg-white"
               >
                 <div className="p-3 bg-purple-50 text-purple-700 rounded-xl group-hover:scale-110 transition-transform">
-                  <Package className="w-6 h-6" />
+                  <Package className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div>
                   <h2 className="font-bold text-stone-900 mb-0.5">My Orders ({orders.length})</h2>
                   <p className="text-xs sm:text-sm text-stone-500">View live shipping status, courier &amp; tracking</p>
+                </div>
+              </a>
+
+              <a
+                href="#saved-sarees"
+                className="flex items-start gap-4 p-5 rounded-2xl border border-stone-200/80 hover:border-rose-300 hover:shadow-md transition-all group bg-white"
+              >
+                <div className="p-3 bg-rose-50 text-rose-600 rounded-xl group-hover:scale-110 transition-transform">
+                  <Heart className="w-6 h-6" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="font-bold text-stone-900 mb-0.5">Saved Sarees ({wishlistItems.length})</h2>
+                  <p className="text-xs sm:text-sm text-stone-500">Your liked weaves saved for quick checkout</p>
                 </div>
               </a>
 
@@ -240,7 +264,7 @@ export default function AccountPage() {
                 className="flex items-start gap-4 p-5 rounded-2xl border border-stone-200/80 hover:border-amber-300 hover:shadow-md transition-all group bg-white"
               >
                 <div className="p-3 bg-amber-50 text-amber-700 rounded-xl group-hover:scale-110 transition-transform">
-                  <ShoppingBag className="w-6 h-6" />
+                  <ShoppingBag className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div>
                   <h2 className="font-bold text-stone-900 mb-0.5">Browse Saree Boutique</h2>
@@ -680,6 +704,114 @@ export default function AccountPage() {
             )}
           </section>
 
+          {/* Saved & Liked Sarees Wishlist Section */}
+          <section
+            id="saved-sarees"
+            className="bg-white rounded-3xl shadow-sm border border-rose-200/60 p-5 sm:p-8"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-rose-50 text-rose-800 border border-rose-200 mb-2">
+                  <Heart className="w-3 h-3 text-rose-500 fill-rose-500" aria-hidden="true" />
+                  <span>Your Saved Wishlist</span>
+                </div>
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+                  Saved &amp; Liked Sarees ({wishlistItems.length})
+                </h2>
+              </div>
+              <Link
+                href="/sarees"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-purple-800 hover:text-purple-950"
+              >
+                <span>Explore More Sarees</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {wishlistItems.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-6 sm:p-8 text-center">
+                <Heart className="w-8 h-8 text-stone-300 mx-auto mb-2" aria-hidden="true" />
+                <p className="font-semibold text-stone-800 text-sm sm:text-base">
+                  No saved sarees yet.
+                </p>
+                <p className="text-xs sm:text-sm text-stone-500 mt-1">
+                  Tap the heart icon on any saree across the boutique or below to save it here.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {wishlistItems.map((saved) => (
+                  <article
+                    key={saved.productId}
+                    className="flex flex-col justify-between gap-3 p-4 rounded-2xl border border-stone-200/80 hover:border-rose-300 bg-stone-50/40 hover:bg-white transition-all shadow-2xs"
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <Link
+                        href={`/products/${saved.slug}`}
+                        className="w-20 h-24 rounded-xl overflow-hidden bg-white border border-stone-200/70 flex-shrink-0 p-1 flex items-center justify-center"
+                      >
+                        <img
+                          src={getImageUrl(saved.image || '')}
+                          alt={saved.title}
+                          className="w-full h-full object-contain"
+                          onError={(e) => {
+                            ;(e.currentTarget as HTMLImageElement).src =
+                              'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
+                          }}
+                        />
+                      </Link>
+                      <div className="flex-1 min-w-0">
+                        <Link href={`/products/${saved.slug}`}>
+                          <h3 className="font-serif font-semibold text-sm text-stone-900 hover:text-purple-800 line-clamp-2 leading-snug">
+                            {saved.title}
+                          </h3>
+                        </Link>
+                        <p className="text-sm font-extrabold text-stone-900 mt-1">
+                          {formatPrice(saved.price)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-2 border-t border-stone-100">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          addItem({
+                            productId: saved.productId,
+                            title: saved.title,
+                            price: saved.price,
+                            image: saved.image,
+                            quantity: 1,
+                            slug: saved.slug,
+                            category: saved.category,
+                          })
+                        }
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-stone-900 hover:bg-purple-900 text-white text-xs font-bold transition-colors"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Add to Bag</span>
+                      </button>
+                      <ShareSareeButton
+                        title={saved.title}
+                        slug={saved.slug}
+                        price={saved.price}
+                        variant="icon"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeWishlistItem(saved.productId)}
+                        aria-label={`Remove ${saved.title} from saved sarees`}
+                        className="min-w-[40px] min-h-[40px] p-2 rounded-xl border border-stone-200 bg-white hover:bg-rose-50 text-stone-500 hover:text-rose-600 flex items-center justify-center transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
           {/* Shareable Saree Collection Section inside Customer Dashboard */}
           <section className="bg-white rounded-3xl shadow-sm border border-amber-200/60 p-5 sm:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
@@ -713,6 +845,7 @@ export default function AccountPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {sarees.map((saree) => {
                   const imgs = parseJSON<string[]>(saree.images, [])
+                  const isLiked = wishlistItems.some((item) => item.productId === saree.id)
                   return (
                     <article
                       key={saree.id}
@@ -750,12 +883,38 @@ export default function AccountPage() {
                           >
                             View Saree
                           </Link>
-                          <ShareSareeButton
-                            title={saree.title}
-                            slug={saree.slug}
-                            price={saree.price}
-                            variant="pill"
-                          />
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              aria-pressed={isLiked}
+                              aria-label={`Save ${saree.title} to wishlist`}
+                              onClick={() =>
+                                toggleWishlist({
+                                  productId: saree.id,
+                                  title: saree.title,
+                                  slug: saree.slug,
+                                  price: saree.price,
+                                  mrp: saree.mrp,
+                                  image: imgs[0] || '',
+                                  subcategory: saree.subcategory,
+                                  category: saree.category,
+                                })
+                              }
+                              className={`min-w-[36px] min-h-[36px] p-1.5 rounded-full border transition-colors flex items-center justify-center ${
+                                isLiked
+                                  ? 'bg-rose-50 border-rose-200 text-rose-600'
+                                  : 'bg-white border-stone-200 text-stone-500 hover:text-rose-500 hover:border-rose-200'
+                              }`}
+                            >
+                              <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
+                            </button>
+                            <ShareSareeButton
+                              title={saree.title}
+                              slug={saree.slug}
+                              price={saree.price}
+                              variant="pill"
+                            />
+                          </div>
                         </div>
                       </div>
                     </article>
