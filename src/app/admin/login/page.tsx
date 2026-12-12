@@ -197,7 +197,7 @@ export default function AdminLoginPage() {
       return
     }
     if (newPassword.length < 6) {
-      setForgotError('Password must be at least 6 characters long.')
+      setForgotError('Password must be at least 8 characters long.')
       return
     }
     if (newPassword !== confirmPassword) {
@@ -554,7 +554,7 @@ export default function AdminLoginPage() {
                     required
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder="At least 8 characters"
                     className="w-full pl-10 pr-10 py-3 bg-stone-950/70 border border-stone-800 rounded-xl text-white text-sm"
                   />
                   <Lock className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

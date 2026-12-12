@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
 import { prisma } from './prisma'
 import { getAuthSecret } from './authSecret'
+import { unsealOtpToken, verifyOtpHash } from './otpCrypto'
 
 const authSecret = getAuthSecret()
 
@@ -31,8 +32,19 @@ function isOwnerIdentifier(raw: string): boolean {
 // In-memory brute-force defense (Locks account identifier for 15 minutes after 5 consecutive failures)
 const failedLoginAttempts = new Map<string, { count: number; lockUntil: number }>()
 
+function normalizeLockKey(identifier: string): string {
+  const trimmed = identifier.toLowerCase().trim()
+  if (!trimmed.includes('@')) {
+    const digits = trimmed.replace(/[^0-9]/g, '')
+    if (digits.length >= 10) {
+      return `phone:${digits.slice(-10)}`
+    }
+  }
+  return trimmed
+}
+
 function checkLoginAttempt(identifier: string): { allowed: boolean; remainingMinutes?: number } {
-  const key = identifier.toLowerCase().trim()
+  const key = normalizeLockKey(identifier)
   const record = failedLoginAttempts.get(key)
   const now = Date.now()
 
@@ -49,7 +61,7 @@ function checkLoginAttempt(identifier: string): { allowed: boolean; remainingMin
 }
 
 function recordFailedLogin(identifier: string): void {
-  const key = identifier.toLowerCase().trim()
+  const key = normalizeLockKey(identifier)
   const record = failedLoginAttempts.get(key) || { count: 0, lockUntil: 0 }
   record.count += 1
 
@@ -62,7 +74,7 @@ function recordFailedLogin(identifier: string): void {
 }
 
 function recordSuccessfulLogin(identifier: string): void {
-  const key = identifier.toLowerCase().trim()
+  const key = normalizeLockKey(identifier)
   failedLoginAttempts.delete(key)
 }
 
@@ -86,23 +98,9 @@ const providers: any[] = [
           throw new Error('Please enter a valid 6-digit OTP code.')
         }
 
-        const dotIdx = otpToken.indexOf('.')
-        if (dotIdx === -1) throw new Error('Invalid OTP session token.')
-        const payloadB64 = otpToken.slice(0, dotIdx)
-        const sig = otpToken.slice(dotIdx + 1)
-
-        const expectedSig = crypto.createHmac('sha256', authSecret).update(payloadB64).digest('hex')
-        const sigBuf = Buffer.from(sig)
-        const expBuf = Buffer.from(expectedSig)
-        if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-          throw new Error('Invalid OTP session signature.')
-        }
-
-        let parsed: { id: string; uid?: string | null; oh: string; exp: number; jti: string }
-        try {
-          parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'))
-        } catch {
-          throw new Error('Malformed OTP session.')
+        const parsed = unsealOtpToken<{ id: string; uid?: string | null; oh: string; exp: number; jti: string }>(otpToken)
+        if (!parsed || !parsed.id || !parsed.oh || !parsed.jti) {
+          throw new Error('Invalid or tampered OTP session token.')
         }
 
         if (!parsed.exp || Date.now() > parsed.exp) {
@@ -117,7 +115,7 @@ const providers: any[] = [
           throw new Error(`Too many failed attempts. Try again in ${lockCheckOtp.remainingMinutes} minutes.`)
         }
 
-        const otpMatch = await bcrypt.compare(cleanOtp, parsed.oh)
+        const otpMatch = verifyOtpHash(cleanOtp, parsed.jti, parsed.oh)
         if (!otpMatch) {
           recordFailedLogin(parsed.id)
           throw new Error('Incorrect 6-digit OTP code. Please check and try again.')
@@ -190,7 +188,14 @@ const providers: any[] = [
           ? otpUser.phone
           : otpUser.email
 
-        return { id: otpUser.id, email: resolvedOtpEmail, name: otpUser.name, role: otpUser.role, phone: otpUser.phone }
+        return {
+          id: otpUser.id,
+          email: resolvedOtpEmail,
+          name: otpUser.name,
+          role: otpUser.role,
+          phone: otpUser.phone,
+          authVerified: true,
+        }
       }
 
       if (!credentials?.email || !credentials?.password) return null
@@ -201,11 +206,13 @@ const providers: any[] = [
       const phone10 = cleanPhone ? cleanPhone.slice(-10) : ''
       const isOwner = isOwnerIdentifier(rawInput)
 
-      // Brute-force protection check
+      // Brute-force protection check (normalized across phone/email/owner aliases)
       const lockCheck = checkLoginAttempt(rawInput)
-      if (!lockCheck.allowed) {
+      const ownerLockCheck = isOwner ? checkLoginAttempt('__owner_global__') : { allowed: true }
+      if (!lockCheck.allowed || !ownerLockCheck.allowed) {
+        const mins = lockCheck.remainingMinutes || ownerLockCheck.remainingMinutes || 15
         console.warn(`[Security Alert] Rejected login for locked account: "${rawInput}"`)
-        throw new Error(`Account temporarily locked due to multiple failed login attempts. Please try again in ${lockCheck.remainingMinutes} minutes.`)
+        throw new Error(`Account temporarily locked due to multiple failed login attempts. Please try again in ${mins} minutes.`)
       }
 
       // 1. Prioritize exact match on entered identifier before falling back to shared owner records
@@ -252,7 +259,16 @@ const providers: any[] = [
       // Do not auto-provision accounts on password login (prevents duplicate accounts on typos)
       if (!user) {
         recordFailedLogin(rawInput)
+        if (isOwner) recordFailedLogin('__owner_global__')
         return null
+      }
+
+      // Check resolved user lockouts (blocks switching aliases after lockout)
+      const userEmailLock = user.email ? checkLoginAttempt(user.email) : { allowed: true }
+      const userPhoneLock = user.phone ? checkLoginAttempt(user.phone) : { allowed: true }
+      if (!userEmailLock.allowed || !userPhoneLock.allowed) {
+        const mins = userEmailLock.remainingMinutes || userPhoneLock.remainingMinutes || 15
+        throw new Error(`Account temporarily locked due to multiple failed login attempts. Please try again in ${mins} minutes.`)
       }
 
       // 2. Strict password verification
@@ -284,12 +300,16 @@ const providers: any[] = [
         console.warn(`[Auth] Failed authentication attempt for user: "${user.email}"`)
         recordFailedLogin(rawInput)
         if (user.email) recordFailedLogin(user.email)
+        if (user.phone) recordFailedLogin(user.phone)
+        if (isOwner || isUserOwner) recordFailedLogin('__owner_global__')
         return null
       }
 
       // Successful authentication: preserve the original login email when authenticating via owner fallback
       recordSuccessfulLogin(rawInput)
       if (user.email) recordSuccessfulLogin(user.email)
+      if (user.phone) recordSuccessfulLogin(user.phone)
+      if (isOwner || isUserOwner) recordSuccessfulLogin('__owner_global__')
 
       const resolvedEmail = isEnteredEmail
         ? lowerInput
@@ -297,7 +317,14 @@ const providers: any[] = [
         ? user.phone || phone10
         : user.email
 
-      return { id: user.id, email: resolvedEmail, name: user.name, role: user.role, phone: user.phone }
+      return {
+        id: user.id,
+        email: resolvedEmail,
+        name: user.name,
+        role: user.role,
+        phone: user.phone,
+        authVerified: false,
+      }
     },
   }),
 ]
@@ -337,10 +364,12 @@ export const authOptions: NextAuthOptions = {
           user.id = newUser.id;
           (user as any).role = isOwner ? 'admin' : 'customer';
           (user as any).phone = newUser.phone || null;
+          (user as any).authVerified = true;
         } else {
           user.id = existingUser.id;
           (user as any).role = isOwner ? 'admin' : existingUser.role;
           (user as any).phone = existingUser.phone || null;
+          (user as any).authVerified = true;
         }
       } else if (isOwner) {
         (user as any).role = 'admin';
@@ -352,6 +381,7 @@ export const authOptions: NextAuthOptions = {
         token.role = (user as any).role
         token.id = user.id
         token.phone = (user as any).phone || null
+        token.authVerified = Boolean((user as any).authVerified)
       }
       if (token.email) {
         const lower = (token.email as string).toLowerCase()
@@ -366,6 +396,7 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).role = token.role
         ;(session.user as any).id = token.id
         ;(session.user as any).phone = token.phone || null
+        ;(session.user as any).authVerified = Boolean(token.authVerified)
       }
       return session
     },

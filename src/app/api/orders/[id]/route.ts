@@ -38,6 +38,19 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     return NextResponse.json({ error: 'Forbidden: Access denied to this order' }, { status: 403 })
   }
 
+  // Prevent unverified password registrations from claiming pre-signup guest orders
+  if (!isAdmin && !(session.user as any)?.authVerified) {
+    const dbUser = await prisma.user.findFirst({
+      where: (session.user as any)?.id
+        ? { id: (session.user as any).id }
+        : { email: { equals: sessionEmail, mode: 'insensitive' } },
+      select: { createdAt: true },
+    })
+    if (!dbUser?.createdAt || order.createdAt < dbUser.createdAt) {
+      return NextResponse.json({ error: 'Forbidden: Access denied to this order' }, { status: 403 })
+    }
+  }
+
   return NextResponse.json(
     { order },
     { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }

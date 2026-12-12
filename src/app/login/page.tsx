@@ -489,8 +489,8 @@ function LoginFormContent() {
       return
     }
 
-    if (newPassword.length < 6) {
-      setForgotError('Password must be at least 6 characters long.')
+    if (newPassword.length < 8) {
+      setForgotError('Password must be at least 8 characters long.')
       return
     }
 
@@ -1372,7 +1372,7 @@ function LoginFormContent() {
                             value={newPassword}
                             onChange={e => setNewPassword(e.target.value)}
                             autoComplete="new-password"
-                            placeholder="At least 6 characters"
+                            placeholder="At least 8 characters"
                             className="w-full pl-10 pr-12 py-3 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/10 rounded-xl text-white placeholder-gray-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 focus:border-fuchsia-500 transition-all duration-200 cursor-text"
                           />
                           <Lock className="w-4 h-4 text-gray-400 group-focus-within:text-fuchsia-400 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors pointer-events-none" />

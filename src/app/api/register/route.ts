@@ -25,7 +25,7 @@ function checkRegisterRateLimit(ip: string): boolean {
 
 export async function POST(req: NextRequest) {
   try {
-    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    const clientIp = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
     if (!checkRegisterRateLimit(clientIp)) {
       return NextResponse.json(
         { error: 'Too many registration attempts. Please try again later.' },
@@ -45,8 +45,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Please enter a valid full name' }, { status: 400 })
     }
 
-    if (password.length < 6 || password.length > 128) {
-      return NextResponse.json({ error: 'Password must be between 6 and 128 characters long' }, { status: 400 })
+    if (password.length < 8 || password.length > 128) {
+      return NextResponse.json({ error: 'Password must be between 8 and 128 characters long' }, { status: 400 })
     }
 
     const cleanIdentifier = email.trim()
@@ -114,6 +114,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, user: { id: user.id, email: user.email, name: user.name } })
   } catch (error: any) {
     console.error('Registration error:', error)
-    return NextResponse.json({ error: error?.message || 'Failed to create account' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to create account' }, { status: 500 })
   }
 }

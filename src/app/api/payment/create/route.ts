@@ -4,7 +4,8 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST(req: NextRequest) {
   try {
-    const { orderId } = await req.json()
+    const body = await req.json().catch(() => null)
+    const orderId = body?.orderId
 
     if (!orderId) {
       return NextResponse.json({ error: 'Order ID is required' }, { status: 400 })
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error('Payment Order Creation Error:', error)
     return NextResponse.json({ 
-      error: error?.message || 'Failed to create payment order securely' 
+      error: 'Failed to create payment order securely' 
     }, { status: 500 })
   }
 }

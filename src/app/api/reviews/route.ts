@@ -71,7 +71,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Product not found.' }, { status: 404 })
     }
 
-    const reviewerName = session.user.name || session.user.email?.split('@')[0] || 'Verified Customer'
+    const rawName = session.user.name || session.user.email?.split('@')[0] || 'Customer'
+    const reviewerName = sanitizePlainText(rawName).slice(0, 80).trim() || 'Customer'
+
+    const sessionEmail = (session.user.email || '').trim()
+    const sessionPhone = String((session.user as any)?.phone || '').replace(/[^0-9]/g, '').slice(-10)
+    const purchaseOr: any[] = []
+    if (sessionEmail && !sessionEmail.endsWith('@drstraders.local')) {
+      purchaseOr.push({ customerEmail: { equals: sessionEmail, mode: 'insensitive' } })
+    }
+    if (sessionPhone.length === 10) {
+      purchaseOr.push(
+        { customerPhone: sessionPhone },
+        { customerPhone: `+91${sessionPhone}` }
+      )
+    }
+    const purchasedOrder = purchaseOr.length > 0
+      ? await prisma.order.findFirst({
+          where: {
+            OR: purchaseOr,
+            items: { some: { productId } },
+          },
+          select: { id: true },
+        })
+      : null
 
     // Create review
     const review = await prisma.review.create({
@@ -80,7 +103,7 @@ export async function POST(req: NextRequest) {
         name: reviewerName,
         rating: numRating,
         comment: cleanComment,
-        verified: true,
+        verified: Boolean(purchasedOrder),
       }
     })
 

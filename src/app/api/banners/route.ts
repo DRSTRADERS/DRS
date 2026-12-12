@@ -27,14 +27,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
     }
 
-    const data = await req.json()
+    const data = await req.json().catch(() => null)
+    if (!data || typeof data !== 'object') {
+      return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
+    }
+    const rawLink = typeof data.link === 'string' ? data.link.trim() : ''
+    const safeLink = /^https?:\/\/|^\/(?!\/)/i.test(rawLink) ? rawLink : ''
+
     const banner = await prisma.banner.create({
       data: {
         type: data.type || 'hero',
         title: data.title || '',
         subtitle: data.subtitle || '',
         image: data.image || '',
-        link: data.link || '',
+        link: safeLink,
         ctaText: data.ctaText || '',
         order: data.order || 0,
         isActive: data.isActive !== undefined ? data.isActive : true,

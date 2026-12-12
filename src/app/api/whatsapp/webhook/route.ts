@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 })
     }
-    console.log('[WhatsApp Webhook] Event received:', JSON.stringify(body, null, 2))
+    console.log('[WhatsApp Webhook] Signed event received')
 
     const entry = body?.entry?.[0]
     const changes = entry?.changes?.[0]

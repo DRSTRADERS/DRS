@@ -6,13 +6,72 @@ import { verifyAdmin } from '@/lib/adminAuth'
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
+const ALLOWED_SETTINGS_KEYS = new Set([
+  'phone',
+  'email',
+  'instagram',
+  'youtube',
+  'gst_number',
+  'shipping_standard_days',
+  'shipping_express_days',
+  'shipping_standard_fee',
+  'shipping_express_fee',
+  'shipping_free_above',
+  'cod_enabled',
+  'razorpay_mode',
+  'razorpay_key_id',
+  'razorpay_key_secret',
+  'whatsapp_notifications_enabled',
+  'whatsapp_owner_number',
+  'whatsapp_phone_number_id',
+  'whatsapp_access_token',
+  'sms_notifications_enabled',
+  'fast2sms_api_key',
+  'twilio_account_sid',
+  'twilio_auth_token',
+  'twilio_phone_number',
+  'email_notifications_enabled',
+  'owner_email',
+  'gmail_user',
+  'gmail_app_password',
+  'smtp_host',
+  'smtp_port',
+  'smtp_user',
+  'smtp_pass',
+  'smtp_from',
+  'google_client_id',
+  'google_client_secret',
+  'google_site_verification',
+  'ga_measurement_id',
+  'google_analytics_id',
+  'facebook_pixel_id',
+  'notifications_simulation_mode',
+])
+
+const SECRET_SETTINGS_KEYS = new Set([
+  'whatsapp_access_token',
+  'fast2sms_api_key',
+  'twilio_auth_token',
+  'gmail_app_password',
+  'smtp_pass',
+  'google_client_secret',
+  'razorpay_key_secret',
+])
+
+const MASK_PLACEHOLDER = '••••••••'
+
 export async function GET(req: NextRequest) {
   if (!(await verifyAdmin(req))) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 
   const settings = await prisma.siteSettings.findMany()
-  const map = Object.fromEntries(settings.map((s) => [s.key, s.value]))
+  const map = Object.fromEntries(
+    settings.map((s) => [
+      s.key,
+      SECRET_SETTINGS_KEYS.has(s.key) && s.value ? MASK_PLACEHOLDER : s.value,
+    ])
+  )
   const envStatus = {
     emailConfigured: Boolean(
       (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) ||
@@ -48,8 +107,11 @@ export async function POST(req: NextRequest) {
   const updates = Object.entries(body)
 
   for (const [key, rawValue] of updates) {
-    if (!key || typeof key !== 'string' || key.length > 100) continue
+    if (!key || typeof key !== 'string' || !ALLOWED_SETTINGS_KEYS.has(key)) continue
     const value = rawValue === null || rawValue === undefined ? '' : String(rawValue)
+    if (SECRET_SETTINGS_KEYS.has(key) && value.trim() === MASK_PLACEHOLDER) {
+      continue
+    }
 
     if ((key === 'ga_measurement_id' || key === 'google_analytics_id') && value.trim()) {
       if (!/^[A-Za-z0-9_-]+$/.test(value.trim())) {

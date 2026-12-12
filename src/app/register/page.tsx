@@ -289,7 +289,7 @@ export default function RegisterPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       autoComplete="new-password"
-                      placeholder="Minimum 6 characters"
+                      placeholder="Minimum 8 characters"
                       className="w-full pl-10 pr-12 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-400 text-white placeholder-stone-500 text-base sm:text-sm font-medium transition-all"
                     />
                     <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

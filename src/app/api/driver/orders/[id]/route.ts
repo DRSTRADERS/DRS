@@ -5,6 +5,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { isOwnerEmail } from '@/lib/adminAuth'
 import { verifyDriverToken } from '@/lib/driverAuth'
+import { sanitizePlainText } from '@/lib/sanitize'
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -32,6 +33,17 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     const order = await prisma.order.findUnique({ where: { id: params.id } })
     if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 })
 
+    if (!isAdmin && (order.status === 'cancelled' || order.status === 'delivered')) {
+      return NextResponse.json(
+        { error: `Order is already marked as ${order.status} and cannot be modified by driver` },
+        { status: 400 }
+      )
+    }
+
+    const cleanNote = typeof note === 'string'
+      ? sanitizePlainText(note).slice(0, 300).trim()
+      : ''
+
     // Update status
     await prisma.order.update({
       where: { id: params.id },
@@ -40,7 +52,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
     // Log history
     await prisma.orderStatusHistory.create({
-      data: { orderId: params.id, status, note: note || `Driver updated status to ${status}` },
+      data: { orderId: params.id, status, note: cleanNote || `Driver updated status to ${status}` },
     })
 
     // Try to send WhatsApp notification if enabled

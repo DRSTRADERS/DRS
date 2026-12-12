@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { parseJSON } from '@/lib/utils'
 import { getDriverToken } from '@/lib/driverAuth'
 import { resolvePlaceOfSupply, resolveHsnAndRate, formatInvoiceNo } from '@/lib/gst'
+import LocalQRCode from '@/components/admin/LocalQRCode'
 
 function formatVariantLabel(raw?: string | null): string {
   if (!raw) return ''
@@ -26,14 +27,7 @@ function RealBarcode({ data, height = 40 }: { data: string, height?: number }) {
 }
 
 function RealQRCode({ data }: { data: string }) {
-  return (
-    <img 
-      src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(data)}`} 
-      alt="QR Code" 
-      width={100} 
-      height={100} 
-    />
-  )
+  return <LocalQRCode data={data} size={100} />
 }
 
 export default async function PrintLabelPage({ params, searchParams }: { params: { id: string }, searchParams: Record<string, string> }) {

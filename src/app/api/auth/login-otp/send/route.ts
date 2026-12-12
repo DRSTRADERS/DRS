@@ -4,11 +4,8 @@ import { sendOtpEmail } from '@/lib/email'
 import { sendOtpSms } from '@/lib/sms'
 import { sendWhatsAppText } from '@/lib/whatsapp'
 import { OWNER_EMAILS } from '@/lib/auth'
+import { sealOtpToken, hashOtpWithSalt } from '@/lib/otpCrypto'
 import crypto from 'crypto'
-import bcrypt from 'bcryptjs'
-import { getAuthSecret } from '@/lib/authSecret'
-
-const authSecret = getAuthSecret()
 
 const loginOtpRateLimitMap = new Map<string, { count: number; firstAttempt: number }>()
 
@@ -52,8 +49,9 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-    if (!checkRateLimit(`ip:${clientIp}`) || !checkRateLimit(`id:${cleanIdentifier}`)) {
+    const clientIp = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    const rateIdentifierKey = isPhone && phone10 ? phone10 : cleanIdentifier
+    if (!checkRateLimit(`ip:${clientIp}`) || !checkRateLimit(`id:${rateIdentifierKey}`)) {
       return NextResponse.json(
         { error: 'Too many OTP requests. Please wait 10 minutes before trying again.' },
         { status: 429 }
@@ -96,20 +94,17 @@ export async function POST(req: NextRequest) {
     }
 
     const otp = crypto.randomInt(100000, 1000000).toString()
-    const otpHash = await bcrypt.hash(otp, 8)
     const expiresAt = Date.now() + 10 * 60 * 1000
     const jti = crypto.randomBytes(12).toString('hex')
+    const otpHash = hashOtpWithSalt(otp, jti)
 
-    const payloadJson = JSON.stringify({
+    const otpToken = sealOtpToken({
       id: rawIdentifier,
       uid: existingUser?.id || null,
       oh: otpHash,
       exp: expiresAt,
       jti,
     })
-    const payloadB64 = Buffer.from(payloadJson, 'utf8').toString('base64url')
-    const signature = crypto.createHmac('sha256', authSecret).update(payloadB64).digest('hex')
-    const otpToken = `${payloadB64}.${signature}`
 
     const targetEmail = isEmail
       ? cleanIdentifier

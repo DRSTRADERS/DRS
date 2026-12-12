@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    if (!name || !phone || !message) {
+    if (!name || !phone || !message || typeof name !== 'string' || typeof phone !== 'string' || typeof message !== 'string') {
       return NextResponse.json(
         { success: false, error: 'Please provide your name, phone number, and message' },
         { status: 400 }

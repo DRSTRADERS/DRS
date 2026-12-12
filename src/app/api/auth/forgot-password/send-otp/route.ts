@@ -4,11 +4,8 @@ import { sendOtpEmail } from '@/lib/email'
 import { sendOtpSms } from '@/lib/sms'
 import { sendWhatsAppText } from '@/lib/whatsapp'
 import { OWNER_EMAILS } from '@/lib/auth'
+import { sealOtpToken, hashOtpWithSalt } from '@/lib/otpCrypto'
 import crypto from 'crypto'
-import bcrypt from 'bcryptjs'
-import { getAuthSecret } from '@/lib/authSecret'
-
-const authSecret = getAuthSecret()
 
 const otpRateLimitMap = new Map<string, { count: number; firstAttempt: number }>()
 
@@ -52,16 +49,17 @@ export async function POST(req: NextRequest) {
     const cleanIdentifier = rawIdentifier.toLowerCase()
     const cleanPhone = cleanIdentifier.replace(/[^0-9]/g, '')
     const phone10 = cleanPhone.length >= 10 ? cleanPhone.slice(-10) : cleanPhone
-    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    const clientIp = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
 
-    if (!checkRateLimit(`ip:${clientIp}`) || !checkRateLimit(`id:${cleanIdentifier}`)) {
+    const isEmail = cleanIdentifier.includes('@')
+    const rateIdentifierKey = !isEmail && phone10.length >= 10 ? phone10 : cleanIdentifier
+    if (!checkRateLimit(`ip:${clientIp}`) || !checkRateLimit(`id:${rateIdentifierKey}`)) {
       return NextResponse.json(
         { error: 'Too many OTP requests. Please wait 10 minutes before trying again.' },
         { status: 429 }
       )
     }
 
-    const isEmail = cleanIdentifier.includes('@')
     const isOwner = isOwnerInput(rawIdentifier, cleanPhone)
 
     const searchCriteria: any[] = [
@@ -107,22 +105,21 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Generate cryptographically secure 6-digit OTP
+    // Generate cryptographically secure 6-digit OTP & seal inside AES-256-GCM envelope
     const otp = crypto.randomInt(100000, 1000000).toString()
-    const otpHash = await bcrypt.hash(otp, 8)
+    const jti = crypto.randomBytes(12).toString('hex')
+    const otpHash = hashOtpWithSalt(otp, jti)
     const expiresAt = Date.now() + 10 * 60 * 1000 // 10 minutes
     // Password fingerprint ensures one-time use (token becomes invalid immediately after password changes)
     const pwdFp = crypto.createHash('sha256').update(user.password).digest('hex').slice(0, 16)
 
-    const payloadJson = JSON.stringify({
+    const resetToken = sealOtpToken({
       uid: user.id,
+      jti,
       oh: otpHash,
       exp: expiresAt,
       fp: pwdFp,
     })
-    const payloadB64 = Buffer.from(payloadJson, 'utf8').toString('base64url')
-    const signature = crypto.createHmac('sha256', authSecret).update(payloadB64).digest('hex')
-    const resetToken = `${payloadB64}.${signature}`
 
     // Mask identifier for user display
     let masked = ''

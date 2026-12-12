@@ -108,12 +108,14 @@ export async function GET(req: NextRequest) {
         customerName: canViewDetails ? order.customerName : undefined,
         customerPhone: canViewDetails ? order.customerPhone.replace(/.(?=.{4})/g, '*') : undefined,
         status: order.status,
-        courierName: order.courierName,
-        trackingNumber: order.trackingNumber,
+        courierName: canViewDetails ? order.courierName : undefined,
+        trackingNumber: canViewDetails ? order.trackingNumber : undefined,
         total: canViewDetails ? order.total : undefined,
         paymentMode: canViewDetails ? order.paymentMode : undefined,
         createdAt: order.createdAt,
-        statusHistory: order.statusHistory,
+        statusHistory: canViewDetails
+          ? order.statusHistory
+          : order.statusHistory.map((h) => ({ status: h.status, createdAt: h.createdAt })),
         items: canViewDetails
           ? order.items.map((i) => ({
               title: i.title,

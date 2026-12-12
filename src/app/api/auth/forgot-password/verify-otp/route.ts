@@ -2,9 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
-import { getAuthSecret } from '@/lib/authSecret'
-
-const authSecret = getAuthSecret()
+import { unsealOtpToken, verifyOtpHash } from '@/lib/otpCrypto'
 
 const failedOtpAttemptsMap = new Map<string, { count: number; updatedAt: number }>()
 
@@ -43,35 +41,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Please enter a valid 6-digit numeric OTP code.' }, { status: 400 })
     }
 
-    if (newPassword.length < 6 || newPassword.length > 128) {
-      return NextResponse.json({ error: 'New password must be between 6 and 128 characters long' }, { status: 400 })
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      return NextResponse.json({ error: 'New password must be between 8 and 128 characters long' }, { status: 400 })
     }
 
-    const dotIndex = resetToken.indexOf('.')
-    if (dotIndex === -1) {
-      return NextResponse.json({ error: 'Invalid or malformed reset token' }, { status: 400 })
+    const parsed = unsealOtpToken<{ uid: string; jti: string; oh: string; exp: number; fp: string }>(resetToken)
+    if (!parsed) {
+      return NextResponse.json({ error: 'Invalid, tampered, or expired reset token' }, { status: 403 })
     }
 
-    const payloadB64 = resetToken.slice(0, dotIndex)
-    const signature = resetToken.slice(dotIndex + 1)
-
-    // Verify HMAC SHA256 signature with constant-time comparison
-    const expectedSignature = crypto.createHmac('sha256', authSecret).update(payloadB64).digest('hex')
-    const sigBuf = Buffer.from(signature)
-    const expBuf = Buffer.from(expectedSignature)
-    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-      return NextResponse.json({ error: 'Invalid signature or tampered session' }, { status: 403 })
-    }
-
-    let parsed: { uid: string; oh: string; exp: number; fp: string }
-    try {
-      parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'))
-    } catch {
-      return NextResponse.json({ error: 'Invalid reset token payload' }, { status: 400 })
-    }
-
-    const { uid: userId, oh: otpHash, exp: expiresAt, fp: pwdFp } = parsed
-    if (!userId || !otpHash || !expiresAt || !pwdFp) {
+    const { uid: userId, jti, oh: otpHash, exp: expiresAt, fp: pwdFp } = parsed
+    if (!userId || !jti || !otpHash || !expiresAt || !pwdFp) {
       return NextResponse.json({ error: 'Incomplete reset token' }, { status: 400 })
     }
 
@@ -79,7 +59,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'OTP has expired. Please request a new code.' }, { status: 400 })
     }
 
-    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    const clientIp = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
     if (getFailedCount(`uid:${userId}`) >= 5 || getFailedCount(`ip:${clientIp}`) >= 15) {
       return NextResponse.json(
         { error: 'Maximum verification attempts exceeded. Please request a new OTP code.' },
@@ -101,8 +81,8 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Verify OTP against hashed OTP
-    const isOtpValid = await bcrypt.compare(cleanOtp, otpHash)
+    // Verify OTP against constant-time HMAC hash inside authenticated token
+    const isOtpValid = verifyOtpHash(cleanOtp, jti, otpHash)
     if (!isOtpValid) {
       recordFailedAttempt(`uid:${userId}`)
       recordFailedAttempt(`ip:${clientIp}`)
@@ -126,6 +106,6 @@ export async function POST(req: NextRequest) {
     })
   } catch (error: any) {
     console.error('verify-otp error:', error)
-    return NextResponse.json({ error: error.message || 'Failed to verify OTP' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to verify OTP' }, { status: 500 })
   }
 }

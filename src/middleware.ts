@@ -11,13 +11,39 @@ const BLOCKED_PROBE_PATTERNS = [
   /\/(cgi-bin|actuator|config\.json|\.local)/i,
 ]
 
-// Trusted origins for state-changing cross-origin requests
-const TRUSTED_ORIGIN_PATTERNS = [
-  /^https?:\/\/(www\.)?drstraders\.in$/i,
-  /^https?:\/\/localhost(:\d+)?$/i,
-  /^https?:\/\/127\.0\.0\.1(:\d+)?$/i,
-  /^https?:\/\/.*\.vercel\.app$/i,
-]
+// Build exact trusted origin allowlist (never trust arbitrary *.vercel.app apps)
+const TRUSTED_EXACT_HOSTS = new Set<string>([
+  'drstraders.in',
+  'www.drstraders.in',
+])
+if (process.env.VERCEL_URL) {
+  TRUSTED_EXACT_HOSTS.add(process.env.VERCEL_URL.toLowerCase())
+}
+if (process.env.NEXT_PUBLIC_APP_URL) {
+  try {
+    TRUSTED_EXACT_HOSTS.add(new URL(process.env.NEXT_PUBLIC_APP_URL).host.toLowerCase())
+  } catch {}
+}
+
+function isTrustedOriginUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl)
+    const host = parsed.host.toLowerCase()
+    if (parsed.protocol === 'https:' && TRUSTED_EXACT_HOSTS.has(host)) {
+      return true
+    }
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      /^https?:$/.test(parsed.protocol) &&
+      /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)
+    ) {
+      return true
+    }
+    return false
+  } catch {
+    return false
+  }
+}
 
 export default withAuth(
   function middleware(req) {
@@ -41,12 +67,15 @@ export default withAuth(
 
       if (!isExempt) {
         const origin = req.headers.get('origin')
+        const referer = req.headers.get('referer')
         if (origin) {
-          const isTrusted = TRUSTED_ORIGIN_PATTERNS.some(p => p.test(origin))
-          if (!isTrusted) {
+          if (!isTrustedOriginUrl(origin)) {
             console.warn(`[CSRF Alert] Blocked state-changing request from untrusted origin: ${origin} to ${pathname}`)
             return NextResponse.json({ error: 'Forbidden: Invalid request origin' }, { status: 403 })
           }
+        } else if (referer && !isTrustedOriginUrl(referer)) {
+          console.warn(`[CSRF Alert] Blocked state-changing request from untrusted referer: ${referer} to ${pathname}`)
+          return NextResponse.json({ error: 'Forbidden: Invalid request referer' }, { status: 403 })
         }
       }
     }

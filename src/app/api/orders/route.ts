@@ -48,12 +48,13 @@ export async function GET(req: NextRequest) {
   if (!isAdmin) {
     const userId = (session.user as any)?.id as string | undefined
     const sessionEmail = (session.user?.email || '').trim()
+    const isAuthVerified = Boolean((session.user as any)?.authVerified)
     const dbUser = userId || sessionEmail
       ? await prisma.user.findFirst({
           where: userId
             ? { id: userId }
             : { email: { equals: sessionEmail, mode: 'insensitive' } },
-          select: { email: true, phone: true },
+          select: { email: true, phone: true, createdAt: true },
         })
       : null
 
@@ -92,6 +93,14 @@ export async function GET(req: NextRequest) {
     })
 
     where.OR = orClauses.length > 0 ? orClauses : [{ customerEmail: '___none___' }]
+    // Unverified password registrations cannot claim pre-signup guest order history
+    if (!isAuthVerified) {
+      if (dbUser?.createdAt) {
+        where.createdAt = { gte: dbUser.createdAt }
+      } else {
+        where.OR = [{ customerEmail: '___none___' }]
+      }
+    }
   }
 
   if (status) where.status = status
@@ -115,7 +124,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
+    }
     
     if (!body.items || !Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json({ error: 'Order must contain at least one item' }, { status: 400 })
@@ -212,6 +224,9 @@ export async function POST(req: NextRequest) {
     }> = []
 
     for (const clientItem of body.items) {
+      if (!clientItem || typeof clientItem.productId !== 'string' || !clientItem.productId.trim()) {
+        return NextResponse.json({ error: 'Invalid product item in order' }, { status: 400 })
+      }
       const dbProduct = await prisma.product.findUnique({
         where: { id: clientItem.productId }
       })
