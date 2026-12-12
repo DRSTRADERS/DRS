@@ -23,6 +23,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Order has already been paid' }, { status: 400 })
     }
 
+    if (order.status === 'cancelled') {
+      return NextResponse.json({ error: 'Cannot pay for a cancelled order' }, { status: 400 })
+    }
+
+    if (order.paymentMode !== 'razorpay') {
+      return NextResponse.json({ error: 'Online payment is not enabled for this order mode' }, { status: 400 })
+    }
+
     if (!isRazorpayConfigured()) {
       return NextResponse.json({ 
         error: 'Online payment gateway is being updated. Please select Cash on Delivery (COD) or reach out via WhatsApp (+91 6374966736).' 

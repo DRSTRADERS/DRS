@@ -2,6 +2,18 @@ import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import { parseJSON } from '@/lib/utils'
 import { getDriverToken } from '@/lib/driverAuth'
+import { resolvePlaceOfSupply, resolveHsnAndRate, formatInvoiceNo } from '@/lib/gst'
+
+function formatVariantLabel(raw?: string | null): string {
+  if (!raw) return ''
+  try {
+    const parsed = JSON.parse(raw)
+    if (parsed && typeof parsed === 'object') {
+      return parsed.label || [parsed.color, parsed.packSize, parsed.weight].filter(Boolean).join(' · ') || ''
+    }
+  } catch {}
+  return raw
+}
 
 function RealBarcode({ data, height = 40 }: { data: string, height?: number }) {
   return (
@@ -28,7 +40,13 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
   const [order, gstSetting] = await Promise.all([
     prisma.order.findUnique({
       where: { id: params.id },
-      include: { items: true },
+      include: {
+        items: {
+          include: {
+            product: { select: { category: true, subcategory: true, specs: true } },
+          },
+        },
+      },
     }),
     prisma.siteSettings.findUnique({
       where: { key: 'gst_number' },
@@ -38,20 +56,25 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
   if (!order) notFound()
 
   const sellerGstin = gstSetting?.value || '33HVZPM3036F1Z7'
+  const sellerStateCode = sellerGstin.slice(0, 2)
   const sellerPan = sellerGstin.length >= 12 ? sellerGstin.slice(2, 12) : 'HVZPM3036F'
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in').replace(/\/$/, '')
   const driverToken = getDriverToken(order.id)
   const driverPortalUrl = `${appUrl}/driver/orders/${order.id}?token=${driverToken}`
 
   const addr = parseJSON<Record<string, string>>(order.shippingAddr as string, {})
-  const stateCodeStr = (addr.state || 'TN').trim().substring(0, 2).toUpperCase()
-  const sender = searchParams.sender || 'DRS TRADERS, 8/166, Unnamed Road,, Salem, Tamil Nadu,\n636306, Puduppalayam , mariyamman temple, , mariyamman temple,\nEDAPPADI - 636306'
+  const pos = resolvePlaceOfSupply(addr.state, addr.pincode)
+  const isIntraState = pos.code === sellerStateCode
+  const stateCodeStr = pos.posLabel
+  const sender = searchParams.sender || 'DRS TRADERS, 8/166, Unnamed Road, Salem, Tamil Nadu - 636306, Edappadi'
+  const hbdDate = new Date(order.createdAt)
+  const cpdDate = new Date(hbdDate.getTime() + 7 * 24 * 60 * 60 * 1000)
+  const formatDayMonth = (d: Date) =>
+    `${String(d.getDate()).padStart(2, '0')} - ${String(d.getMonth() + 1).padStart(2, '0')}`
   const dateStr = order.createdAt.toISOString().split('T')[0]
-  
-  // Calculate basic tax info for invoice (assuming 5% GST for textiles)
-  const gstRate = 5
-  const taxableValue = (order.total / (1 + (gstRate/100))).toFixed(2)
-  const igstAmount = (order.total - parseFloat(taxableValue)).toFixed(2)
+  const invoiceNo = formatInvoiceNo(order.id, order.orderNumber)
+  const grossSubtotal = order.items.reduce((acc, it) => acc + it.total, 0)
+  const totalDiscount = Number(order.discount || 0)
 
   return (
     <div className="w-full max-w-[210mm] mx-auto bg-white text-black text-[11px] print:p-0 print:m-0" style={{ fontFamily: 'Arial, Helvetica, sans-serif', lineHeight: '1.4' }}>
@@ -91,8 +114,8 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
                 </a>
               </div>
               <div className="flex justify-between font-bold text-[10px]">
-                <span>HBD: {dateStr.split('-')[2]} - {dateStr.split('-')[1]}</span>
-                <span>CPD: {parseInt(dateStr.split('-')[2])+7} - {dateStr.split('-')[1]}</span>
+                <span>HBD: {formatDayMonth(hbdDate)}</span>
+                <span>CPD: {formatDayMonth(cpdDate)}</span>
               </div>
             </div>
             
@@ -128,12 +151,15 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
                 <div className="w-10 border-r-2 border-black">QTY</div>
                 <div className="flex-1">SKU ID | Description</div>
               </div>
-              {order.items.map(item => (
-                <div key={item.id} className="flex border-b border-gray-300 last:border-b-0">
-                  <div className="w-10 p-1 border-r-2 border-black text-center font-bold">{item.quantity}</div>
-                  <div className="p-1 flex-1 truncate">{item.title} {item.variant ? `(${item.variant})` : ''}</div>
-                </div>
-              ))}
+              {order.items.map(item => {
+                const varLabel = formatVariantLabel(item.variant)
+                return (
+                  <div key={item.id} className="flex border-b border-gray-300 last:border-b-0">
+                    <div className="w-10 p-1 border-r-2 border-black text-center font-bold">{item.quantity}</div>
+                    <div className="p-1 flex-1 truncate">{item.title} {varLabel ? `(${varLabel})` : ''}</div>
+                  </div>
+                )
+              })}
             </div>
           </div>
         </div>
@@ -165,8 +191,8 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
               <div><strong>Order Date:</strong> {new Date(order.createdAt).toLocaleString('en-IN')}</div>
             </div>
             <div className="text-[10px]">
-              <div><strong>Invoice No:</strong><br/>NUA5K8G27{order.id.substring(order.id.length-6).toUpperCase()}</div>
-              <div><strong>Invoice Date:</strong> {new Date().toLocaleString('en-IN')}</div>
+              <div><strong>Invoice No:</strong><br/>{invoiceNo}</div>
+              <div><strong>Invoice Date:</strong> {new Date(order.createdAt).toLocaleString('en-IN')}</div>
             </div>
           </div>
           <div className="flex gap-4">
@@ -219,30 +245,52 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
               <th className="border border-black p-2">Gross Amount</th>
               <th className="border border-black p-2">Discount</th>
               <th className="border border-black p-2">Taxable Value</th>
-              <th className="border border-black p-2">IGST</th>
+              {isIntraState ? (
+                <>
+                  <th className="border border-black p-2">CGST</th>
+                  <th className="border border-black p-2">SGST</th>
+                </>
+              ) : (
+                <th className="border border-black p-2">IGST</th>
+              )}
               <th className="border border-black p-2">CESS</th>
               <th className="border border-black p-2">Total</th>
             </tr>
           </thead>
           <tbody className="text-center align-top">
-            {order.items.map((item, i) => {
-              const itemTaxable = (item.total / 1.05).toFixed(2)
-              const itemIgst = (item.total - parseFloat(itemTaxable)).toFixed(2)
+            {order.items.map((item) => {
+              const varLabel = formatVariantLabel(item.variant)
+              const { hsn, rate } = resolveHsnAndRate(item)
+              const itemDiscount =
+                grossSubtotal > 0 && totalDiscount > 0
+                  ? Number(((totalDiscount * item.total) / grossSubtotal).toFixed(2))
+                  : 0
+              const itemNet = Math.max(0, item.total - itemDiscount)
+              const itemTaxable = itemNet / (1 + rate / 100)
+              const itemTax = itemNet - itemTaxable
+              const halfTax = (itemTax / 2).toFixed(2)
               return (
                 <tr key={item.id} className="border-b border-black">
                   <td className="border border-black p-2 text-left w-1/4">
-                    {item.title} {item.variant ? `(${item.variant})` : ''}
+                    {item.title} {varLabel ? `(${varLabel})` : ''}
                   </td>
                   <td className="border border-black p-2 text-left">
-                    HSN: 5407 | IGST: {gstRate}.00% | CESS: 0.00%
+                    HSN: {hsn} | {isIntraState ? `CGST+SGST: ${rate}%` : `IGST: ${rate}%`} | CESS: 0.00%
                   </td>
                   <td className="border border-black p-2">{item.quantity}</td>
                   <td className="border border-black p-2">{item.total.toFixed(2)}</td>
-                  <td className="border border-black p-2">-0.00</td>
-                  <td className="border border-black p-2">{itemTaxable}</td>
-                  <td className="border border-black p-2">{itemIgst}</td>
+                  <td className="border border-black p-2">{itemDiscount > 0 ? `-${itemDiscount.toFixed(2)}` : '0.00'}</td>
+                  <td className="border border-black p-2">{itemTaxable.toFixed(2)}</td>
+                  {isIntraState ? (
+                    <>
+                      <td className="border border-black p-2">{halfTax}</td>
+                      <td className="border border-black p-2">{halfTax}</td>
+                    </>
+                  ) : (
+                    <td className="border border-black p-2">{itemTax.toFixed(2)}</td>
+                  )}
                   <td className="border border-black p-2">0.00</td>
-                  <td className="border border-black p-2">{item.total.toFixed(2)}</td>
+                  <td className="border border-black p-2">{itemNet.toFixed(2)}</td>
                 </tr>
               )
             })}
@@ -254,7 +302,14 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
                 <td className="border border-black p-2">{order.shippingFee.toFixed(2)}</td>
                 <td className="border border-black p-2">0.00</td>
                 <td className="border border-black p-2">{order.shippingFee.toFixed(2)}</td>
-                <td className="border border-black p-2">0.00</td>
+                {isIntraState ? (
+                  <>
+                    <td className="border border-black p-2">0.00</td>
+                    <td className="border border-black p-2">0.00</td>
+                  </>
+                ) : (
+                  <td className="border border-black p-2">0.00</td>
+                )}
                 <td className="border border-black p-2">0.00</td>
                 <td className="border border-black p-2">{order.shippingFee.toFixed(2)}</td>
               </tr>
@@ -276,7 +331,7 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
           <div>
             <strong>Seller Registered Address:</strong> DRS TRADERS,<br/>
             {sender.replace(/\n/g, ', ')}<br/>
-            <strong>FSSAI License number:</strong> null
+            <strong>Place of Supply:</strong> {pos.posLabel}
           </div>
           <div className="text-right flex flex-col items-center">
             <div className="w-32 h-16 border border-gray-300 flex items-center justify-center mb-1 bg-gray-50 text-gray-400 italic font-serif">DRS Signature</div>

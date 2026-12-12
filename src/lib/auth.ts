@@ -215,41 +215,10 @@ const providers: any[] = [
         }
       })
       
-      // Auto-provision non-existing customer only for valid email or 10-digit phone (never owner accounts)
+      // Do not auto-provision accounts on password login (prevents duplicate accounts on typos)
       if (!user) {
-        if (isOwner) {
-          recordFailedLogin(rawInput)
-          return null
-        }
-
-        const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lowerInput)
-        const isValidPhone = /^[6-9]\d{9}$/.test(phone10) || cleanPhone.length >= 10
-        if (!isValidEmail && !isValidPhone) {
-          return null
-        }
-
-        const rawPwd = (credentials.password || '').trim()
-        if (rawPwd.length < 6) {
-          throw new Error('Password must be at least 6 characters long.')
-        }
-
-        const userEmail = isValidEmail
-          ? lowerInput
-          : `phone_${phone10}@drstraders.local`
-        const userPhone = isValidPhone ? phone10 : null
-        const userName = isValidEmail ? rawInput.split('@')[0] : `Customer ${phone10}`
-        const hashedPassword = await bcrypt.hash(rawPwd, 12)
-        
-        user = await prisma.user.create({
-          data: {
-            email: userEmail,
-            phone: userPhone,
-            name: userName,
-            password: hashedPassword,
-            role: 'customer' // Strict RBAC: never auto-provision admin
-          }
-        })
-        return { id: user.id, email: user.email, name: user.name, role: user.role, phone: user.phone }
+        recordFailedLogin(rawInput)
+        return null
       }
 
       // 2. Strict password verification

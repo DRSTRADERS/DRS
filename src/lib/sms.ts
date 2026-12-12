@@ -112,14 +112,23 @@ export async function sendSms({
         }),
       })
 
-      const data = await res.json()
-      if (data.return) {
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.return) {
         return { success: true, provider: 'Fast2SMS', messageId: data.request_id }
-      } else {
-        console.error('[SMS] Fast2SMS error:', data)
+      }
+      console.error('[SMS] Fast2SMS error:', data)
+      return {
+        success: false,
+        provider: 'Fast2SMS',
+        error: data?.message || 'Fast2SMS rejected the SMS request',
       }
     } catch (err: any) {
       console.error('[SMS] Fast2SMS exception:', err)
+      return {
+        success: false,
+        provider: 'Fast2SMS',
+        error: err?.message || 'Fast2SMS connection failed',
+      }
     }
   }
 
@@ -146,16 +155,27 @@ export async function sendSms({
         }
       )
 
-      const twilioData = await twilioRes.json()
+      const twilioData = await twilioRes.json().catch(() => ({}))
       if (twilioRes.ok) {
         return { success: true, provider: 'Twilio', messageId: twilioData.sid }
       }
+      console.error('[SMS] Twilio error:', twilioData)
+      return {
+        success: false,
+        provider: 'Twilio',
+        error: twilioData?.message || 'Twilio rejected the SMS request',
+      }
     } catch (err: any) {
       console.error('[SMS] Twilio exception:', err)
+      return {
+        success: false,
+        provider: 'Twilio',
+        error: err?.message || 'Twilio connection failed',
+      }
     }
   }
 
-  // 3. Smart Simulation Mode (Logs message cleanly without erroring when keys are not yet configured)
+  // 3. Smart Simulation Mode (Logs message cleanly when no live gateway is configured)
   console.log(`[SMS - Simulation Mode] Dispatched to ${cleanPhone}:\n"${message}"`)
   return {
     success: true,
@@ -176,21 +196,35 @@ export async function sendOtpSms({
   otp: string
 }): Promise<{ success: boolean; provider?: string; simulated?: boolean; error?: string }> {
   const cleanPhone = sanitizeSmsPhone(phone)
+  if (cleanPhone.length < 10) {
+    return { success: false, error: 'Invalid phone number format. Must be at least 10 digits.' }
+  }
   const config = await getSmsConfig()
 
   if (config.isFast2sms && !config.isSimulation) {
     try {
-      const url = `https://www.fast2sms.com/dev/bulkV2?authorization=${config.fast2smsKey}&route=otp&variables_values=${otp}&numbers=${cleanPhone}`
+      const url = `https://www.fast2sms.com/dev/bulkV2?authorization=${encodeURIComponent(config.fast2smsKey)}&route=otp&variables_values=${encodeURIComponent(otp)}&numbers=${cleanPhone}`
       const res = await fetch(url, { method: 'GET' })
-      const data = await res.json()
-      if (data.return) {
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.return) {
         return { success: true, provider: 'Fast2SMS' }
       }
-    } catch {}
+      return {
+        success: false,
+        provider: 'Fast2SMS',
+        error: data?.message || 'Fast2SMS OTP delivery failed',
+      }
+    } catch (err: any) {
+      return {
+        success: false,
+        provider: 'Fast2SMS',
+        error: err?.message || 'Fast2SMS OTP connection failed',
+      }
+    }
   }
 
   const msg = `DRS TRADERS: Your verification code is ${otp}. Valid for 10 minutes. Please do not share this code.`
-  return sendSms({ phone, message: msg, route: 'otp' })
+  return sendSms({ phone, message: msg, route: 'q' })
 }
 
 /**

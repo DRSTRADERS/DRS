@@ -26,13 +26,13 @@ export default function CartDrawer() {
       .then((d) => {
         if (cancelled) return
         if (d.valid) applyCoupon(d.code || couponCode, Number(d.discount) || 0)
-        else if (discount !== 0) applyCoupon(couponCode, 0)
+        else removeCoupon()
       })
       .catch(() => {})
     return () => {
       cancelled = true
     }
-  }, [couponCode, subtotal, applyCoupon])
+  }, [couponCode, subtotal, applyCoupon, removeCoupon])
 
   const handleApplyDrawerCoupon = async (e: React.FormEvent) => {
     e.preventDefault()

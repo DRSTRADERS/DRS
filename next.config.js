@@ -1,13 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   ...(process.env.BUILD_STANDALONE === 'true' ? { output: 'standalone' } : {}),
-  experimental: {
-    outputFileTracingIncludes: {
-      '/**': ['./prisma/dev.db'],
-      '/**/*': ['./prisma/dev.db'],
-      '/api/**/*': ['./prisma/dev.db'],
-    },
-  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**' },
@@ -111,7 +104,7 @@ const nextConfig = {
       },
       {
         source: '/clothes/:path*',
-        destination: '/sarees/:path*',
+        destination: '/sarees',
         permanent: false,
       },
       {

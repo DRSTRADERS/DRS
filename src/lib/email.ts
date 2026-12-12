@@ -237,7 +237,7 @@ export async function sendOrderConfirmationEmail({
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f3f4f6; margin: 0; padding: 24px 12px;">
   <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden;">
-    ${emailHeader('Order Placed Successfully! 🎉', 'Order #' + order.orderNumber)}
+    ${emailHeader('Order Placed Successfully! 🎉', 'Order #' + escapeHtml(String(order.orderNumber || '')))}
     
     <div style="padding: 28px 24px;">
       <p style="font-size: 15px; color: #1f2937; margin: 0 0 16px;">
@@ -252,15 +252,15 @@ export async function sendOrderConfirmationEmail({
         <table style="width: 100%; font-size: 12px; color: #4b5563;">
           <tr>
             <td style="padding: 4px 0;"><strong>Order Number:</strong></td>
-            <td style="padding: 4px 0; font-family: monospace; font-weight: 700; color: #7e22ce;">${order.orderNumber}</td>
+            <td style="padding: 4px 0; font-family: monospace; font-weight: 700; color: #7e22ce;">${escapeHtml(String(order.orderNumber || ''))}</td>
           </tr>
           <tr>
             <td style="padding: 4px 0;"><strong>Payment Method:</strong></td>
-            <td style="padding: 4px 0; text-transform: uppercase; font-weight: 600;">${order.paymentMode || 'COD'}</td>
+            <td style="padding: 4px 0; text-transform: uppercase; font-weight: 600;">${escapeHtml(String(order.paymentMode || 'COD'))}</td>
           </tr>
           <tr>
             <td style="padding: 4px 0;"><strong>Payment Status:</strong></td>
-            <td style="padding: 4px 0; font-weight: 600; color: ${order.paymentStatus === 'paid' ? '#059669' : '#d97706'}; text-transform: capitalize;">${order.paymentStatus || 'Pending'}</td>
+            <td style="padding: 4px 0; font-weight: 600; color: ${order.paymentStatus === 'paid' ? '#059669' : '#d97706'}; text-transform: capitalize;">${escapeHtml(String(order.paymentStatus || 'Pending'))}</td>
           </tr>
         </table>
       </div>
@@ -437,18 +437,18 @@ export async function sendOrderShippedEmail({
         Hello <strong>${escapeHtml(name)}</strong>,
       </p>
       <p style="font-size: 13px; color: #4b5563; line-height: 1.6; margin: 0 0 20px;">
-        Great news! Your package for Order <strong>#${order.orderNumber}</strong> has been handed over to our courier partner and is en route to your delivery address.
+        Great news! Your package for Order <strong>#${escapeHtml(String(order.orderNumber || ''))}</strong> has been handed over to our courier partner and is en route to your delivery address.
       </p>
 
       <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 18px; margin-bottom: 24px;">
         <table style="width: 100%; font-size: 13px; color: #065f46;">
           <tr>
             <td style="padding: 4px 0;"><strong>Courier Partner:</strong></td>
-            <td style="padding: 4px 0; font-weight: 700;">${courierName || 'Express Logistics'}</td>
+            <td style="padding: 4px 0; font-weight: 700;">${escapeHtml(courierName || 'Express Logistics')}</td>
           </tr>
           <tr>
             <td style="padding: 4px 0;"><strong>Tracking Number (AWB):</strong></td>
-            <td style="padding: 4px 0; font-family: monospace; font-weight: 700;">${trackingNumber || 'Available Online'}</td>
+            <td style="padding: 4px 0; font-family: monospace; font-weight: 700;">${escapeHtml(trackingNumber || 'Available Online')}</td>
           </tr>
         </table>
       </div>
@@ -500,10 +500,10 @@ export async function sendOrderDeliveredEmail({
     
     <div style="padding: 28px 24px; text-align: center;">
       <p style="font-size: 16px; color: #1f2937; margin: 0 0 12px;">
-        Hello <strong>${name}</strong>,
+        Hello <strong>${escapeHtml(name)}</strong>,
       </p>
       <p style="font-size: 13px; color: #4b5563; line-height: 1.6; margin: 0 0 24px;">
-        Your order <strong>#${order.orderNumber}</strong> has been successfully delivered! We hope you love your quality products from DRS TRADERS.
+        Your order <strong>#${escapeHtml(String(order.orderNumber || ''))}</strong> has been successfully delivered! We hope you love your quality products from DRS TRADERS.
       </p>
 
       <div style="background: #faf5ff; border: 1px solid #f3e8ff; border-radius: 16px; padding: 24px; margin-bottom: 24px;">
@@ -598,12 +598,12 @@ export async function sendOtpEmail({
   <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
     ${emailHeader('Security Verification Code', 'DRS TRADERS Authentication')}
     <div style="padding: 32px 28px; color: #1f2937; line-height: 1.6;">
-      <div style="font-size: 18px; font-weight: 700; color: #111827; margin-bottom: 12px;">Hello ${customerName || 'Valued Customer'},</div>
+      <div style="font-size: 18px; font-weight: 700; color: #111827; margin-bottom: 12px;">Hello ${escapeHtml(customerName || 'Valued Customer')},</div>
       <p style="font-size: 14px; color: #4b5563;">Use the verification code below to complete your action on DRS TRADERS.</p>
       
       <div style="background: #fdf4ff; border: 2px dashed #d946ef; border-radius: 16px; padding: 22px; text-align: center; margin: 24px 0;">
         <div style="font-size: 12px; color: #86198f; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Your 6-Digit Code</div>
-        <div style="font-family: 'Courier New', Courier, monospace; font-size: 38px; font-weight: 800; letter-spacing: 8px; color: #a21caf; margin: 8px 0;">${otp}</div>
+        <div style="font-family: 'Courier New', Courier, monospace; font-size: 38px; font-weight: 800; letter-spacing: 8px; color: #a21caf; margin: 8px 0;">${escapeHtml(otp)}</div>
         <div style="font-size: 12px; color: #6b7280; font-weight: 600;">⏳ Valid for 10 minutes only</div>
       </div>
 

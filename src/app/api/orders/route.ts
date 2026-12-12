@@ -160,6 +160,20 @@ export async function POST(req: NextRequest) {
       landmark: sanitizePlainText(rawAddr.landmark || '').slice(0, 100).trim(),
     }
 
+    if (cleanCustomerPhone.replace(/[^0-9]/g, '').length < 10) {
+      return NextResponse.json(
+        { error: 'Please enter a valid 10-digit mobile number' },
+        { status: 400 }
+      )
+    }
+
+    if (!cleanShippingAddr.line1 || !cleanShippingAddr.city || !cleanShippingAddr.state || !/^\d{6}$/.test(cleanShippingAddr.pincode)) {
+      return NextResponse.json(
+        { error: 'Complete shipping address including city, state, and 6-digit pincode is required' },
+        { status: 400 }
+      )
+    }
+
     // 1. Fetch site settings for verified shipping fees
     const settings = await prisma.siteSettings.findMany({
       where: {
@@ -215,21 +229,33 @@ export async function POST(req: NextRequest) {
       // Determine verified price & stock (base product vs variant)
       let verifiedPrice = dbProduct.price
       let verifiedVariant: any = null
+      let matchedVariantIndex = -1
       if (clientItem.variant) {
         const parsedClientVar = typeof clientItem.variant === 'string'
           ? parseJSON<any>(clientItem.variant, null)
           : clientItem.variant
         const variants = parseJSON<any[]>(dbProduct.variants, [])
-        const matchedVariant = variants.find(v =>
+        matchedVariantIndex = variants.findIndex(v =>
           JSON.stringify(v) === (typeof clientItem.variant === 'string' ? clientItem.variant : JSON.stringify(clientItem.variant)) ||
-          (v.label && parsedClientVar && (v.label === parsedClientVar.label || v.color === parsedClientVar.color || v.packSize === parsedClientVar.packSize))
+          (parsedClientVar && (
+            (v.label && v.label === parsedClientVar.label) ||
+            (v.color && v.color === parsedClientVar.color) ||
+            (v.packSize && v.packSize === parsedClientVar.packSize)
+          ))
         )
+        if (variants.length > 0 && matchedVariantIndex === -1) {
+          return NextResponse.json(
+            { error: `Selected option for "${dbProduct.title}" is no longer available. Please refresh your bag.` },
+            { status: 400 }
+          )
+        }
+        const matchedVariant = matchedVariantIndex >= 0 ? variants[matchedVariantIndex] : null
         if (matchedVariant) {
           verifiedVariant = matchedVariant
-          if (matchedVariant.stock !== undefined && Number(matchedVariant.stock) < quantity) {
+          if (matchedVariant.stock !== undefined && matchedVariant.stock !== null && Number(matchedVariant.stock) < quantity) {
             return NextResponse.json({ error: `Insufficient stock for selected option of "${dbProduct.title}"` }, { status: 400 })
           }
-          if (matchedVariant.price) {
+          if (matchedVariant.price !== undefined && matchedVariant.price !== null && !Number.isNaN(Number(matchedVariant.price))) {
             verifiedPrice = Number(matchedVariant.price)
           }
         }
@@ -237,6 +263,7 @@ export async function POST(req: NextRequest) {
 
       const dbImages = parseJSON<string[]>(dbProduct.images, [])
       const serverImage =
+        (Array.isArray(verifiedVariant?.images) && typeof verifiedVariant.images[0] === 'string' && verifiedVariant.images[0]) ||
         (typeof verifiedVariant?.image === 'string' && verifiedVariant.image) ||
         (typeof dbImages[0] === 'string' ? dbImages[0] : '')
 
@@ -273,9 +300,9 @@ export async function POST(req: NextRequest) {
           verifiedCouponCode = coupon.code
           verifiedCouponMaxUses = coupon.maxUses ?? null
           if (coupon.type === 'percentage') {
-            verifiedDiscount = Math.round((verifiedSubtotal * coupon.value) / 100)
+            verifiedDiscount = Math.min(verifiedSubtotal, Math.round((verifiedSubtotal * coupon.value) / 100))
           } else {
-            verifiedDiscount = coupon.value
+            verifiedDiscount = Math.min(verifiedSubtotal, Math.round(coupon.value))
           }
         }
       }
@@ -302,6 +329,33 @@ export async function POST(req: NextRequest) {
         })
         if (updated.count === 0) {
           throw new Error(`INSUFFICIENT_STOCK:${item.title}`)
+        }
+        if (item.variant) {
+          const parsedVar = parseJSON<any>(item.variant, null)
+          const fresh = await tx.product.findUnique({
+            where: { id: item.productId },
+            select: { variants: true },
+          })
+          const variantsList = parseJSON<any[]>(fresh?.variants, [])
+          const vIdx = variantsList.findIndex((v) =>
+            JSON.stringify(v) === item.variant ||
+            (parsedVar && (
+              (v.label && v.label === parsedVar.label) ||
+              (v.color && v.color === parsedVar.color) ||
+              (v.packSize && v.packSize === parsedVar.packSize)
+            ))
+          )
+          if (vIdx >= 0 && variantsList[vIdx].stock !== undefined && variantsList[vIdx].stock !== null) {
+            const currentVarStock = Number(variantsList[vIdx].stock)
+            if (currentVarStock < item.quantity) {
+              throw new Error(`INSUFFICIENT_STOCK:${item.title}`)
+            }
+            variantsList[vIdx] = { ...variantsList[vIdx], stock: Math.max(0, currentVarStock - item.quantity) }
+            await tx.product.update({
+              where: { id: item.productId },
+              data: { variants: JSON.stringify(variantsList) },
+            })
+          }
         }
       }
 

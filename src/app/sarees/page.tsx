@@ -89,11 +89,12 @@ export default async function SareesPage({ searchParams }: { searchParams: Recor
           expanded.push({
             ...p,
             title: `${p.title} - ${variantName}`,
-            price: v.price || p.price,
-            mrp: v.mrp || p.mrp,
-            stock: v.stock !== undefined ? v.stock : p.stock,
+            price: v.price !== undefined && v.price !== null && v.price !== '' ? Number(v.price) : p.price,
+            mrp: v.mrp !== undefined && v.mrp !== null && v.mrp !== '' ? Number(v.mrp) : p.mrp,
+            stock: v.stock !== undefined && v.stock !== null ? Number(v.stock) : p.stock,
             images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
             slug: `${p.slug}?v=${encodeURIComponent(variantName)}`,
+            selectedVariant: v,
             variants: [],
           })
         }

@@ -79,10 +79,23 @@ export function resolvePlaceOfSupply(
       const st = GST_STATES.find((s) => s.code === exactCode[1])
       if (st) return { code: st.code, name: st.name, posLabel: `${st.code}-${st.name}` }
     }
+    // Pass 1: exact match on state name or alias
     for (const st of GST_STATES) {
       if (
         st.name.toLowerCase() === stateClean ||
-        st.aliases.some((a) => stateClean === a || stateClean.includes(a))
+        st.aliases.some((a) => stateClean === a)
+      ) {
+        return { code: st.code, name: st.name, posLabel: `${st.code}-${st.name}` }
+      }
+    }
+    // Pass 2: substring match for 3+ char aliases, word-boundary match for 2-char abbreviations (e.g. 'tn', 'up', 'ga')
+    for (const st of GST_STATES) {
+      if (
+        st.aliases.some((a) =>
+          a.length >= 3
+            ? stateClean.includes(a)
+            : new RegExp(`\\b${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(stateClean)
+        )
       ) {
         return { code: st.code, name: st.name, posLabel: `${st.code}-${st.name}` }
       }
@@ -895,10 +908,10 @@ export function generateGstReportData(params: {
     version: 'GST3.1.4',
     hash: 'hash',
     b2b: gstnB2b,
-    b2cl: b2clList.map((r) => ({
-      pos: r.posCode,
-      inv: [
-        {
+    b2cl: Array.from(
+      b2clList.reduce((acc, r) => {
+        const list = acc.get(r.posCode) || []
+        list.push({
           inum: r.invoiceNo,
           idt: r.invoiceDate,
           val: r.invoiceValue,
@@ -908,9 +921,11 @@ export function generateGstReportData(params: {
               itm_det: { rt: r.rate, txval: r.taxableValue, iamt: r.igst, csamt: 0 },
             },
           ],
-        },
-      ],
-    })),
+        })
+        acc.set(r.posCode, list)
+        return acc
+      }, new Map<string, any[]>())
+    ).map(([pos, inv]) => ({ pos, inv })),
     b2cs: b2csList.map((r) => ({
       sply_ty: r.supplyType === 'Inter-State' ? 'INTER' : 'INTRA',
       rt: r.rate,

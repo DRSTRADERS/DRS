@@ -52,9 +52,13 @@ export async function POST(req: NextRequest) {
     if (coupon.maxUses && coupon.usedCount >= coupon.maxUses) return NextResponse.json({ valid: false, message: 'Coupon usage limit reached' })
     if (amount < coupon.minOrder) return NextResponse.json({ valid: false, message: `Minimum order ₹${coupon.minOrder} required` })
 
-    const discount = coupon.type === 'percentage' ? (amount * coupon.value / 100) : coupon.value
+    const rawDiscount = coupon.type === 'percentage' ? (amount * coupon.value / 100) : coupon.value
+    const capped = amount > 0 ? Math.min(amount, Math.round(rawDiscount)) : Math.round(rawDiscount)
 
-    return NextResponse.json({ valid: true, discount: Math.round(discount), code: coupon.code })
+    return NextResponse.json(
+      { valid: true, discount: Math.max(0, capped), code: coupon.code },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+    )
   } catch (error: any) {
     return NextResponse.json({ valid: false, message: 'Failed to validate coupon' }, { status: 500 })
   }

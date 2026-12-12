@@ -24,7 +24,7 @@ interface CartStore {
   isOpen: boolean
   couponCode: string
   discount: number
-  addItem: (item: CartItem) => void
+  addItem: (item: CartItem, options?: { openDrawer?: boolean }) => void
   removeItem: (productId: string, variant?: any) => void
   updateQuantity: (productId: string, quantity: number, variant?: any) => void
   clearCart: () => void
@@ -46,7 +46,8 @@ export const useCartStore = create<CartStore>()(
       couponCode: '',
       discount: 0,
 
-      addItem: (item: CartItem) => {
+      addItem: (item: CartItem, options?: { openDrawer?: boolean }) => {
+        const shouldOpen = options?.openDrawer !== false
         set((state) => {
           const itemKey = getVariantKey(item.variant)
           const existingIndex = state.items.findIndex(
@@ -58,28 +59,28 @@ export const useCartStore = create<CartStore>()(
               ...newItems[existingIndex],
               quantity: newItems[existingIndex].quantity + (item.quantity || 1),
             }
-            return { items: newItems, isOpen: true }
+            return { items: newItems, isOpen: shouldOpen }
           }
-          return { items: [...state.items, { ...item, quantity: item.quantity || 1 }], isOpen: true }
+          return { items: [...state.items, { ...item, quantity: item.quantity || 1 }], isOpen: shouldOpen }
         })
       },
 
       removeItem: (productId: string, variant?: any) => {
         const targetKey = getVariantKey(variant)
-        set((state) => ({
-          items: state.items.filter((i) => {
+        set((state) => {
+          const nextItems = state.items.filter((i) => {
             const isSameProduct = i.productId === productId
             if (!isSameProduct) return true
-            // If specific variant was requested, only remove matching variant
             if (targetKey) {
               return getVariantKey(i.variant) !== targetKey
             }
-            // If item has no variant and target has no variant, match and remove
             if (!i.variant && !targetKey) return false
-            // If only productId was supplied and item has a variant, retain unless it also matches empty
             return getVariantKey(i.variant) !== targetKey
-          }),
-        }))
+          })
+          return nextItems.length === 0
+            ? { items: nextItems, couponCode: '', discount: 0 }
+            : { items: nextItems }
+        })
       },
 
       updateQuantity: (productId: string, quantity: number, variant?: any) => {

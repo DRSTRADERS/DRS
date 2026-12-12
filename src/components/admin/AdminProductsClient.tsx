@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { 
@@ -15,7 +15,6 @@ import {
   Loader2, 
   AlertTriangle,
   Sparkles,
-  RefreshCw,
   ExternalLink
 } from 'lucide-react'
 import { formatPrice, parseJSON, getDiscountPercent } from '@/lib/utils'
@@ -55,6 +54,9 @@ export default function AdminProductsClient({
 }: Props) {
   const router = useRouter()
   const [products, setProducts] = useState<ProductItem[]>(initialProducts)
+  useEffect(() => {
+    setProducts(initialProducts)
+  }, [initialProducts])
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory)
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('')
@@ -212,7 +214,7 @@ export default function AdminProductsClient({
         </span>
         <span className="flex items-center gap-1.5 text-amber-700 bg-amber-50 px-3 py-1.5 rounded-2xl border border-amber-200/80">
           <AlertCircle className="w-3.5 h-3.5" />
-          <span>{products.filter(p => p.stock <= 5 && p.stock > 0).length} Low Stock</span>
+          <span>{products.filter(p => p.stock <= 5 && p.isActive).length} Low / Out of Stock</span>
         </span>
       </div>
 

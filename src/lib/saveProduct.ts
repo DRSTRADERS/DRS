@@ -72,13 +72,23 @@ async function flushImageChunks(
   productId: string,
   queuedImages: string[],
   queuedVariantImages: PendingVariantChunk[],
-  finalIsActive: boolean
+  finalIsActive: boolean,
+  options?: {
+    isUpdate?: boolean
+    initialImages?: string[]
+    initialVariantImagesByIndex?: Record<number, string[]>
+  }
 ) {
+  const isUpdate = Boolean(options?.isUpdate)
+  let sentFirstProductBatch = false
+
   // Batch main product images under CHUNK_TARGET_BYTES
   let currentBatch: string[] = []
   let currentBytes = 0
 
   const sendProductBatch = async (imgs: string[], activate?: boolean) => {
+    const isFirst = isUpdate && !sentFirstProductBatch
+    sentFirstProductBatch = true
     const res = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
       method: 'PATCH',
       credentials: 'include',
@@ -86,6 +96,9 @@ async function flushImageChunks(
       body: JSON.stringify({
         appendImagesBatch: {
           productImages: imgs,
+          ...(isFirst
+            ? { replaceImages: true, initialImages: options?.initialImages || [] }
+            : {}),
           ...(typeof activate === 'boolean' ? { isActive: activate } : {}),
         },
       }),
@@ -113,11 +126,22 @@ async function flushImageChunks(
   }
 
   // Batch variant images under CHUNK_TARGET_BYTES
-  let varBatch: Array<{ variantIndex: number; images: string[] }> = []
+  let varBatch: Array<{
+    variantIndex: number
+    images: string[]
+    replaceImages?: boolean
+    initialImages?: string[]
+  }> = []
   let varBytes = 0
+  const replacedVariantIndices = new Set<number>()
 
   const sendVariantBatch = async (
-    items: Array<{ variantIndex: number; images: string[] }>,
+    items: Array<{
+      variantIndex: number
+      images: string[]
+      replaceImages?: boolean
+      initialImages?: string[]
+    }>,
     activate?: boolean
   ) => {
     const res = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
@@ -147,7 +171,18 @@ async function flushImageChunks(
     if (existingGroup) {
       existingGroup.images.push(entry.image)
     } else {
-      varBatch.push({ variantIndex: entry.variantIndex, images: [entry.image] })
+      const shouldReplace = isUpdate && !replacedVariantIndices.has(entry.variantIndex)
+      if (shouldReplace) replacedVariantIndices.add(entry.variantIndex)
+      varBatch.push({
+        variantIndex: entry.variantIndex,
+        images: [entry.image],
+        ...(shouldReplace
+          ? {
+              replaceImages: true,
+              initialImages: options?.initialVariantImagesByIndex?.[entry.variantIndex] || [],
+            }
+          : {}),
+      })
     }
     varBytes += len
   }
@@ -186,10 +221,23 @@ export async function saveProductSafely(
     splitPayloadForChunkedSave(payload)
 
   const hasQueued = queuedImages.length > 0 || queuedVariantImages.length > 0
-  const basePayload = {
+  const initialVariantImagesByIndex: Record<number, string[]> = {}
+  strippedVariants.forEach((v, idx) => {
+    if (Array.isArray(v.images)) {
+      initialVariantImagesByIndex[idx] = v.images
+    }
+  })
+
+  const basePayload: any = {
     ...payload,
-    images: initialImages,
+    // On update with queued image chunks, preserve existing DB images until chunk batches succeed
+    ...(mode === 'update' && queuedImages.length > 0
+      ? { images: undefined }
+      : { images: initialImages }),
     variants: strippedVariants,
+    ...(mode === 'update' && queuedVariantImages.length > 0
+      ? { preserveQueuedVariantImages: true }
+      : {}),
     // Keep newly created products unpublished until all image batches finish
     isActive: mode === 'create' && hasQueued ? false : Boolean(payload.isActive),
   }
@@ -211,7 +259,11 @@ export async function saveProductSafely(
   }
 
   if (hasQueued) {
-    await flushImageChunks(savedId, queuedImages, queuedVariantImages, Boolean(payload.isActive))
+    await flushImageChunks(savedId, queuedImages, queuedVariantImages, Boolean(payload.isActive), {
+      isUpdate: mode === 'update',
+      initialImages,
+      initialVariantImagesByIndex,
+    })
   }
 
   return baseData

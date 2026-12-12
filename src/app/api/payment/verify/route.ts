@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { verifyRazorpaySignature } from '@/lib/razorpay'
 import { prisma } from '@/lib/prisma'
 
@@ -39,6 +40,14 @@ export async function POST(req: NextRequest) {
         razorpayPaymentId: razorpay_payment_id,
       },
     })
+
+    try {
+      revalidatePath('/account')
+      revalidatePath('/admin')
+      revalidatePath('/admin/orders')
+      revalidatePath(`/admin/orders/${order.id}`)
+      revalidatePath('/track-order')
+    } catch {}
 
     return NextResponse.json({ success: true })
   } catch (error) {

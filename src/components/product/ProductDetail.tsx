@@ -91,8 +91,8 @@ export default function ProductDetail({ product, related }: Props) {
     })
   }, [product.id, product.title, product.price])
 
-  const handleAddToCart = () => {
-    const finalPrice = selectedVariant?.price || product.price
+  const handleAddToCart = (openDrawer = true) => {
+    const finalPrice = selectedVariant?.price ?? product.price
     const finalImage = (selectedVariant?.images && selectedVariant.images[0]) || selectedVariant?.image || images[0] || ''
 
     addItem({
@@ -104,7 +104,7 @@ export default function ProductDetail({ product, related }: Props) {
       quantity,
       slug: product.slug,
       category: product.category,
-    })
+    }, { openDrawer })
 
     trackAddToCart({
       content_name: product.title,
@@ -190,7 +190,7 @@ export default function ProductDetail({ product, related }: Props) {
         </div>
 
         {/* Product Info */}
-        <div className="bg-white/92 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none rounded-2xl p-4 sm:p-5 lg:p-0 border border-stone-200/70 lg:border-0 shadow-xs lg:shadow-none">
+        <div className="bg-white/95 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none rounded-2xl p-4 sm:p-5 lg:p-0 border border-stone-200/70 lg:border-0 shadow-xs lg:shadow-none">
           <div className="flex items-start justify-between gap-3 mb-3">
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">{product.title}</h1>
             <div className="flex items-center gap-2 flex-shrink-0">
@@ -343,20 +343,20 @@ export default function ProductDetail({ product, related }: Props) {
             <div className="flex items-center border border-gray-200 rounded-xl bg-white">
               <button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Decrease quantity" className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-50 rounded-l-xl font-bold">−</button>
               <span className="px-4 py-2 font-medium min-w-[40px] text-center">{quantity}</span>
-              <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} aria-label="Increase quantity" className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-50 rounded-r-xl font-bold">+</button>
+              <button onClick={() => setQuantity(Math.min(Math.max(1, selectedVariant?.stock ?? product.stock), quantity + 1))} aria-label="Increase quantity" className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-50 rounded-r-xl font-bold">+</button>
             </div>
           </div>
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 mb-4">
-            <button onClick={handleAddToCart} disabled={(selectedVariant?.stock ?? product.stock) === 0}
+            <button onClick={() => handleAddToCart(true)} disabled={(selectedVariant?.stock ?? product.stock) === 0}
               className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl font-semibold transition-all ${
                 (selectedVariant?.stock ?? product.stock) === 0 ? 'bg-gray-100 text-gray-400' : isSaree ? 'btn-saree' : 'btn-cocopeat'
               }`}>
               <ShoppingCart className="w-5 h-5" />
               {(selectedVariant?.stock ?? product.stock) === 0 ? 'Out of Stock' : 'Add to Cart'}
             </button>
-            <Link href={(selectedVariant?.stock ?? product.stock) === 0 ? '#' : "/checkout"} onClick={(e) => { if ((selectedVariant?.stock ?? product.stock) === 0) { e.preventDefault(); return; } handleAddToCart(); }}
+            <Link href={(selectedVariant?.stock ?? product.stock) === 0 ? '#' : "/checkout"} onClick={(e) => { if ((selectedVariant?.stock ?? product.stock) === 0) { e.preventDefault(); return; } handleAddToCart(false); }}
               className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl font-semibold border-2 transition-all ${
                 (selectedVariant?.stock ?? product.stock) === 0 ? 'border-gray-200 text-gray-400 cursor-not-allowed opacity-50' :
                 isSaree ? 'border-saree-primary text-saree-primary hover:bg-saree-light' : 'border-cocopeat-primary text-cocopeat-primary hover:bg-cocopeat-light'
@@ -466,7 +466,7 @@ export default function ProductDetail({ product, related }: Props) {
         </div>
         <div className="flex items-center gap-2 flex-1 max-w-[240px]">
           <button
-            onClick={handleAddToCart}
+            onClick={() => handleAddToCart(true)}
             disabled={(selectedVariant?.stock ?? product.stock) === 0}
             className={`flex-1 py-2 px-2.5 rounded-full text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-1 ${
               (selectedVariant?.stock ?? product.stock) === 0
@@ -484,7 +484,7 @@ export default function ProductDetail({ product, related }: Props) {
                 e.preventDefault();
                 return;
               }
-              handleAddToCart();
+              handleAddToCart(false);
             }}
             className={`flex-1 py-2 px-2.5 rounded-full text-xs font-bold text-center transition-all shadow-sm flex items-center justify-center gap-1 ${
               (selectedVariant?.stock ?? product.stock) === 0

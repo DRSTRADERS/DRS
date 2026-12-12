@@ -82,9 +82,11 @@ export async function GET(req: NextRequest) {
   if (bestseller === 'true') where.isBestseller = true
 
   const isAdmin = await requireAdmin(req)
-  if (isAdmin && active === 'false') {
+  if (isAdmin && active === 'all') {
+    // Admin explicitly requested all products (active + archived)
+  } else if (isAdmin && active === 'false') {
     where.isActive = false
-  } else if (!isAdmin || active !== 'false') {
+  } else {
     where.isActive = true
   }
 
@@ -113,6 +115,8 @@ export async function GET(req: NextRequest) {
       const allActive = await prisma.product.findMany({
         where: {
           isActive: true,
+          ...(featured === 'true' ? { isFeatured: true } : {}),
+          ...(bestseller === 'true' ? { isBestseller: true } : {}),
           category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
         },
         orderBy: { createdAt: 'desc' },
@@ -173,14 +177,20 @@ export async function POST(req: NextRequest) {
     if (category === 'saree') category = 'clothes'
     if (category === 'cocopeat') category = 'coconut_products'
 
-    const price = parseFloat(body.price) || 0
+    const price = Number(body.price)
+    if (!Number.isFinite(price) || price < 0) {
+      return NextResponse.json({ error: 'Invalid price value' }, { status: 400 })
+    }
     const mrp = (body.mrp !== undefined && body.mrp !== null && body.mrp !== '' && !isNaN(Number(body.mrp)))
-      ? parseFloat(body.mrp)
+      ? Math.max(0, parseFloat(body.mrp))
       : null
     const cost = (body.cost !== undefined && body.cost !== null && body.cost !== '' && !isNaN(Number(body.cost)))
-      ? parseFloat(body.cost)
+      ? Math.max(0, parseFloat(body.cost))
       : null
-    const stock = !isNaN(parseInt(body.stock)) ? parseInt(body.stock) : 0
+    const stock = body.stock !== undefined && body.stock !== '' ? parseInt(String(body.stock), 10) : 0
+    if (!Number.isFinite(stock) || stock < 0) {
+      return NextResponse.json({ error: 'Invalid stock quantity' }, { status: 400 })
+    }
 
     const product = await prisma.product.create({
       data: {

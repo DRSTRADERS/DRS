@@ -149,7 +149,7 @@ export default function Header() {
                       transition={{ duration: 0.15 }}
                       className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-80 z-50"
                     >
-                      <div className="bg-[#12031a]/98 backdrop-blur-2xl rounded-2xl border border-amber-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-3 text-stone-100">
+                      <div className="bg-[#12031a]/[0.98] backdrop-blur-2xl rounded-2xl border border-amber-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-3 text-stone-100">
                         <div className="px-3 py-2 border-b border-white/10 mb-1 flex items-center justify-between">
                           <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
                             Curated Saree Weaves
@@ -331,18 +331,16 @@ export default function Header() {
                 className="relative flex items-center justify-center gap-1 sm:gap-2 min-w-[40px] px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold transition-all shadow-md hover:shadow-amber-500/40 hover:scale-105 active:scale-95 flex-shrink-0"
                 aria-label="Shopping Bag"
               >
-                <div className="relative">
-                  <ShoppingBag className="w-4 h-4" />
-                  {isClient && itemCount > 0 && (
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="absolute -top-2 -right-2.5 min-w-[17px] h-[17px] px-1 bg-rose-600 text-white text-[9px] font-extrabold rounded-full flex items-center justify-center shadow-md border-2 border-[#160421]"
-                    >
-                      {itemCount > 9 ? '9+' : itemCount}
-                    </motion.span>
-                  )}
-                </div>
+                <ShoppingBag className="w-4 h-4 flex-shrink-0" />
+                {isClient && itemCount > 0 && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="min-w-[18px] h-[18px] px-1 bg-rose-600 text-white text-[10px] font-extrabold rounded-full inline-flex items-center justify-center shadow-sm"
+                  >
+                    {itemCount > 9 ? '9+' : itemCount}
+                  </motion.span>
+                )}
                 <span className="text-xs font-extrabold tracking-wide hidden sm:inline">
                   Bag {isClient && itemCount > 0 ? `(${itemCount})` : ''}
                 </span>
@@ -546,6 +544,22 @@ export default function Header() {
 
                       {session ? (
                         <>
+                          <Link
+                            href="/account"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-700 text-xs font-semibold hover:bg-stone-50 transition-colors"
+                          >
+                            <User className="w-4 h-4 text-purple-600" />
+                            <span>My Account &amp; Orders</span>
+                          </Link>
+                          <Link
+                            href="/account#saved-sarees"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-700 text-xs font-semibold hover:bg-stone-50 transition-colors"
+                          >
+                            <Heart className="w-4 h-4 text-rose-500" />
+                            <span>Saved Sarees</span>
+                          </Link>
                           {(session.user as any)?.role === 'admin' && (
                             <Link
                               href="/admin"

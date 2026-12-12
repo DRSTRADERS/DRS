@@ -12,7 +12,7 @@ import { useWishlistStore } from '@/store/wishlist'
 import ShareSareeButton from '@/components/ui/ShareSareeButton'
 
 interface ProductCardProps {
-  product: Product
+  product: Product & { selectedVariant?: any }
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
@@ -45,6 +45,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       title: product.title,
       price: product.price,
       image: images[0] || '',
+      variant: product.selectedVariant || undefined,
       quantity: 1,
       slug: product.slug,
       category: product.category,
@@ -61,7 +62,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <div className="group silk-sheen-card scroll-reveal-item relative bg-white/88 backdrop-blur-md rounded-2xl border border-stone-200/75 hover:border-amber-400/70 overflow-hidden shadow-sm hover:shadow-[0_20px_45px_-12px_rgba(162,28,175,0.16)] flex flex-col h-full">
+    <div className="group silk-sheen-card scroll-reveal-item relative bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/75 hover:border-amber-400/70 overflow-hidden shadow-sm hover:shadow-[0_20px_45px_-12px_rgba(162,28,175,0.16)] flex flex-col h-full">
       {/* Top Floating Badges */}
       <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
         {product.isBestseller && (

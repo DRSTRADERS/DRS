@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 import { verifyAdmin } from '@/lib/adminAuth'
-import { parseJSON } from '@/lib/utils'
+import { parseJSON, slugify } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -103,9 +103,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (appendImagesBatch && typeof appendImagesBatch === 'object') {
       const batchUpdate: any = {}
       if (Array.isArray(appendImagesBatch.productImages) && appendImagesBatch.productImages.length > 0) {
-        const currentImages = parseJSON<string[]>(existing.images, [])
+        const baseImages = appendImagesBatch.replaceImages
+          ? (Array.isArray(appendImagesBatch.initialImages) ? appendImagesBatch.initialImages.filter((u: any) => typeof u === 'string' && u.length > 0) : [])
+          : parseJSON<string[]>(existing.images, []).filter(Boolean)
         batchUpdate.images = JSON.stringify([
-          ...currentImages.filter(Boolean),
+          ...baseImages,
           ...appendImagesBatch.productImages.filter((u: any) => typeof u === 'string' && u.length > 0),
         ])
       }
@@ -118,13 +120,16 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
             Array.isArray(item.images)
           ) {
             const targetVar = currentVariants[item.variantIndex]
-            const existingVarImgs = Array.isArray(targetVar.images)
-              ? targetVar.images
-              : targetVar.image
-              ? [targetVar.image]
-              : []
+            const existingVarImgs = item.replaceImages
+              ? (Array.isArray(item.initialImages) ? item.initialImages.filter((u: any) => typeof u === 'string' && u.length > 0) : [])
+              : (Array.isArray(targetVar.images)
+                  ? targetVar.images
+                  : targetVar.image
+                  ? [targetVar.image]
+                  : []
+                ).filter(Boolean)
             targetVar.images = [
-              ...existingVarImgs.filter(Boolean),
+              ...existingVarImgs,
               ...item.images.filter((u: any) => typeof u === 'string' && u.length > 0),
             ]
             delete targetVar.image
@@ -190,24 +195,45 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       updateData.sku = trimmedSku ? trimmedSku : null
     }
 
-    // Check if slug is being updated and handle duplicates
-    if (rest.slug) {
-      let slug = rest.slug
-      let counter = 1
-      while (true) {
-        const foundWithSlug = await prisma.product.findUnique({ where: { slug } })
-        if (!foundWithSlug || foundWithSlug.id === existing.id) break
-        slug = `${rest.slug}-${counter}`
-        counter++
+    // Check if slug is being updated, sanitize it, and handle duplicates
+    if (typeof rest.slug === 'string' && rest.slug.trim()) {
+      const normalizedSlug = slugify(rest.slug)
+      if (normalizedSlug) {
+        let slug = normalizedSlug
+        let counter = 1
+        while (true) {
+          const foundWithSlug = await prisma.product.findUnique({ where: { slug } })
+          if (!foundWithSlug || foundWithSlug.id === existing.id) break
+          slug = `${normalizedSlug}-${counter}`
+          counter++
+        }
+        updateData.slug = slug
       }
-      updateData.slug = slug
     }
 
     if (images !== undefined) {
       updateData.images = typeof images === 'string' ? images : JSON.stringify(images)
     }
     if (variants !== undefined) {
-      updateData.variants = typeof variants === 'string' ? variants : JSON.stringify(variants)
+      const parsedNewVariants = typeof variants === 'string' ? parseJSON<any[]>(variants, []) : (Array.isArray(variants) ? variants : [])
+      if (rest.preserveQueuedVariantImages && Array.isArray(parsedNewVariants)) {
+        const existingVariants = parseJSON<any[]>(existing.variants, [])
+        const mergedVariants = parsedNewVariants.map((nv, idx) => {
+          const hasImgs = (Array.isArray(nv.images) && nv.images.length > 0) || Boolean(nv.image)
+          if (!hasImgs && existingVariants[idx]) {
+            const oldImgs = Array.isArray(existingVariants[idx].images)
+              ? existingVariants[idx].images
+              : existingVariants[idx].image
+              ? [existingVariants[idx].image]
+              : []
+            return { ...nv, images: oldImgs }
+          }
+          return nv
+        })
+        updateData.variants = JSON.stringify(mergedVariants)
+      } else {
+        updateData.variants = typeof variants === 'string' ? variants : JSON.stringify(variants)
+      }
     }
     if (tags !== undefined) {
       updateData.tags = typeof tags === 'string' ? tags : JSON.stringify(tags)

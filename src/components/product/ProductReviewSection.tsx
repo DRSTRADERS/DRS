@@ -181,7 +181,7 @@ export default function ProductReviewSection({
                 rows={4}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Share your experience regarding the fabric, packaging, finish, or soil enhancement..."
+                placeholder="Share your experience regarding the fabric, drape, finish, or packaging..."
                 className="w-full px-4 py-3 rounded-2xl border border-stone-200 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 focus:border-fuchsia-600 transition-all resize-none"
               />
             </div>

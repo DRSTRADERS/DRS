@@ -250,7 +250,6 @@ export default function AdminBannersPage() {
                 >
                   <option value="hero">Homepage Main Hero Slider (Top of /)</option>
                   <option value="saree">Saree Boutique Hero (/sarees)</option>
-                  <option value="promotional">Promotional Highlight Strip</option>
                   <option value="category">Saree Collection Banner</option>
                 </select>
               </div>
@@ -303,7 +302,7 @@ export default function AdminBannersPage() {
                     value={form.link || ''}
                     onChange={e => setForm({...form, link: e.target.value})}
                     className="input-field text-sm"
-                    placeholder="e.g. /clothes?sort=bestseller"
+                    placeholder="e.g. /sarees?sort=bestseller"
                   />
                 </div>
               </div>

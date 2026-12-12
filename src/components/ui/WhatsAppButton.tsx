@@ -7,6 +7,9 @@ export default function WhatsAppButton() {
   const pathname = usePathname()
   const { settings } = usePublicSettings()
   const isProductDetail = pathname?.startsWith('/products/')
+  const hideOnCheckoutFlow = pathname === '/cart' || pathname === '/checkout'
+
+  if (hideOnCheckoutFlow) return null
 
   return (
     <a

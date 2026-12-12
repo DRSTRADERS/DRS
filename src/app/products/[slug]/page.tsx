@@ -21,16 +21,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       isActive: true,
     },
   })
-  if (!product) return { title: 'Product Not Found — DRS TRADERS' }
+  if (!product) return { title: 'Product Not Found' }
 
-  const images = parseJSON<string[]>(product.images, [])
+  const rawImages = sanitizeProductImages(product.id, product.images, product.updatedAt)
   return {
-    title: `${product.seoTitle || product.title} — DRS TRADERS`,
+    title: product.seoTitle || product.title,
     description: product.seoDesc || product.description?.slice(0, 160),
     openGraph: {
       title: product.title,
       description: product.description?.slice(0, 200),
-      images: images[0] ? [{ url: images[0], width: 800, height: 800, alt: product.title }] : [],
+      images: rawImages[0] ? [{ url: rawImages[0], width: 800, height: 800, alt: product.title }] : [],
     },
   }
 }
@@ -40,9 +40,6 @@ export const revalidate = 0
 
 export default async function ProductDetailPage({ params }: Props) {
   noStore()
-  if (params.slug.toLowerCase().includes('coco')) {
-    redirect('/sarees')
-  }
 
   const product = await prisma.product.findFirst({
     where: {
@@ -89,6 +86,8 @@ export default async function ProductDetailPage({ params }: Props) {
     updatedAt: p.updatedAt.toISOString(),
   }))
 
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in').replace(/\/$/, '')
+
   // JSON-LD Schema
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -103,7 +102,7 @@ export default async function ProductDetailPage({ params }: Props) {
       price: product.price,
       priceCurrency: 'INR',
       availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: `${process.env.NEXT_PUBLIC_APP_URL}/products/${product.slug}`,
+      url: `${appUrl}/products/${product.slug}`,
       seller: { '@type': 'Organization', name: 'DRS TRADERS' },
     },
     aggregateRating: product.reviewCount > 0 ? {

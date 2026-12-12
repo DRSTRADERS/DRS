@@ -238,11 +238,20 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
                     </div>
                     <div className="min-w-0">
                       <h4 className="font-bold text-sm text-gray-900 truncate">{item.title}</h4>
-                      {item.variant && (
-                        <span className="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-medium">
-                          {item.variant}
-                        </span>
-                      )}
+                      {item.variant && (() => {
+                        let label = item.variant
+                        try {
+                          const parsed = JSON.parse(item.variant)
+                          if (parsed && typeof parsed === 'object') {
+                            label = parsed.label || [parsed.color, parsed.packSize, parsed.weight].filter(Boolean).join(' · ') || item.variant
+                          }
+                        } catch {}
+                        return (
+                          <span className="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-medium">
+                            {label}
+                          </span>
+                        )
+                      })()}
                       <div className="text-xs text-gray-400 mt-1">
                         {formatPrice(item.price)} × {item.quantity}
                       </div>

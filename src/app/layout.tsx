@@ -52,9 +52,6 @@ export const metadata: Metadata = {
   authors: [{ name: 'DRS TRADERS', url: 'https://www.drstraders.in' }],
   creator: 'DRS TRADERS',
   publisher: 'DRS TRADERS',
-  alternates: {
-    canonical: 'https://www.drstraders.in',
-  },
   openGraph: {
     type: 'website',
     locale: 'en_IN',

@@ -27,6 +27,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const statuses = [
     { label: 'All Orders', value: '' },
     { label: 'Pending / Placed', value: 'placed' },
+    { label: 'Confirmed', value: 'confirmed' },
     { label: 'Packed', value: 'packed' },
     { label: 'Shipped', value: 'shipped' },
     { label: 'Out for Delivery', value: 'out_for_delivery' },

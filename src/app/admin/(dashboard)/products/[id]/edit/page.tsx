@@ -514,7 +514,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                     )}
                     <button
                       type="button"
-                      onClick={() => setForm({...form, images: form.images.filter((imgStr: string) => imgStr !== img)})}
+                      onClick={() => setForm({...form, images: form.images.filter((_: string, idx: number) => idx !== i)})}
                       className="flex items-center justify-center gap-1.5 w-full py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm"
                     >
                       <Trash2 className="w-3.5 h-3.5" /> Remove
@@ -535,7 +535,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
               </div>
               <div>
                 <h2 className="font-display font-bold text-lg text-gray-900">Product Variations</h2>
-                <p className="text-xs text-gray-500">Color options, sizes, pack weights (e.g. 5kg, 10kg, Pink Zari)</p>
+                <p className="text-xs text-gray-500">Saree color shades, border weaves, or blouse combinations (e.g. Ruby Maroon Gold Zari, Royal Blue Silver Zari)</p>
               </div>
             </div>
 
@@ -585,7 +585,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
 
                 <div className="flex-1 space-y-2.5 w-full">
                   <input
-                    placeholder="Variation Title (e.g. Royal Maroon Zari, XXL, 10kg Block) *"
+                    placeholder="Variation Title (e.g. Ruby Maroon Gold Zari, Emerald Green) *"
                     value={v.label || v.color || v.packSize || ''}
                     onChange={e => {
                       const newV = [...form.variants]
@@ -621,7 +621,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                     <input
                       type="number"
                       placeholder="Stock"
-                      value={v.stock || ''}
+                      value={v.stock ?? ''}
                       onChange={e => {
                         const newV = [...form.variants]
                         newV[i] = { ...v, stock: Number(e.target.value) }
@@ -685,7 +685,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                   className="input-field bg-white w-1/3 text-xs font-semibold"
                 />
                 <input
-                  placeholder="Detail (e.g. Pure Kanchipuram Silk, 75L Volume)"
+                  placeholder="Detail (e.g. Pure Kanchipuram Silk, 6.2m with unstitched blouse)"
                   value={s.value}
                   onChange={e => {
                     const newS = [...form.specs]

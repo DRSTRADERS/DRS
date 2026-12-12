@@ -55,8 +55,12 @@ export async function GET(
       return new NextResponse('Image Not Found', { status: 404 })
     }
 
-    // If it's already an external HTTP URL or relative URL, redirect to it
-    if (dataUri.startsWith('http://') || dataUri.startsWith('https://') || dataUri.startsWith('/')) {
+    // If it's already an external HTTP URL or safe relative path, redirect to it (block protocol-relative //)
+    if (
+      dataUri.startsWith('http://') ||
+      dataUri.startsWith('https://') ||
+      (dataUri.startsWith('/') && !dataUri.startsWith('//'))
+    ) {
       return NextResponse.redirect(new URL(dataUri, req.url), 302)
     }
 
@@ -66,7 +70,20 @@ export async function GET(
       return new NextResponse('Invalid Image Data', { status: 400 })
     }
 
-    const mime = match[1] || 'image/jpeg'
+    const mime = (match[1] || '').toLowerCase()
+    const ALLOWED_IMAGE_MIMES = new Set([
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/webp',
+      'image/gif',
+      'image/avif',
+    ])
+    if (!ALLOWED_IMAGE_MIMES.has(mime)) {
+      return new NextResponse('Unsupported Image Type', { status: 400 })
+    }
+
+    const safeMime = mime === 'image/jpg' ? 'image/jpeg' : mime
     const base64Data = match[2]
     const buffer = Buffer.from(base64Data, 'base64')
 
@@ -75,8 +92,9 @@ export async function GET(
     return new NextResponse(buffer, {
       status: 200,
       headers: {
-        'Content-Type': mime,
+        'Content-Type': safeMime,
         'Content-Length': buffer.length.toString(),
+        'X-Content-Type-Options': 'nosniff',
         'Cache-Control': hasVersion
           ? 'public, max-age=31536000, immutable'
           : 'public, max-age=0, must-revalidate',

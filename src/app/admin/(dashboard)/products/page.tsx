@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import AdminProductsClient from '@/components/admin/AdminProductsClient'
+import { sanitizeProductImages } from '@/lib/sanitizeImages'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -39,7 +40,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     isActive: p.isActive,
     isBestseller: p.isBestseller,
     isFeatured: p.isFeatured,
-    images: p.images,
+    images: JSON.stringify(sanitizeProductImages(p.id, p.images, p.updatedAt)),
     createdAt: p.createdAt.toISOString(),
   }))
 

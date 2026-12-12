@@ -53,7 +53,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (!body || typeof body !== 'object') {
     return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
   }
-  const { status, note, courierName, trackingNumber, paymentStatus } = body
+  const { status, note, courierName, trackingNumber, paymentStatus, sendWhatsApp } = body
 
   const ALLOWED_STATUSES = ['placed', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'cancelled']
   const ALLOWED_PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded']
@@ -89,8 +89,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     })
   }
 
-  // Trigger Multi-Channel Notifications (WhatsApp + SMS + Email)
-  if (status) {
+  // Trigger Multi-Channel Notifications (WhatsApp + SMS + Email) unless sendWhatsApp === false
+  if (status && sendWhatsApp !== false) {
     if (status === 'shipped') {
       notifyOrderShipped(updatedOrder as any, {
         courierName: updatedOrder.courierName || courierName || 'Our Courier Partner',
@@ -134,11 +134,13 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       return NextResponse.json({ success: true, message: 'Order already deleted' })
     }
 
-    // Clean up dependent tables before deleting order
-    await prisma.orderStatusHistory.deleteMany({ where: { orderId: params.id } })
-    await prisma.whatsAppLog.deleteMany({ where: { orderId: params.id } })
-    await prisma.orderItem.deleteMany({ where: { orderId: params.id } })
-    await prisma.order.delete({ where: { id: params.id } })
+    // Clean up dependent tables atomically before deleting order
+    await prisma.$transaction([
+      prisma.orderStatusHistory.deleteMany({ where: { orderId: params.id } }),
+      prisma.whatsAppLog.deleteMany({ where: { orderId: params.id } }),
+      prisma.orderItem.deleteMany({ where: { orderId: params.id } }),
+      prisma.order.delete({ where: { id: params.id } }),
+    ])
 
     try {
       revalidatePath('/admin')

@@ -20,7 +20,8 @@ import {
   ExternalLink,
   Copy,
   KeyRound,
-  Smartphone
+  Smartphone,
+  AlertCircle
 } from 'lucide-react'
 
 export default function AdminSettingsPage() {
@@ -34,6 +35,7 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [copiedUri, setCopiedUri] = useState(false)
 
   const copyRedirectUri = async () => {
@@ -61,18 +63,23 @@ export default function AdminSettingsPage() {
 
   const save = async () => {
     setSaving(true)
+    setSaveError(null)
     try {
       const res = await fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings),
       })
+      const data = await res.json().catch(() => null)
       if (res.ok) {
         setSaved(true)
         setTimeout(() => setSaved(false), 3000)
+      } else {
+        setSaveError(data?.error || 'Failed to save store settings. Please try again.')
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error(e)
+      setSaveError(e?.message || 'Network error while saving settings.')
     } finally {
       setSaving(false)
     }
@@ -112,6 +119,12 @@ export default function AdminSettingsPage() {
           <p className="text-xs text-gray-500 mt-1">
             Manage your store contact information, shipping rates, payment gateways, and automated notifications.
           </p>
+          {saveError && (
+            <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{saveError}</span>
+            </div>
+          )}
         </div>
 
         <button

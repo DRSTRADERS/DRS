@@ -97,13 +97,13 @@ export default function CheckoutPage() {
       .then((d) => {
         if (cancelled) return
         if (d.valid) applyCoupon(d.code || couponCode, Number(d.discount) || 0)
-        else if (discount !== 0) applyCoupon(couponCode, 0)
+        else removeCoupon()
       })
       .catch(() => {})
     return () => {
       cancelled = true
     }
-  }, [isClient, couponCode, subtotal, applyCoupon])
+  }, [isClient, couponCode, subtotal, applyCoupon, removeCoupon])
 
   const handleApplyCheckoutCoupon = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -214,8 +214,8 @@ export default function CheckoutPage() {
         handler: async (response: any) => {
           try {
             const verifyRes = await fetch('/api/payment/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...response, orderId: order.id }) })
-            const verifyData = await verifyRes.json()
-            if (verifyData.success) { 
+            const verifyData = await verifyRes.json().catch(() => ({}))
+            if (verifyRes.ok && verifyData.success) { 
               trackPurchase({
                 value: finalTotal,
                 currency: 'INR',
@@ -226,9 +226,11 @@ export default function CheckoutPage() {
               router.push(`/order-success?orderId=${order.orderNumber}`) 
             } else {
               alert(verifyData.error || 'Payment verification failed. Please contact support.')
+              setLoading(false)
             }
           } catch (vErr) {
             alert('Error verifying payment. If amount was debited, please contact us with your order ID.')
+            setLoading(false)
           }
         },
         modal: {
