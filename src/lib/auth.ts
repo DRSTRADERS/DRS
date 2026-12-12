@@ -137,17 +137,37 @@ const providers: any[] = [
         const lowerId = rawId.toLowerCase()
         const digits = rawId.replace(/[^0-9]/g, '')
         const p10 = digits.length >= 10 ? digits.slice(-10) : digits
+        const isLoginEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lowerId)
 
-        let otpUser = parsed.uid
-          ? await prisma.user.findUnique({ where: { id: parsed.uid } })
-          : await prisma.user.findFirst({
+        let otpUser = await prisma.user.findFirst({
+          where: {
+            OR: [
+              { email: rawId },
+              { email: lowerId },
+              ...(p10 ? [{ phone: p10 }, { phone: `+91${p10}` }, { email: `phone_${p10}@drstraders.local` }] : []),
+            ],
+          },
+        })
+
+        if (!otpUser && parsed.uid) {
+          otpUser = await prisma.user.findUnique({ where: { id: parsed.uid } })
+        }
+
+        if (!otpUser && isOwnerIdentifier(rawId)) {
+          otpUser =
+            (await prisma.user.findFirst({
               where: {
                 OR: [
-                  { email: lowerId },
-                  ...(p10 ? [{ phone: p10 }, { phone: `+91${p10}` }, { email: `phone_${p10}@drstraders.local` }] : []),
+                  { email: 'drstraders07@gmail.com' },
+                  { email: 'rameshganesan338@gmail.com' },
+                  { phone: '6374966736' },
                 ],
               },
-            })
+            })) ||
+            (await prisma.user.findFirst({
+              where: { email: 'admin@drstraders.com' },
+            }))
+        }
 
         if (!otpUser) {
           if (isOwnerIdentifier(rawId)) return null
@@ -164,7 +184,13 @@ const providers: any[] = [
           })
         }
 
-        return { id: otpUser.id, email: otpUser.email, name: otpUser.name, role: otpUser.role, phone: otpUser.phone }
+        const resolvedOtpEmail = isLoginEmail
+          ? lowerId
+          : otpUser.email === 'admin@drstraders.com' && otpUser.phone
+          ? otpUser.phone
+          : otpUser.email
+
+        return { id: otpUser.id, email: resolvedOtpEmail, name: otpUser.name, role: otpUser.role, phone: otpUser.phone }
       }
 
       if (!credentials?.email || !credentials?.password) return null
@@ -182,7 +208,8 @@ const providers: any[] = [
         throw new Error(`Account temporarily locked due to multiple failed login attempts. Please try again in ${lockCheck.remainingMinutes} minutes.`)
       }
 
-      // 1. Build search criteria strictly on unique identifiers (email or phone — never non-unique display name)
+      // 1. Prioritize exact match on entered identifier before falling back to shared owner records
+      const isEnteredEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lowerInput)
       const searchCriteria: any[] = [
         { email: rawInput },
         { email: lowerInput },
@@ -200,20 +227,27 @@ const providers: any[] = [
         )
       }
 
-      if (isOwner) {
-        searchCriteria.push(
-          { email: 'drstraders07@gmail.com' },
-          { email: 'admin@drstraders.com' },
-          { email: 'rameshganesan338@gmail.com' },
-          { phone: '6374966736' }
-        )
-      }
-
       let user = await prisma.user.findFirst({
         where: {
           OR: searchCriteria
         }
       })
+
+      if (!user && isOwner) {
+        user =
+          (await prisma.user.findFirst({
+            where: {
+              OR: [
+                { email: 'drstraders07@gmail.com' },
+                { email: 'rameshganesan338@gmail.com' },
+                { phone: '6374966736' },
+              ],
+            },
+          })) ||
+          (await prisma.user.findFirst({
+            where: { email: 'admin@drstraders.com' },
+          }))
+      }
       
       // Do not auto-provision accounts on password login (prevents duplicate accounts on typos)
       if (!user) {
@@ -253,11 +287,17 @@ const providers: any[] = [
         return null
       }
 
-      // Successful authentication: reset failed attempt counters
+      // Successful authentication: preserve the original login email when authenticating via owner fallback
       recordSuccessfulLogin(rawInput)
       if (user.email) recordSuccessfulLogin(user.email)
 
-      return { id: user.id, email: user.email, name: user.name, role: user.role, phone: user.phone }
+      const resolvedEmail = isEnteredEmail
+        ? lowerInput
+        : user.email === 'admin@drstraders.com' && (user.phone || phone10)
+        ? user.phone || phone10
+        : user.email
+
+      return { id: user.id, email: resolvedEmail, name: user.name, role: user.role, phone: user.phone }
     },
   }),
 ]

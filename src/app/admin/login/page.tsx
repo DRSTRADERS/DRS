@@ -281,7 +281,7 @@ export default function AdminLoginPage() {
                 <div className="relative">
                   <input
                     type="text"
-                    placeholder="admin@drstraders.com or 6374966736"
+                    placeholder="drstraders07@gmail.com or 6374966736"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     autoCapitalize="none"

@@ -77,16 +77,23 @@ export async function POST(req: NextRequest) {
         { email: `phone_${phone10}@drstraders.local` }
       )
     }
-    if (isOwner) {
-      searchCriteria.push(
-        { email: 'drstraders07@gmail.com' },
-        { email: 'admin@drstraders.com' },
-        { email: 'rameshganesan338@gmail.com' },
-        { phone: '6374966736' }
-      )
-    }
 
-    const existingUser = await prisma.user.findFirst({ where: { OR: searchCriteria } })
+    let existingUser = await prisma.user.findFirst({ where: { OR: searchCriteria } })
+    if (!existingUser && isOwner) {
+      existingUser =
+        (await prisma.user.findFirst({
+          where: {
+            OR: [
+              { email: 'drstraders07@gmail.com' },
+              { email: 'rameshganesan338@gmail.com' },
+              { phone: '6374966736' },
+            ],
+          },
+        })) ||
+        (await prisma.user.findFirst({
+          where: { email: 'admin@drstraders.com' },
+        }))
+    }
 
     const otp = crypto.randomInt(100000, 1000000).toString()
     const otpHash = await bcrypt.hash(otp, 8)

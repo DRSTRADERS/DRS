@@ -81,18 +81,24 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    if (isOwner) {
-      searchCriteria.push(
-        { email: 'drstraders07@gmail.com' },
-        { email: 'admin@drstraders.com' },
-        { email: 'rameshganesan338@gmail.com' },
-        { phone: '6374966736' }
-      )
-    }
-
-    const user = await prisma.user.findFirst({
+    let user = await prisma.user.findFirst({
       where: { OR: searchCriteria },
     })
+    if (!user && isOwner) {
+      user =
+        (await prisma.user.findFirst({
+          where: {
+            OR: [
+              { email: 'drstraders07@gmail.com' },
+              { email: 'rameshganesan338@gmail.com' },
+              { phone: '6374966736' },
+            ],
+          },
+        })) ||
+        (await prisma.user.findFirst({
+          where: { email: 'admin@drstraders.com' },
+        }))
+    }
 
     if (!user) {
       return NextResponse.json(
