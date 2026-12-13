@@ -139,13 +139,26 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
         else if (rawSub.includes('kubera') || rawSub.includes('pattu')) normSub = 'Kubera Pattu'
         else if (rawSub.includes('linen') || rawSub.includes('cotton')) normSub = 'Linen & Cotton'
 
+        const specsObj = parseJSON<Record<string, string>>(product.specs, {})
+        const mainColorEntry = Object.entries(specsObj).find(([k]) =>
+          ['colour', 'color', 'main colour'].includes(k.toLowerCase().trim())
+        )
+        const mainFabricEntry = Object.entries(specsObj).find(([k]) =>
+          ['fabric', 'material', 'main fabric'].includes(k.toLowerCase().trim())
+        )
+        const extraSpecs = Object.entries(specsObj)
+          .filter(([k]) => !['colour', 'color', 'main colour', 'fabric', 'material', 'main fabric'].includes(k.toLowerCase().trim()))
+          .map(([k, v]) => ({ key: k, value: v }))
+
         setForm({
           ...product,
           category: normCat,
           subcategory: normSub,
           images: parseJSON<string[]>(product.images, []),
           variants: parseJSON(product.variants, []),
-          specs: Object.entries(parseJSON<Record<string,string>>(product.specs, {})).map(([k, v]) => ({ key: k, value: v })),
+          mainColor: mainColorEntry ? String(mainColorEntry[1] || '') : '',
+          mainFabric: mainFabricEntry ? String(mainFabricEntry[1] || '') : '',
+          specs: extraSpecs,
           price: product.price?.toString() || '0',
           mrp: product.mrp?.toString() || '',
           cost: product.cost?.toString() || '',
@@ -164,6 +177,19 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
+    const mergedSpecs: Record<string, string> = {}
+    if (form.mainColor?.trim()) mergedSpecs['Colour'] = form.mainColor.trim()
+    if (form.mainFabric?.trim()) mergedSpecs['Fabric'] = form.mainFabric.trim()
+    for (const s of (form.specs || [])) {
+      const k = (s.key || '').trim()
+      const v = (s.value || '').trim()
+      if (!k || !v) continue
+      const lower = k.toLowerCase()
+      if (mergedSpecs['Colour'] && (lower === 'colour' || lower === 'color' || lower === 'main colour')) continue
+      if (mergedSpecs['Fabric'] && (lower === 'fabric' || lower === 'material' || lower === 'main fabric')) continue
+      mergedSpecs[k] = v
+    }
+
     const payload = {
       title: form.title,
       description: form.description || '',
@@ -180,7 +206,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
       isFeatured: Boolean(form.isFeatured),
       images: (form.images || []).filter(Boolean),
       variants: (form.variants || []).filter((v: any) => Object.values(v).some(Boolean)),
-      specs: Object.fromEntries((form.specs || []).filter((s: any) => s.key && s.value).map((s: any) => [s.key, s.value])),
+      specs: mergedSpecs,
     }
     try {
       const targetId = form?.id || productId
@@ -541,11 +567,47 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
 
             <button
               type="button"
-              onClick={() => setForm({...form, variants: [...form.variants, { label: '' }]})}
+              onClick={() => setForm({...form, variants: [...form.variants, { label: '', color: '', fabric: '' }]})}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold border border-purple-200/80 transition-all hover:scale-105 active:scale-95"
             >
               <Plus className="w-4 h-4" /> Add Variation
             </button>
+          </div>
+
+          {/* Main Saree Variation Details (Default Option) */}
+          <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-3">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-900">
+                Main Saree Variation Details
+              </span>
+              <p className="text-[11px] text-amber-800/80 mt-0.5">
+                Shown as the primary option on the product page (e.g. Beige colour &amp; Pure Linen Cotton fabric)
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1 block">
+                  Main Colour / Shade
+                </label>
+                <input
+                  placeholder="e.g. Beige, Ruby Maroon, Pastel Pink"
+                  value={form.mainColor || ''}
+                  onChange={e => setForm({ ...form, mainColor: e.target.value })}
+                  className="input-field bg-white text-sm font-medium"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1 block">
+                  Main Fabric / Material
+                </label>
+                <input
+                  placeholder="e.g. Pure Kanchipuram Silk, Linen Cotton"
+                  value={form.mainFabric || ''}
+                  onChange={e => setForm({ ...form, mainFabric: e.target.value })}
+                  className="input-field bg-white text-sm font-medium"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -594,6 +656,28 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                     }}
                     className="input-field bg-white font-semibold text-sm"
                   />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      placeholder="Colour (e.g. Emerald Green)"
+                      value={v.color || ''}
+                      onChange={e => {
+                        const newV = [...form.variants]
+                        newV[i] = { ...v, color: e.target.value }
+                        setForm({...form, variants: newV})
+                      }}
+                      className="input-field bg-white text-xs"
+                    />
+                    <input
+                      placeholder="Fabric (optional override, e.g. Soft Silk)"
+                      value={v.fabric || ''}
+                      onChange={e => {
+                        const newV = [...form.variants]
+                        newV[i] = { ...v, fabric: e.target.value }
+                        setForm({...form, variants: newV})
+                      }}
+                      className="input-field bg-white text-xs"
+                    />
+                  </div>
                   <div className="grid grid-cols-3 gap-2">
                     <input
                       type="number"

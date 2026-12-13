@@ -35,6 +35,9 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const images = parseJSON<string[]>(product.images, [])
   const variants = parseJSON<any[]>(product.variants, [])
+  const cardSpecs = parseJSON<Record<string, string>>(product.specs, {})
+  const cardColor = product.selectedVariant?.color || (!product.selectedVariant ? (cardSpecs['Colour'] || cardSpecs['Color'] || '') : '')
+  const cardFabric = product.selectedVariant?.fabric || cardSpecs['Fabric'] || cardSpecs['Material'] || ''
   const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
   const isClothes = true
   const isSaree = true
@@ -163,6 +166,11 @@ export default function ProductCard({ product }: ProductCardProps) {
               {product.title}
             </h3>
           </Link>
+          {(cardColor || cardFabric) && (
+            <p className="text-[11px] font-medium text-purple-800/85 truncate mb-1.5">
+              {[cardColor, cardFabric].filter(Boolean).join(' · ')}
+            </p>
+          )}
           {product.description && (
             <p className="text-[11px] sm:text-xs text-stone-500 line-clamp-2 mb-2 leading-relaxed hidden xs:block">
               {product.description}

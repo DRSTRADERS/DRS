@@ -29,11 +29,18 @@ export default function ProductDetail({ product, related }: Props) {
   const searchParams = useSearchParams()
   const images = product.images as string[]
   const variants = product.variants as any[] || []
-  
+  const specs = (product.specs as Record<string, string>) || {}
+  const mainColor =
+    specs['Colour'] || specs['Color'] || specs['colour'] || specs['color'] || specs['Main Colour'] || ''
+  const mainFabric =
+    specs['Fabric'] || specs['Material'] || specs['fabric'] || specs['material'] || specs['Main Fabric'] || ''
+
   const allOptions = [
     {
       isBase: true,
-      label: 'Main',
+      label: mainColor ? `Main (${mainColor})` : 'Main',
+      color: mainColor,
+      fabric: mainFabric,
       price: product.price,
       mrp: product.mrp,
       stock: product.stock,
@@ -93,7 +100,10 @@ export default function ProductDetail({ product, related }: Props) {
   const isSaved =
     wishlistMounted &&
     wishlistItems.some((item) => ((item.slug || '').trim() || item.productId) === (activeSlug || product.id))
-  const specs = product.specs as Record<string, string> || {}
+  const activeColor = selectedVariant?.isBase
+    ? mainColor
+    : selectedVariant?.color || selectedVariant?.label || ''
+  const activeFabric = selectedVariant?.fabric || mainFabric
   const reviews = (product as any).reviews || []
   const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
   const isClothes = true
@@ -296,11 +306,29 @@ export default function ProductDetail({ product, related }: Props) {
             {(selectedVariant?.stock ?? product.stock) > 10 ? 'In Stock' : (selectedVariant?.stock ?? product.stock) > 0 ? `Only ${selectedVariant?.stock ?? product.stock} left!` : 'Out of Stock'}
           </div>
 
+          {/* Selected Variation Colour & Fabric Details */}
+          {(activeColor || activeFabric) && (
+            <div className="flex flex-wrap gap-2 mb-4">
+              {activeColor && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-200/80 text-xs font-medium text-purple-900">
+                  <span className="text-purple-600 font-semibold">Colour:</span>
+                  <span>{activeColor}</span>
+                </span>
+              )}
+              {activeFabric && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-medium text-amber-950">
+                  <span className="text-amber-700 font-semibold">Fabric:</span>
+                  <span>{activeFabric}</span>
+                </span>
+              )}
+            </div>
+          )}
+
           {/* Variants */}
           {variants.length > 0 && (
             <div className="mb-6">
               <label className="text-sm font-semibold text-gray-900 mb-3 block">
-                Selected Option: <span className="font-normal text-gray-600">{selectedVariant?.label || selectedVariant?.color || selectedVariant?.packSize || 'None'}</span>
+                Selected Option: <span className="font-normal text-gray-600">{selectedVariant?.label || selectedVariant?.color || selectedVariant?.packSize || 'Main'}</span>
               </label>
               <div className="flex flex-wrap gap-3">
                 {allOptions.map((v: any, i: number) => {
@@ -311,13 +339,14 @@ export default function ProductDetail({ product, related }: Props) {
 
                   return (
                     <button key={i}
+                      type="button"
                       onClick={() => runSilkTransition(() => { setSelectedVariant(v); setSelectedImage(0); })}
                       className={`relative overflow-hidden flex flex-col bg-white transition-all text-left group ${
                         isSelected 
                           ? `border-2 ${isSaree ? 'border-saree-primary shadow-sm' : 'border-cocopeat-primary shadow-sm'} rounded-lg`
                           : 'border border-gray-300 rounded-lg hover:border-gray-400 hover:shadow-sm'
                       }`}
-                      style={{ minWidth: '76px', maxWidth: '84px' }}>
+                      style={{ minWidth: '84px', maxWidth: '104px' }}>
                       {imgThumb ? (
                         <>
                           <div className={`w-full ${isSaree ? 'h-28 aspect-[9/16]' : 'h-20 aspect-square'} bg-stone-50 overflow-hidden flex items-center justify-center p-1`}>
@@ -325,6 +354,9 @@ export default function ProductDetail({ product, related }: Props) {
                           </div>
                           <div className="w-full h-[1px] bg-gray-200" />
                           <div className="px-1.5 py-1.5 flex flex-col items-start w-full bg-white">
+                            <span className="text-[11px] font-semibold text-gray-800 truncate w-full leading-tight mb-0.5" title={label}>
+                              {label}
+                            </span>
                             <span className="text-xs font-bold text-gray-900 leading-tight">
                               {formatPrice(v.price || product.price)}
                             </span>
