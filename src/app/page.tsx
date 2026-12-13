@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 import { unstable_noStore as noStore } from 'next/cache'
 import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
+import { getSareeCollectionSlug } from '@/lib/constants'
 import FadeIn from '@/components/ui/FadeIn'
 
 export const dynamic = 'force-dynamic'
@@ -39,23 +40,26 @@ export default async function HomePage() {
     console.error('HomePage: Database query fallback triggered:', dbErr)
   }
 
-  const buildVariantCards = (p: any) => {
-    const cards: any[] = [{ ...p, variants: [] }]
-    if (Array.isArray(p.variants) && p.variants.length > 0) {
-      for (const v of p.variants) {
-        if (!v) continue
-        const variantName = v.label || v.color || v.packSize || 'Option'
-        cards.push({
-          ...p,
-          title: `${p.title} - ${variantName}`,
-          price: v.price !== undefined && v.price !== null && v.price !== '' ? Number(v.price) : p.price,
-          mrp: v.mrp !== undefined && v.mrp !== null && v.mrp !== '' ? Number(v.mrp) : p.mrp,
-          stock: v.stock !== undefined && v.stock !== null ? Number(v.stock) : p.stock,
-          images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
-          slug: `${p.slug}?v=${encodeURIComponent(variantName)}`,
-          selectedVariant: v,
-          variants: [],
-        })
+  const expandVariants = (items: any[]) => {
+    const cards: any[] = []
+    for (const p of items) {
+      cards.push({ ...p, variants: [] })
+      if (Array.isArray(p.variants) && p.variants.length > 0) {
+        for (const v of p.variants) {
+          if (!v) continue
+          const variantName = v.label || v.color || v.packSize || 'Option'
+          cards.push({
+            ...p,
+            title: `${p.title} - ${variantName}`,
+            price: v.price !== undefined && v.price !== null && v.price !== '' ? Number(v.price) : p.price,
+            mrp: v.mrp !== undefined && v.mrp !== null && v.mrp !== '' ? Number(v.mrp) : p.mrp,
+            stock: v.stock !== undefined && v.stock !== null ? Number(v.stock) : p.stock,
+            images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
+            slug: `${p.slug}?v=${encodeURIComponent(variantName)}`,
+            selectedVariant: v,
+            variants: [],
+          })
+        }
       }
     }
     return cards
@@ -71,25 +75,53 @@ export default async function HomePage() {
     updatedAt: p.updatedAt.toISOString(),
   }))
 
-  const variantSections = sanitizedProducts
-    .filter((p) => Array.isArray(p.variants) && p.variants.length > 0)
-    .map((p) => {
-      const cards = buildVariantCards(p)
-      const prices = cards.map((c) => Number(c.price) || Number(p.price) || 0).filter((n) => n > 0)
-      const minPrice = prices.length > 0 ? Math.min(...prices) : p.price
+  const collectionGroups = [
+    {
+      id: 'kanchipuram',
+      title: 'Kanchipuram Silk',
+      badgeText: 'Royal Heritage Silk',
+      subtitle: 'Radiant zari korvai borders, bridal weaves, and semi-kanchivaram celebration sarees.',
+      viewAllHref: '/sarees?collection=kanchipuram',
+      viewAllLabel: 'Explore Kanchipuram',
+      match: (slug: string) => slug === 'kanchipuram',
+    },
+    {
+      id: 'banarasi-kubera',
+      title: 'Banarasi & Kubera Pattu',
+      badgeText: 'Festive & Soft Pattu',
+      subtitle: 'Rich Banarasi brocades and luminous Kubera Pattu color variations for festive occasions.',
+      viewAllHref: '/sarees?collection=kubera-pattu',
+      viewAllLabel: 'Shop Banarasi & Pattu',
+      match: (slug: string) => slug === 'banarasi' || slug === 'kubera-pattu',
+    },
+    {
+      id: 'linen',
+      title: 'Linen & Cotton Sarees',
+      badgeText: 'Everyday Grace & Elegance',
+      subtitle: 'Breathable Salem linen cotton sarees and digital printed shades for effortless daily elegance.',
+      viewAllHref: '/sarees?collection=linen-cotton',
+      viewAllLabel: 'Browse Linen & Cotton',
+      match: (slug: string) => slug === 'linen-cotton',
+    },
+  ]
+
+  const matchedIds = new Set<string>()
+  const collectionSections = collectionGroups
+    .map((group) => {
+      const matched = sanitizedProducts.filter((p) => {
+        const slug = getSareeCollectionSlug(p)
+        const ok = group.match(slug)
+        if (ok) matchedIds.add(p.id)
+        return ok
+      })
       return {
-        id: p.id,
-        title: p.title,
-        slug: p.slug,
-        badgeText: `${cards.length} Shades & Variations`,
-        subtitle: `Starting from ₹${Number(minPrice).toLocaleString('en-IN')} — browse all color variations of this saree below.`,
-        cards,
+        ...group,
+        cards: expandVariants(matched),
       }
     })
+    .filter((sec) => sec.cards.length > 0)
 
-  const standaloneSarees = sanitizedProducts
-    .filter((p) => !Array.isArray(p.variants) || p.variants.length === 0)
-    .map((p) => ({ ...p, variants: [] }))
+  const otherSarees = expandVariants(sanitizedProducts.filter((p) => !matchedIds.has(p.id)))
 
   const sanitizedBanners = banners.map(b => {
     const rawLink = (b.link || '').toLowerCase()
@@ -120,14 +152,14 @@ export default async function HomePage() {
         </FadeIn>
 
         <div className="content-visibility-auto">
-          {variantSections.map((sec, idx) => (
+          {collectionSections.map((sec, idx) => (
             <FadeIn key={sec.id} delay={0.05 * (idx % 3)}>
               <BestsellerCarousel
                 title={sec.title}
                 subtitle={sec.subtitle}
                 badgeText={sec.badgeText}
-                viewAllHref={`/products/${sec.slug}`}
-                viewAllLabel="View Saree Page"
+                viewAllHref={sec.viewAllHref}
+                viewAllLabel={sec.viewAllLabel}
                 alternateBg={idx % 2 === 1}
                 products={sec.cards as any}
                 theme="saree"
@@ -135,16 +167,16 @@ export default async function HomePage() {
             </FadeIn>
           ))}
 
-          {standaloneSarees.length > 0 && (
+          {otherSarees.length > 0 && (
             <FadeIn delay={0.1}>
               <BestsellerCarousel
-                title={variantSections.length > 0 ? 'More Signature Sarees' : 'Signature Silk & Designer Sarees'}
-                subtitle="Exclusive single-edition silk, Banarasi brocade, and crisp cotton sarees from Salem looms."
+                title="More Signature Sarees"
+                subtitle="Curated silk and designer sarees direct from Salem looms."
                 badgeText="Curated Heritage Collection"
                 viewAllHref="/sarees"
                 viewAllLabel="Explore All"
-                alternateBg={variantSections.length % 2 === 1}
-                products={standaloneSarees as any}
+                alternateBg={collectionSections.length % 2 === 1}
+                products={otherSarees as any}
                 theme="saree"
               />
             </FadeIn>
