@@ -75,7 +75,24 @@ export default function ProductDetail({ product, related }: Props) {
     setWishlistMounted(true)
   }, [])
 
-  const isSaved = wishlistMounted && wishlistItems.some((item) => item.productId === product.id)
+  const selectedVariantLabel =
+    selectedVariant && !selectedVariant.isBase
+      ? selectedVariant.label || selectedVariant.color || selectedVariant.packSize || ''
+      : ''
+  const activeSlug = selectedVariantLabel
+    ? `${product.slug}?v=${encodeURIComponent(selectedVariantLabel)}`
+    : product.slug
+  const activeTitle = selectedVariantLabel
+    ? `${product.title} - ${selectedVariantLabel}`
+    : product.title
+
+  useEffect(() => {
+    setWishlistNotice('')
+  }, [activeSlug])
+
+  const isSaved =
+    wishlistMounted &&
+    wishlistItems.some((item) => ((item.slug || '').trim() || item.productId) === (activeSlug || product.id))
   const specs = product.specs as Record<string, string> || {}
   const reviews = (product as any).reviews || []
   const discount = product.mrp ? getDiscountPercent(product.price, product.mrp) : 0
@@ -197,15 +214,16 @@ export default function ProductDetail({ product, related }: Props) {
               <button
                 type="button"
                 aria-pressed={isSaved}
-                aria-label={`Save ${product.title} to wishlist`}
+                aria-label={`Save ${activeTitle} to wishlist`}
                 onClick={() => {
                   const nowSaved = toggleWishlist({
                     productId: product.id,
-                    title: product.title,
-                    slug: product.slug,
+                    title: activeTitle,
+                    slug: activeSlug,
                     price: selectedVariant?.price || product.price,
                     mrp: selectedVariant?.mrp || product.mrp,
                     image: currentImage || images[0] || '',
+                    variant: selectedVariant?.isBase ? undefined : selectedVariant,
                     subcategory: product.subcategory,
                     category: product.category,
                   })
@@ -221,8 +239,8 @@ export default function ProductDetail({ product, related }: Props) {
                 <span>{isSaved ? 'Saved' : 'Save'}</span>
               </button>
               <ShareSareeButton
-                title={product.title}
-                slug={product.slug}
+                title={activeTitle}
+                slug={activeSlug}
                 price={selectedVariant?.price || product.price}
                 variant="pill"
                 className="flex-shrink-0"

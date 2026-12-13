@@ -29,7 +29,9 @@ export default function ProductCard({ product }: ProductCardProps) {
     }
   }, [])
 
-  const isWishlisted = mounted && wishlistItems.some((item) => item.productId === product.id)
+  const wishlistKey = (product.slug || '').trim() || product.id
+  const isWishlisted =
+    mounted && wishlistItems.some((item) => ((item.slug || '').trim() || item.productId) === wishlistKey)
 
   const images = parseJSON<string[]>(product.images, [])
   const variants = parseJSON<any[]>(product.variants, [])
@@ -97,6 +99,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               price: product.price,
               mrp: product.mrp,
               image: images[0] || '',
+              variant: product.selectedVariant || undefined,
               subcategory: product.subcategory,
               category: product.category,
             })

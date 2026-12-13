@@ -742,7 +742,7 @@ export default function AccountPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {wishlistItems.map((saved) => (
                   <article
-                    key={saved.productId}
+                    key={saved.slug || saved.productId}
                     className="flex flex-col justify-between gap-3 p-4 rounded-2xl border border-stone-200/80 hover:border-rose-300 bg-stone-50/40 hover:bg-white transition-all shadow-2xs"
                   >
                     <div className="flex items-center gap-3.5">
@@ -781,6 +781,7 @@ export default function AccountPage() {
                             title: saved.title,
                             price: saved.price,
                             image: saved.image,
+                            variant: saved.variant || undefined,
                             quantity: 1,
                             slug: saved.slug,
                             category: saved.category,
@@ -799,7 +800,7 @@ export default function AccountPage() {
                       />
                       <button
                         type="button"
-                        onClick={() => removeWishlistItem(saved.productId)}
+                        onClick={() => removeWishlistItem(saved.productId, saved.slug)}
                         aria-label={`Remove ${saved.title} from saved sarees`}
                         className="min-w-[40px] min-h-[40px] p-2 rounded-xl border border-stone-200 bg-white hover:bg-rose-50 text-stone-500 hover:text-rose-600 flex items-center justify-center transition-colors"
                       >
@@ -845,7 +846,9 @@ export default function AccountPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {sarees.map((saree) => {
                   const imgs = parseJSON<string[]>(saree.images, [])
-                  const isLiked = wishlistItems.some((item) => item.productId === saree.id)
+                  const isLiked = wishlistItems.some(
+                    (item) => ((item.slug || '').trim() || item.productId) === ((saree.slug || '').trim() || saree.id)
+                  )
                   return (
                     <article
                       key={saree.id}
