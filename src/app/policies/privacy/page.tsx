@@ -2,7 +2,7 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Privacy Policy — DRS TRADERS' }
+export const metadata: Metadata = { title: 'Privacy Policy' }
 
 export default function PrivacyPolicyPage() {
   return (

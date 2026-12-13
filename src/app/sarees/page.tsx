@@ -3,18 +3,22 @@ import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import ClothesCatalog from '@/components/clothes/ClothesCatalog'
 import { prisma } from '@/lib/prisma'
-import { parseJSON } from '@/lib/utils'
-import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
+import { sanitizeBannerImage } from '@/lib/sanitizeImages'
+import { fetchSanitizedActiveSarees, expandProductVariants } from '@/lib/catalog'
 import { normalizeSareeCollection } from '@/lib/constants'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { unstable_noStore as noStore } from 'next/cache'
 
 export const metadata: Metadata = {
-  title: 'Shop Pure Silk & Designer Sarees Online — Kanchipuram, Banarasi, Kubera Pattu | DRS TRADERS',
-  description: 'Explore exquisite Kanchipuram Silk, Banarasi Botty Semi Katan, Kubera Pattu, and Linen Cotton Sarees direct from Salem weavers. Pan-India express shipping & UPI / COD available.',
+  title: 'Shop Salem & Elampillai Silk Sarees Online — Kanchipuram, Kubera Pattu & Linen',
+  description: 'Explore authentic Salem silk sarees, Elampillai soft pattu sarees, Kanchipuram zari borders, Banarasi semi-katan, Kubera Pattu, and linen cotton sarees direct from Salem weavers. Pan-India express shipping & COD.',
   keywords: [
+    'saree',
+    'salem saree',
     'salem silk sarees',
+    'elampillai saree',
+    'elampillai pattu saree',
     'kanchipuram silk saree online',
     'banarasi semi katan saree',
     'kubera pattu saree',
@@ -52,18 +56,12 @@ export default async function SareesPage({ searchParams }: { searchParams: Recor
   noStore()
   const activeCol = normalizeSareeCollection(searchParams?.collection || searchParams?.subcategory)
 
-  let products: any[] = []
+  let sanitizedProducts: any[] = []
   let sareeBanner: any = null
 
   try {
     const res = await Promise.all([
-      prisma.product.findMany({
-        where: {
-          isActive: true,
-          category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
-        },
-        orderBy: [{ createdAt: 'desc' }, { isBestseller: 'desc' }],
-      }),
+      fetchSanitizedActiveSarees(),
       prisma.banner.findFirst({
         where: {
           isActive: true,
@@ -72,54 +70,37 @@ export default async function SareesPage({ searchParams }: { searchParams: Recor
         orderBy: { updatedAt: 'desc' },
       }),
     ])
-    products = res[0]
+    sanitizedProducts = res[0]
     sareeBanner = res[1]
   } catch (dbErr) {
     console.error('SareesPage: DB fallback triggered:', dbErr)
   }
 
-  const expandVariants = (items: any[]) => {
-    const expanded = []
-    for (const p of items) {
-      expanded.push({ ...p, variants: [] })
-      if (p.variants && Array.isArray(p.variants) && p.variants.length > 0) {
-        for (const v of p.variants) {
-          if (!v) continue
-          const variantName = v.label || v.color || v.packSize || 'Option'
-          expanded.push({
-            ...p,
-            title: `${p.title} - ${variantName}`,
-            price: v.price !== undefined && v.price !== null && v.price !== '' ? Number(v.price) : p.price,
-            mrp: v.mrp !== undefined && v.mrp !== null && v.mrp !== '' ? Number(v.mrp) : p.mrp,
-            stock: v.stock !== undefined && v.stock !== null ? Number(v.stock) : p.stock,
-            images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
-            slug: `${p.slug}?v=${encodeURIComponent(variantName)}`,
-            selectedVariant: v,
-            variants: [],
-          })
-        }
-      }
-    }
-    return expanded
-  }
-
-  const parsed = expandVariants(
-    products.map(p => ({
-      ...p,
-      images: sanitizeProductImages(p.id, p.images, p.updatedAt),
-      specs: parseJSON(p.specs, {}),
-      variants: sanitizeProductVariants(p.id, p.variants, p.updatedAt),
-      tags: parseJSON(p.tags, []),
-      createdAt: p.createdAt.toISOString(),
-      updatedAt: p.updatedAt.toISOString(),
-    }))
-  )
-
+  const parsed = expandProductVariants(sanitizedProducts)
   const bannerImg = sareeBanner ? sanitizeBannerImage(sareeBanner) : '/saree-banner.jpg'
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in').replace(/\/$/, '')
+  const collectionJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Salem & Elampillai Silk & Designer Sarees — DRS TRADERS',
+    url: `${baseUrl}/sarees`,
+    description: 'Pure Salem Silk, Elampillai Pattu, Kanchipuram, Banarasi, Kubera Pattu & Linen Cotton Sarees online.',
+    breadcrumb: {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+        { '@type': 'ListItem', position: 2, name: 'Sarees', item: `${baseUrl}/sarees` },
+      ],
+    },
+  }
 
   return (
     <>
       <Header />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd).replace(/</g, '\\u003c') }}
+      />
       <Suspense fallback={<SareeLoadingSkeleton bannerImg={bannerImg} />}>
         <ClothesCatalog
           initialProducts={parsed}

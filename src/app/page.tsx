@@ -5,75 +5,47 @@ import HeroSection from '@/components/home/HeroSection'
 import CategoryGrid from '@/components/home/CategoryGrid'
 import BestsellerCarousel from '@/components/home/BestsellerCarousel'
 import TrustBlock from '@/components/home/TrustBlock'
+import SareeHeritageSeo from '@/components/home/SareeHeritageSeo'
 import { prisma } from '@/lib/prisma'
-import { parseJSON } from '@/lib/utils'
 import { unstable_noStore as noStore } from 'next/cache'
-import { sanitizeBannerImage, sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
+import { sanitizeBannerImage } from '@/lib/sanitizeImages'
+import { fetchSanitizedActiveSarees, expandProductVariants } from '@/lib/catalog'
 import { getSareeCollectionSlug } from '@/lib/constants'
 import FadeIn from '@/components/ui/FadeIn'
+import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
+export const metadata: Metadata = {
+  title: {
+    absolute: 'DRS TRADERS — Salem & Elampillai Silk Sarees Online | Kanchipuram, Pattu & Linen',
+  },
+  description:
+    'Shop authentic Salem sarees, Elampillai pattu sarees, Kanchipuram silk, Kubera Pattu, Banarasi & linen cotton sarees direct from Salem weavers. Pan-India shipping & COD.',
+  alternates: {
+    canonical: 'https://www.drstraders.in/',
+  },
+}
+
 export default async function HomePage() {
   noStore()
-  let sareeProducts: any[] = []
+  let sanitizedProducts: any[] = []
   let banners: any[] = []
 
   try {
     const results = await Promise.all([
-      prisma.product.findMany({
-        where: {
-          isActive: true,
-          category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
-        },
-        orderBy: [{ isBestseller: 'desc' }, { createdAt: 'desc' }],
-      }),
+      fetchSanitizedActiveSarees(),
       prisma.banner.findMany({
         where: { isActive: true, type: { in: ['hero', 'saree', 'clothes'] } },
         orderBy: [{ order: 'asc' }, { updatedAt: 'desc' }],
       }),
     ])
-    sareeProducts = results[0]
+    sanitizedProducts = results[0]
     banners = results[1]
   } catch (dbErr) {
     console.error('HomePage: Database query fallback triggered:', dbErr)
   }
-
-  const expandVariants = (items: any[]) => {
-    const cards: any[] = []
-    for (const p of items) {
-      cards.push({ ...p, variants: [] })
-      if (Array.isArray(p.variants) && p.variants.length > 0) {
-        for (const v of p.variants) {
-          if (!v) continue
-          const variantName = v.label || v.color || v.packSize || 'Option'
-          cards.push({
-            ...p,
-            title: `${p.title} - ${variantName}`,
-            price: v.price !== undefined && v.price !== null && v.price !== '' ? Number(v.price) : p.price,
-            mrp: v.mrp !== undefined && v.mrp !== null && v.mrp !== '' ? Number(v.mrp) : p.mrp,
-            stock: v.stock !== undefined && v.stock !== null ? Number(v.stock) : p.stock,
-            images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
-            slug: `${p.slug}?v=${encodeURIComponent(variantName)}`,
-            selectedVariant: v,
-            variants: [],
-          })
-        }
-      }
-    }
-    return cards
-  }
-
-  const sanitizedProducts = sareeProducts.map(p => ({
-    ...p,
-    images: sanitizeProductImages(p.id, p.images, p.updatedAt),
-    specs: parseJSON(p.specs, {}),
-    variants: sanitizeProductVariants(p.id, p.variants, p.updatedAt),
-    tags: parseJSON(p.tags, []),
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
-  }))
 
   const collectionGroups = [
     {
@@ -116,12 +88,12 @@ export default async function HomePage() {
       })
       return {
         ...group,
-        cards: expandVariants(matched),
+        cards: expandProductVariants(matched),
       }
     })
     .filter((sec) => sec.cards.length > 0)
 
-  const otherSarees = expandVariants(sanitizedProducts.filter((p) => !matchedIds.has(p.id)))
+  const otherSarees = expandProductVariants(sanitizedProducts.filter((p) => !matchedIds.has(p.id)))
 
   const sanitizedBanners = banners.map(b => {
     const rawLink = (b.link || '').toLowerCase()
@@ -143,7 +115,7 @@ export default async function HomePage() {
       <Header />
       <main className="overflow-x-hidden">
         <h1 className="sr-only">
-          DRS TRADERS — Kanchipuram Silk, Banarasi, Kubera Pattu &amp; Linen Cotton Sarees | Salem, Tamil Nadu
+          DRS TRADERS — Salem Sarees, Elampillai Pattu Sarees, Kanchipuram Silk, Banarasi, Kubera Pattu &amp; Linen Cotton Sarees | Salem, Tamil Nadu
         </h1>
         <HeroSection banners={sanitizedBanners} />
 
@@ -188,6 +160,8 @@ export default async function HomePage() {
             <TrustBlock />
           </FadeIn>
         </div>
+
+        <SareeHeritageSeo />
       </main>
       <Footer />
       <WhatsAppButton />

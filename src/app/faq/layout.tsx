@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Frequently Asked Questions (FAQ) — DRS TRADERS',
+  title: 'Frequently Asked Questions (FAQ) — Salem & Elampillai Sarees',
   description: 'Find answers about shipping, pan-India delivery, 7-day easy returns, payment methods (COD, UPI, cards), and GST invoice for DRS TRADERS orders.',
   keywords: [
     'DRS TRADERS FAQ',

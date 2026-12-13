@@ -30,7 +30,7 @@ export const SAREE_COLLECTIONS: SubCategoryConfig[] = [
     slug: 'kanchipuram',
     icon: '',
     desc: 'Royal Kanchivaram & Semi-Silk Zari Border Bridal Sarees',
-    searchTerms: ['kanchipuram', 'kanchivaram', 'party', 'bridal', 'zari'],
+    searchTerms: ['kanchipuram', 'kanchivaram', 'party', 'bridal', 'zari', 'salem', 'elampillai'],
   },
   {
     id: 'banarasi',
@@ -46,7 +46,7 @@ export const SAREE_COLLECTIONS: SubCategoryConfig[] = [
     slug: 'kubera-pattu',
     icon: '',
     desc: 'Lush Soft-Silk Kubera Pattu Sarees with Temple Borders',
-    searchTerms: ['kubera', 'pattu', 'silk', 'temple', 'wedding'],
+    searchTerms: ['kubera', 'pattu', 'silk', 'temple', 'wedding', 'elampillai', 'elampillai pattu', 'soft silk'],
   },
   {
     id: 'linen-cotton',
@@ -54,7 +54,7 @@ export const SAREE_COLLECTIONS: SubCategoryConfig[] = [
     slug: 'linen-cotton',
     icon: '',
     desc: 'Breathable Salem Linen & Pure Cotton Drapes',
-    searchTerms: ['linen', 'cotton', 'daily', 'office'],
+    searchTerms: ['linen', 'cotton', 'daily', 'office', 'salem', 'salem saree'],
   },
 ]
 

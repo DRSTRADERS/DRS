@@ -93,7 +93,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm text-stone-400 leading-relaxed max-w-sm mb-6">
-              Salem’s signature destination for handpicked Kanchipuram Silk, Banarasi Botty, Kubera Pattu, and Linen Cotton Sarees crafted by master artisans for weddings, celebrations, and timeless elegance.
+              Salem’s signature destination for handpicked Elampillai Pattu, Kanchipuram Silk, Banarasi Botty, Kubera Pattu, and Linen Cotton Sarees crafted by master artisans for weddings, celebrations, and timeless elegance.
             </p>
 
             <div className="flex items-center gap-3">
@@ -136,6 +136,16 @@ export default function Footer() {
               <li>
                 <Link href="/sarees" className="text-stone-300 font-semibold hover:text-amber-300 transition-colors">
                   All Sarees
+                </Link>
+              </li>
+              <li>
+                <Link href="/salem-sarees" className="text-stone-300 font-semibold hover:text-amber-300 transition-colors">
+                  Salem Sarees
+                </Link>
+              </li>
+              <li>
+                <Link href="/elampillai-sarees" className="text-stone-300 font-semibold hover:text-amber-300 transition-colors">
+                  Elampillai Pattu Sarees
                 </Link>
               </li>
               {SAREE_COLLECTIONS.map((sub) => (
