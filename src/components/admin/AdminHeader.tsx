@@ -2,16 +2,26 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSession } from 'next-auth/react'
-import { ExternalLink, Mail, Plus, Sparkles } from 'lucide-react'
+import { ExternalLink, Mail, Plus, ShieldCheck } from 'lucide-react'
+import type { StaffPermission } from '@/lib/staffPermissions'
 
 interface AdminHeaderProps {
   adminEmail?: string
+  userRole?: 'admin' | 'worker'
+  designation?: string
+  permissions?: StaffPermission[]
 }
 
-export default function AdminHeader({ adminEmail }: AdminHeaderProps) {
+export default function AdminHeader({
+  adminEmail,
+  userRole = 'admin',
+  designation,
+  permissions = [],
+}: AdminHeaderProps) {
   const pathname = usePathname()
   const { data: session } = useSession()
   const loggedInEmail = session?.user?.email || adminEmail
+  const canManageProducts = userRole !== 'worker' || permissions.includes('products')
 
   const getPageTitle = () => {
     if (pathname === '/admin') return 'Executive Dashboard'
@@ -24,6 +34,7 @@ export default function AdminHeader({ adminEmail }: AdminHeaderProps) {
     if (pathname.startsWith('/admin/coupons')) return 'Coupons & Discount Manager'
     if (pathname.startsWith('/admin/banners')) return 'Store Banners & Promotions'
     if (pathname.startsWith('/admin/whatsapp')) return 'WhatsApp Notifications'
+    if (pathname.startsWith('/admin/workers')) return 'Worker Access Portal'
     if (pathname.startsWith('/admin/settings')) return 'Store Configuration'
     return 'Admin Management'
   }
@@ -45,6 +56,10 @@ export default function AdminHeader({ adminEmail }: AdminHeaderProps) {
               <span className="truncate">{loggedInEmail}</span>
             </span>
           )}
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/70 inline-flex items-center gap-1">
+            <ShieldCheck className="w-3 h-3 text-amber-600 flex-shrink-0" />
+            <span>{userRole === 'worker' ? designation || 'Store Staff' : 'Owner Admin'}</span>
+          </span>
           <span className="text-xs text-gray-400 font-medium">· Salem, Tamil Nadu</span>
         </div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-purple-950 to-pink-900 bg-clip-text text-transparent">
@@ -64,7 +79,7 @@ export default function AdminHeader({ adminEmail }: AdminHeaderProps) {
           <span>Customer View</span>
         </Link>
 
-        {!pathname.startsWith('/admin/products/new') && (
+        {canManageProducts && !pathname.startsWith('/admin/products/new') && (
           <Link
             href="/admin/products/new"
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl saree-gradient text-white text-xs font-bold shadow-md shadow-fuchsia-600/20 hover:shadow-lg hover:shadow-fuchsia-600/30 hover:-translate-y-0.5 transition-all"

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
-import { verifyAdmin } from '@/lib/adminAuth'
+import { verifyOwnerAdmin } from '@/lib/adminAuth'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -61,8 +61,8 @@ const SECRET_SETTINGS_KEYS = new Set([
 const MASK_PLACEHOLDER = '••••••••'
 
 export async function GET(req: NextRequest) {
-  if (!(await verifyAdmin(req))) {
-    return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
+  if (!(await verifyOwnerAdmin(req))) {
+    return NextResponse.json({ error: 'Forbidden: Store Owner Admin access required' }, { status: 403 })
   }
 
   const settings = await prisma.siteSettings.findMany()
@@ -95,8 +95,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await verifyAdmin(req))) {
-    return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
+  if (!(await verifyOwnerAdmin(req))) {
+    return NextResponse.json({ error: 'Forbidden: Store Owner Admin access required' }, { status: 403 })
   }
 
   const body = await req.json().catch(() => null)

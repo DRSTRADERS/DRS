@@ -270,7 +270,7 @@ function LoginFormContent() {
       try {
         const sessionRes = await fetch('/api/auth/session')
         const sessionData = await sessionRes.json()
-        const isAdmin = sessionData?.user?.role === 'admin'
+        const isAdmin = sessionData?.user?.role === 'admin' || sessionData?.user?.role === 'worker'
         if (isAdmin && (callbackUrl === '/' || !callbackUrl || callbackUrl.includes('/login'))) {
           window.location.href = '/admin'
           return
@@ -347,7 +347,7 @@ function LoginFormContent() {
       try {
         const sessionRes = await fetch('/api/auth/session')
         const sessionData = await sessionRes.json()
-        const isAdmin = sessionData?.user?.role === 'admin'
+        const isAdmin = sessionData?.user?.role === 'admin' || sessionData?.user?.role === 'worker'
         
         // If owner/admin logged in and callbackUrl is default '/', direct to /admin
         if (isAdmin && (callbackUrl === '/' || !callbackUrl || callbackUrl.includes('/login'))) {

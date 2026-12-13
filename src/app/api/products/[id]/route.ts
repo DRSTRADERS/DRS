@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 async function requireAdmin(req: NextRequest): Promise<boolean> {
-  return verifyAdmin(req)
+  return verifyAdmin(req, 'products')
 }
 
 function triggerRevalidation(slug?: string) {

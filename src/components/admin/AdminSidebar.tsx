@@ -17,33 +17,62 @@ import {
   ShieldCheck,
   ChevronRight,
   FileSpreadsheet,
-  Tag
+  Tag,
+  Users
 } from 'lucide-react'
 import { useState } from 'react'
+import type { StaffPermission } from '@/lib/staffPermissions'
 
-const navItems = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
-  { href: '/admin/products', label: 'Product Catalog', icon: Package, badge: 'Inventory' },
-  { href: '/admin/orders', label: 'Customer Orders', icon: ShoppingBag, badge: 'Live' },
-  { href: '/admin/gst-reports', label: 'GST Reports', icon: FileSpreadsheet, badge: 'GSTR-1/3B' },
-  { href: '/admin/coupons', label: 'Coupons & Discounts', icon: Tag, badge: 'Offers' },
-  { href: '/admin/banners', label: 'Hero Banners', icon: ImageIcon },
-  { href: '/admin/whatsapp', label: 'Alerts & Messages', icon: MessageSquare, badge: 'Multi-Channel' },
-  { href: '/admin/settings', label: 'Store Settings', icon: Settings },
+interface AdminNavItem {
+  href: string
+  label: string
+  icon: any
+  badge?: string
+  permission?: StaffPermission
+  ownerOnly?: boolean
+}
+
+const navItems: AdminNavItem[] = [
+  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview', permission: 'dashboard' },
+  { href: '/admin/products', label: 'Product Catalog', icon: Package, badge: 'Inventory', permission: 'products' },
+  { href: '/admin/orders', label: 'Customer Orders', icon: ShoppingBag, badge: 'Live', permission: 'orders' },
+  { href: '/admin/gst-reports', label: 'GST Reports', icon: FileSpreadsheet, badge: 'GSTR-1/3B', permission: 'gst' },
+  { href: '/admin/coupons', label: 'Coupons & Discounts', icon: Tag, badge: 'Offers', permission: 'coupons' },
+  { href: '/admin/banners', label: 'Hero Banners', icon: ImageIcon, permission: 'banners' },
+  { href: '/admin/whatsapp', label: 'Alerts & Messages', icon: MessageSquare, badge: 'Multi-Channel', permission: 'alerts' },
+  { href: '/admin/workers', label: 'Worker Access', icon: Users, badge: 'Staff Portal', ownerOnly: true },
+  { href: '/admin/settings', label: 'Store Settings', icon: Settings, ownerOnly: true },
 ]
 
 interface AdminSidebarProps {
   adminEmail?: string
   adminName?: string
+  userRole?: 'admin' | 'worker'
+  designation?: string
+  permissions?: StaffPermission[]
 }
 
-export default function AdminSidebar({ adminEmail, adminName }: AdminSidebarProps) {
+export default function AdminSidebar({
+  adminEmail,
+  adminName,
+  userRole = 'admin',
+  designation,
+  permissions = [],
+}: AdminSidebarProps) {
   const pathname = usePathname()
   const { data: session } = useSession()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const displayEmail = session?.user?.email || adminEmail || 'Signed in'
-  const displayName = session?.user?.name || adminName || 'Admin Account'
+  const displayName = adminName || session?.user?.name || (userRole === 'worker' ? 'Staff Member' : 'Admin Account')
+  const visibleNavItems = navItems.filter((item) => {
+    if (userRole !== 'worker') return true
+    if (item.ownerOnly) return false
+    if (!item.permission) return true
+    return permissions.includes(item.permission)
+  })
+  const consoleSubtitle =
+    userRole === 'worker' ? designation || 'Staff Console' : 'Executive Console'
   const initials = (displayName || displayEmail || 'AD')
     .split(/[\s@._-]+/)
     .filter(Boolean)
@@ -69,15 +98,19 @@ export default function AdminSidebar({ adminEmail, adminName }: AdminSidebarProp
               <span className="font-display font-bold text-base tracking-wide text-white leading-tight truncate">DRS TRADERS</span>
               <Sparkles className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
             </div>
-            <p className="text-[11px] font-medium text-purple-300/70 tracking-wider uppercase">Executive Console</p>
+            <p className="text-[11px] font-medium text-purple-300/70 tracking-wider uppercase truncate">
+              {consoleSubtitle}
+            </p>
           </div>
         </div>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
-        <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-purple-300/50">Management</div>
-        {navItems.map(({ href, label, icon: Icon, badge }) => {
+        <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-purple-300/50">
+          {userRole === 'worker' ? 'Authorized Modules' : 'Management'}
+        </div>
+        {visibleNavItems.map(({ href, label, icon: Icon, badge }) => {
           const isActive = pathname === href || (href !== '/admin' && pathname.startsWith(href))
           return (
             <Link

@@ -13,7 +13,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
 async function handleUpdate(req: Request, id: string) {
   try {
-    if (!await verifyAdmin(req)) {
+    if (!await verifyAdmin(req, 'banners')) {
       return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
     }
 
@@ -45,7 +45,7 @@ async function handleUpdate(req: Request, id: string) {
 
 export async function DELETE(req: Request, { params }: { params: { id: string } }) {
   try {
-    if (!await verifyAdmin(req)) {
+    if (!await verifyAdmin(req, 'banners')) {
       return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
     }
 

@@ -3,14 +3,14 @@ import { prisma } from '@/lib/prisma'
 import { sendWhatsAppText, buildShippedMessage, buildOutForDeliveryMessage, buildDeliveredMessage } from '@/lib/whatsapp'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { isOwnerEmail } from '@/lib/adminAuth'
+import { verifyAdmin } from '@/lib/adminAuth'
 import { verifyDriverToken } from '@/lib/driverAuth'
 import { sanitizePlainText } from '@/lib/sanitize'
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const session = await getServerSession(authOptions)
-    const isAdmin = session?.user && ((session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email))
+    const isAdmin = await verifyAdmin(req, 'orders')
     
     const body = await req.json().catch(() => null)
     if (!body || typeof body !== 'object') {

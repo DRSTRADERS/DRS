@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { isOwnerEmail } from '@/lib/adminAuth'
+import { verifyAdmin } from '@/lib/adminAuth'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
   }
 
   const session = await getServerSession(authOptions)
-  const isAdmin = Boolean(session?.user && ((session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email)))
+  const isAdmin = await verifyAdmin(req, 'orders')
   const sessionEmail = (session?.user?.email || '').trim().toLowerCase()
   const orderEmail = (order.customerEmail || '').trim().toLowerCase()
   const sessionDigits = String((session?.user as any)?.phone || '').replace(/[^0-9]/g, '').slice(-10)

@@ -4,7 +4,7 @@ import { parseJSON } from '@/lib/utils'
 import DriverStatusUpdater from '@/components/driver/DriverStatusUpdater'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { isOwnerEmail } from '@/lib/adminAuth'
+import { verifyAdmin } from '@/lib/adminAuth'
 import { verifyDriverToken } from '@/lib/driverAuth'
 
 export default async function DriverOrderPage({ 
@@ -16,7 +16,7 @@ export default async function DriverOrderPage({
 }) {
   // Authorization: Must be authenticated Admin OR hold cryptographically signed physical delivery token
   const session = await getServerSession(authOptions)
-  const isAdmin = session?.user && ((session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email))
+  const isAdmin = await verifyAdmin(undefined, 'orders')
   const isAuthorizedDriver = verifyDriverToken(params.id, searchParams?.token)
 
   if (!isAdmin && !isAuthorizedDriver) {

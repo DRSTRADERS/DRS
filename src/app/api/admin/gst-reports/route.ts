@@ -106,7 +106,7 @@ function parsePeriodRange(searchParams: URLSearchParams): {
 }
 
 export async function GET(req: NextRequest) {
-  if (!(await verifyAdmin(req))) {
+  if (!(await verifyAdmin(req, 'gst'))) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 

@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { generateOrderId, parseJSON } from '@/lib/utils'
 import { notifyOrderPlaced } from '@/lib/notifications'
-import { isOwnerEmail } from '@/lib/adminAuth'
+import { verifyAdmin } from '@/lib/adminAuth'
 import { sanitizePlainText } from '@/lib/sanitize'
 
 const orderRateLimitMap = new Map<string, { count: number; firstOrder: number }>()
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1)
   const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20') || 20))
 
-  const isAdmin = (session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email)
+  const isAdmin = await verifyAdmin(req, 'orders')
   const where: any = {}
   
   // Non-admins can only see their own orders (IDOR protection)

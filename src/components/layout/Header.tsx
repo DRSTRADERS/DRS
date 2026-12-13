@@ -270,21 +270,21 @@ export default function Header() {
                           {(session.user as any)?.name || 'Valued Customer'}
                         </p>
                         <p className="text-[11px] text-stone-500 truncate">{(session.user as any)?.email}</p>
-                        {(session.user as any)?.role === 'admin' && (
+                        {((session.user as any)?.role === 'admin' || (session.user as any)?.role === 'worker') && (
                           <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
-                            Admin
+                            {(session.user as any)?.role === 'worker' ? 'Staff' : 'Admin'}
                           </span>
                         )}
                       </div>
                       <div className="py-1">
-                        {(session.user as any)?.role === 'admin' && (
+                        {((session.user as any)?.role === 'admin' || (session.user as any)?.role === 'worker') && (
                           <Link
                             href="/admin"
                             onClick={() => setIsAccountOpen(false)}
                             className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-50 text-purple-900 text-xs font-semibold transition-colors"
                           >
                             <ShieldCheck className="w-4 h-4 text-purple-600" />
-                            Admin Console
+                            {(session.user as any)?.role === 'worker' ? 'Staff Console' : 'Admin Console'}
                           </Link>
                         )}
                         <Link
@@ -542,14 +542,14 @@ export default function Header() {
                             <Heart className="w-4 h-4 text-rose-500" />
                             <span>Saved Sarees</span>
                           </Link>
-                          {(session.user as any)?.role === 'admin' && (
+                          {((session.user as any)?.role === 'admin' || (session.user as any)?.role === 'worker') && (
                             <Link
                               href="/admin"
                               onClick={() => setIsMobileMenuOpen(false)}
                               className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold"
                             >
                               <ShieldCheck className="w-4 h-4" />
-                              <span>Admin Console</span>
+                              <span>{(session.user as any)?.role === 'worker' ? 'Staff Console' : 'Admin Console'}</span>
                             </Link>
                           )}
                           <button

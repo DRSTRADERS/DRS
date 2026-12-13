@@ -1,15 +1,47 @@
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { authOptions } from '@/lib/auth'
+import { resolveServerAdminContext } from '@/lib/adminAuth'
+import { requiredPermissionForAdminPath, type StaffPermission } from '@/lib/staffAccess'
 import AdminSidebar from '@/components/admin/AdminSidebar'
 import AdminHeader from '@/components/admin/AdminHeader'
 
+function firstAllowedAdminRoute(permissions: StaffPermission[]): string | null {
+  if (permissions.includes('orders')) return '/admin/orders'
+  if (permissions.includes('products')) return '/admin/products'
+  if (permissions.includes('coupons')) return '/admin/coupons'
+  if (permissions.includes('banners')) return '/admin/banners'
+  if (permissions.includes('gst')) return '/admin/gst-reports'
+  if (permissions.includes('alerts')) return '/admin/whatsapp'
+  if (permissions.includes('dashboard')) return '/admin'
+  return null
+}
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions)
-  if (!session || (session.user as any)?.role !== 'admin') redirect('/admin/login')
+  const ctx = await resolveServerAdminContext()
 
-  const adminEmail = session.user?.email || ''
-  const adminName = session.user?.name || 'Admin Account'
+  if (!ctx.authorized) {
+    if (session?.user) {
+      redirect('/admin/login?error=AccessRevoked')
+    }
+    redirect('/admin/login')
+  }
+
+  const pathname = headers().get('x-admin-pathname') || ''
+  if (ctx.role === 'worker' && pathname) {
+    const required = requiredPermissionForAdminPath(pathname)
+    if (required === 'owner_only') {
+      const fallback = firstAllowedAdminRoute(ctx.permissions) || '/admin'
+      redirect(fallback)
+    }
+    if (required && !ctx.permissions.includes(required)) {
+      const fallback = firstAllowedAdminRoute(ctx.permissions)
+      if (!fallback) redirect('/admin/login?error=AccessRevoked')
+      if (fallback !== pathname) redirect(fallback)
+    }
+  }
 
   return (
     <div className="min-h-[100dvh] bg-gradient-to-br from-slate-50 via-[#fdf4ff]/40 to-[#fffbeb]/40 flex print:bg-white print:block relative">
@@ -19,13 +51,24 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
       {/* Sidebar */}
       <div className="print:hidden">
-        <AdminSidebar adminEmail={adminEmail} adminName={adminName} />
+        <AdminSidebar
+          adminEmail={ctx.email}
+          adminName={ctx.name}
+          userRole={ctx.role === 'worker' ? 'worker' : 'admin'}
+          designation={ctx.designation}
+          permissions={ctx.permissions}
+        />
       </div>
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 ml-0 lg:ml-64 p-3.5 sm:p-6 lg:p-8 min-h-[100dvh] print:ml-0 print:p-0 print:min-h-0 pt-[72px] lg:pt-8 transition-all">
         <div className="max-w-7xl mx-auto">
-          <AdminHeader adminEmail={adminEmail} />
+          <AdminHeader
+            adminEmail={ctx.email}
+            userRole={ctx.role === 'worker' ? 'worker' : 'admin'}
+            designation={ctx.designation}
+            permissions={ctx.permissions}
+          />
           {children}
         </div>
       </main>

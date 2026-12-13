@@ -35,8 +35,9 @@ function isValidImageBuffer(buffer: Buffer): boolean {
 export async function POST(req: NextRequest) {
   try {
     // 1. Authentication & RBAC Check
-    if (!await verifyAdmin(req)) {
-      return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 })
+    const canUpload = (await verifyAdmin(req, 'products')) || (await verifyAdmin(req, 'banners'))
+    if (!canUpload) {
+      return NextResponse.json({ error: 'Unauthorized: Catalog or Banner staff access required' }, { status: 401 })
     }
 
     const formData = await req.formData()

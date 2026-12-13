@@ -80,11 +80,21 @@ export default withAuth(
       }
     }
 
-    // 3. Admin Route Protection
+    // 3. Admin & Worker Staff Route Protection
     if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
-      if (token?.role !== 'admin') {
+      const isStaff = token?.role === 'admin' || token?.role === 'worker'
+      if (!isStaff) {
         return NextResponse.redirect(new URL('/admin/login', req.url))
       }
+      if (
+        token?.role !== 'admin' &&
+        (pathname.startsWith('/admin/settings') || pathname.startsWith('/admin/workers'))
+      ) {
+        return NextResponse.redirect(new URL('/admin', req.url))
+      }
+      const requestHeaders = new Headers(req.headers)
+      requestHeaders.set('x-admin-pathname', pathname)
+      return NextResponse.next({ request: { headers: requestHeaders } })
     }
 
     return NextResponse.next()
@@ -97,9 +107,9 @@ export default withAuth(
     callbacks: {
       authorized: ({ token, req }) => {
         const pathname = req.nextUrl.pathname
-        // Admin pages strictly require token.role === 'admin'
+        // Admin pages require token.role === 'admin' or 'worker' (further verified against live DB in layout)
         if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
-          return token?.role === 'admin'
+          return token?.role === 'admin' || token?.role === 'worker'
         }
         return true
       },

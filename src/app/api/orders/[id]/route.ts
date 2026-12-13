@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { sendWhatsAppText, buildOutForDeliveryMessage } from '@/lib/whatsapp'
 import { notifyOrderShipped, notifyOrderDelivered } from '@/lib/notifications'
-import { verifyAdmin, isOwnerEmail } from '@/lib/adminAuth'
+import { verifyAdmin } from '@/lib/adminAuth'
 import { revalidatePath } from 'next/cache'
 
 export const dynamic = 'force-dynamic'
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const isAdmin = (session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email)
+  const isAdmin = await verifyAdmin(req, 'orders')
 
   const order = await prisma.order.findUnique({
     where: { id: params.id },
@@ -58,7 +58,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  if (!await verifyAdmin(req)) {
+  if (!await verifyAdmin(req, 'orders')) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 
@@ -137,7 +137,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  if (!await verifyAdmin(req)) {
+  if (!await verifyAdmin(req, 'orders')) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 

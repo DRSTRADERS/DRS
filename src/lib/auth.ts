@@ -6,17 +6,60 @@ import crypto from 'crypto'
 import { prisma } from './prisma'
 import { getAuthSecret } from './authSecret'
 import { unsealOtpToken, verifyOtpHash } from './otpCrypto'
+import {
+  OWNER_EMAILS,
+  findWorkerByEmail,
+  type StaffPermission,
+} from './staffAccess'
 
 const authSecret = getAuthSecret()
 
-export const OWNER_EMAILS = [
-  'admin@drstraders.com',
-  'drstraders07@gmail.com',
-  'rameshganesan338@gmail.com',
-]
+export { OWNER_EMAILS }
 
-if (process.env.ADMIN_EMAIL) {
-  OWNER_EMAILS.push(process.env.ADMIN_EMAIL.toLowerCase())
+async function resolveAccountRoleAndWorker(
+  email?: string | null,
+  existingDbRole?: string | null
+): Promise<{
+  role: string
+  workerPermissions: StaffPermission[]
+  workerDesignation: string | null
+  workerName: string | null
+}> {
+  const lower = (email || '').trim().toLowerCase()
+  if ((lower && OWNER_EMAILS.includes(lower)) || existingDbRole === 'admin') {
+    return {
+      role: 'admin',
+      workerPermissions: [],
+      workerDesignation: 'Owner / Super Admin',
+      workerName: null,
+    }
+  }
+  if (lower) {
+    const worker = await findWorkerByEmail(lower)
+    if (worker) {
+      if (worker.isActive) {
+        return {
+          role: 'worker',
+          workerPermissions: worker.permissions,
+          workerDesignation: worker.designation,
+          workerName: worker.name,
+        }
+      }
+      return {
+        role: 'customer',
+        workerPermissions: [],
+        workerDesignation: null,
+        workerName: null,
+      }
+    }
+  }
+  const safeRole = existingDbRole === 'worker' ? 'customer' : existingDbRole || 'customer'
+  return {
+    role: safeRole,
+    workerPermissions: [],
+    workerDesignation: null,
+    workerName: null,
+  }
 }
 
 function isOwnerIdentifier(raw: string): boolean {
@@ -170,14 +213,17 @@ const providers: any[] = [
         if (!otpUser) {
           if (isOwnerIdentifier(rawId)) return null
           const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lowerId)
+          const activeWorker = isValidEmail ? await findWorkerByEmail(lowerId) : null
           const randomPwd = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12)
           otpUser = await prisma.user.create({
             data: {
               email: isValidEmail ? lowerId : `phone_${p10}@drstraders.local`,
               phone: !isValidEmail && p10 ? p10 : null,
-              name: isValidEmail ? rawId.split('@')[0] : `Customer ${p10}`,
+              name:
+                activeWorker?.name ||
+                (isValidEmail ? rawId.split('@')[0] : `Customer ${p10}`),
               password: randomPwd,
-              role: 'customer',
+              role: activeWorker?.isActive ? 'worker' : 'customer',
             },
           })
         }
@@ -188,11 +234,18 @@ const providers: any[] = [
           ? otpUser.phone
           : otpUser.email
 
+        const resolvedAccess = await resolveAccountRoleAndWorker(
+          isLoginEmail ? lowerId : otpUser.email,
+          otpUser.role
+        )
+
         return {
           id: otpUser.id,
           email: resolvedOtpEmail,
-          name: otpUser.name,
-          role: otpUser.role,
+          name: resolvedAccess.workerName || otpUser.name,
+          role: resolvedAccess.role,
+          workerPermissions: resolvedAccess.workerPermissions,
+          workerDesignation: resolvedAccess.workerDesignation,
           phone: otpUser.phone,
           authVerified: true,
         }
@@ -317,11 +370,18 @@ const providers: any[] = [
         ? user.phone || phone10
         : user.email
 
+      const resolvedAccess = await resolveAccountRoleAndWorker(
+        isEnteredEmail ? lowerInput : user.email,
+        user.role
+      )
+
       return {
         id: user.id,
         email: resolvedEmail,
-        name: user.name,
-        role: user.role,
+        name: resolvedAccess.workerName || user.name,
+        role: resolvedAccess.role,
+        workerPermissions: resolvedAccess.workerPermissions,
+        workerDesignation: resolvedAccess.workerDesignation,
         phone: user.phone,
         authVerified: false,
       }
@@ -346,33 +406,55 @@ export const authOptions: NextAuthOptions = {
     async signIn({ user, account }) {
       const lowerEmail = (user.email || '').toLowerCase()
       const isOwner = Boolean(user.email && OWNER_EMAILS.includes(lowerEmail))
+      const resolvedWorker = !isOwner && lowerEmail ? await findWorkerByEmail(lowerEmail) : null
+      const activeWorkerRole = resolvedWorker?.isActive ? 'worker' : null
 
       if (account?.provider === 'google') {
         const existingUser = await prisma.user.findUnique({
           where: { email: user.email as string }
         })
+        const targetRole = isOwner
+          ? 'admin'
+          : activeWorkerRole || (existingUser?.role === 'admin' ? 'admin' : 'customer')
+
         if (!existingUser) {
           const randomPassword = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12)
           const newUser = await prisma.user.create({
             data: {
               email: user.email as string,
-              name: user.name,
+              name: resolvedWorker?.name || user.name,
               password: randomPassword,
-              role: isOwner ? 'admin' : 'customer'
+              role: targetRole,
             }
           })
           user.id = newUser.id;
-          (user as any).role = isOwner ? 'admin' : 'customer';
+          (user as any).role = targetRole;
+          (user as any).workerPermissions = activeWorkerRole ? resolvedWorker?.permissions || [] : [];
+          (user as any).workerDesignation = activeWorkerRole ? resolvedWorker?.designation || null : null;
           (user as any).phone = newUser.phone || null;
           (user as any).authVerified = true;
         } else {
+          if (existingUser.role !== targetRole && existingUser.role !== 'admin') {
+            try {
+              await prisma.user.update({
+                where: { id: existingUser.id },
+                data: { role: targetRole },
+              })
+            } catch {}
+          }
           user.id = existingUser.id;
-          (user as any).role = isOwner ? 'admin' : existingUser.role;
+          (user as any).role = targetRole;
+          (user as any).workerPermissions = activeWorkerRole ? resolvedWorker?.permissions || [] : [];
+          (user as any).workerDesignation = activeWorkerRole ? resolvedWorker?.designation || null : null;
           (user as any).phone = existingUser.phone || null;
           (user as any).authVerified = true;
         }
       } else if (isOwner) {
         (user as any).role = 'admin';
+      } else if (activeWorkerRole) {
+        (user as any).role = 'worker';
+        (user as any).workerPermissions = resolvedWorker?.permissions || [];
+        (user as any).workerDesignation = resolvedWorker?.designation || null;
       }
       return true
     },
@@ -382,6 +464,10 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id
         token.phone = (user as any).phone || null
         token.authVerified = Boolean((user as any).authVerified)
+        token.workerPermissions = Array.isArray((user as any).workerPermissions)
+          ? (user as any).workerPermissions
+          : []
+        token.workerDesignation = (user as any).workerDesignation || null
       }
       if (token.email) {
         const lower = (token.email as string).toLowerCase()
@@ -397,6 +483,10 @@ export const authOptions: NextAuthOptions = {
         ;(session.user as any).id = token.id
         ;(session.user as any).phone = token.phone || null
         ;(session.user as any).authVerified = Boolean(token.authVerified)
+        ;(session.user as any).workerPermissions = Array.isArray(token.workerPermissions)
+          ? token.workerPermissions
+          : []
+        ;(session.user as any).workerDesignation = token.workerDesignation || null
       }
       return session
     },

@@ -5,44 +5,52 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { getAuthSecret } from '@/lib/authSecret'
+import {
+  OWNER_EMAILS,
+  isOwnerEmail,
+  findActiveWorkerByEmail,
+  ALL_STAFF_PERMISSIONS,
+  type StaffPermission,
+} from '@/lib/staffAccess'
 
 const authSecret = getAuthSecret()
 
-export const ADMIN_EMAILS: string[] = [
-  'admin@drstraders.com',
-  'drstraders07@gmail.com',
-  'rameshganesan338@gmail.com',
-]
+export const ADMIN_EMAILS: string[] = OWNER_EMAILS
+export { isOwnerEmail }
 
-if (process.env.ADMIN_EMAIL) {
-  ADMIN_EMAILS.push(process.env.ADMIN_EMAIL.toLowerCase())
+export interface ResolvedAdminContext {
+  authorized: boolean
+  isOwner: boolean
+  role: 'admin' | 'worker' | 'none'
+  email: string
+  name: string
+  designation: string
+  permissions: StaffPermission[]
 }
 
-export function isOwnerEmail(email?: string | null): boolean {
-  if (!email) return false
-  const lower = email.trim().toLowerCase()
-  return ADMIN_EMAILS.includes(lower)
-}
+async function extractCandidateIdentities(
+  req?: NextRequest | Request
+): Promise<Array<{ email?: string; role?: string }>> {
+  const candidates: Array<{ email?: string; role?: string }> = []
 
-export async function verifyAdmin(req?: NextRequest | Request): Promise<boolean> {
-  // 1. Try NextAuth getServerSession (Official standard for Next.js App Router)
+  // 1. NextAuth getServerSession
   try {
     const session = await getServerSession(authOptions)
     if (session?.user) {
-      if ((session.user as any).role === 'admin') return true
-      if (isOwnerEmail(session.user.email)) return true
+      candidates.push({
+        email: session.user.email || undefined,
+        role: (session.user as any).role,
+      })
     }
-  } catch (sessionErr) {
-    // Session check notice
-  }
+  } catch {}
 
-  // 2. Try Next.js next/headers cookies check
+  // 2. next/headers cookies fallback
   try {
     const cookieStore = cookies()
-    const sessionCookie = cookieStore.get('next-auth.session-token')?.value || 
-                          cookieStore.get('__Secure-next-auth.session-token')?.value
+    const sessionCookie =
+      cookieStore.get('next-auth.session-token')?.value ||
+      cookieStore.get('__Secure-next-auth.session-token')?.value
     if (sessionCookie) {
-      // Synthesize request for getToken
       const syntheticReq = {
         headers: {
           cookie: `next-auth.session-token=${sessionCookie}; __Secure-next-auth.session-token=${sessionCookie}`,
@@ -53,12 +61,15 @@ export async function verifyAdmin(req?: NextRequest | Request): Promise<boolean>
       }
       const token = await getToken({ req: syntheticReq as any, secret: authSecret })
       if (token) {
-        if (token.role === 'admin' || isOwnerEmail(token.email as string)) return true
+        candidates.push({
+          email: (token.email as string) || undefined,
+          role: token.role as string | undefined,
+        })
       }
     }
   } catch {}
 
-  // 3. Try getToken with JWT fallbacks on incoming request
+  // 3. Incoming Request cookies fallback
   if (req) {
     const rawCookieHeader = req.headers.get('cookie') || ''
     const reqWithCookies = {
@@ -67,42 +78,147 @@ export async function verifyAdmin(req?: NextRequest | Request): Promise<boolean>
         get: (name: string) => {
           const match = rawCookieHeader.match(new RegExp(`(^|;\\s*)(${name})=([^;]*)`))
           return match ? { value: match[3] } : undefined
+        },
+      },
+    }
+
+    for (const cookieName of [undefined, '__Secure-next-auth.session-token', 'next-auth.session-token']) {
+      try {
+        const token = await getToken(
+          cookieName
+            ? { req: reqWithCookies as any, secret: authSecret, cookieName }
+            : { req: reqWithCookies as any, secret: authSecret }
+        )
+        if (token) {
+          candidates.push({
+            email: (token.email as string) || undefined,
+            role: token.role as string | undefined,
+          })
         }
+      } catch {}
+    }
+  }
+
+  return candidates
+}
+
+/**
+ * Resolves live authorization context from server session + live database worker access list.
+ */
+export async function resolveServerAdminContext(): Promise<ResolvedAdminContext> {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user) {
+      return {
+        authorized: false,
+        isOwner: false,
+        role: 'none',
+        email: '',
+        name: '',
+        designation: '',
+        permissions: [],
       }
     }
 
-    const tokens = []
-    try {
-      const t1 = await getToken({ req: reqWithCookies as any, secret: authSecret })
-      if (t1) tokens.push(t1)
-    } catch {}
+    const email = (session.user.email || '').trim()
+    const name = session.user.name || 'Staff Member'
+    const sessionRole = (session.user as any).role
 
-    try {
-      const t2 = await getToken({ req: reqWithCookies as any, secret: authSecret, cookieName: '__Secure-next-auth.session-token' })
-      if (t2) tokens.push(t2)
-    } catch {}
-
-    try {
-      const t3 = await getToken({ req: reqWithCookies as any, secret: authSecret, cookieName: 'next-auth.session-token' })
-      if (t3) tokens.push(t3)
-    } catch {}
-
-    for (const token of tokens) {
-      if (token.role === 'admin') return true
-      if (token.email && isOwnerEmail(token.email as string)) return true
-      if (token.email) {
-        try {
-          const user = await prisma.user.findFirst({
-            where: {
-              OR: [
-                { email: token.email as string },
-                { email: (token.email as string).toLowerCase() },
-              ],
-            },
-          })
-          if (user?.role === 'admin') return true
-        } catch {}
+    if (sessionRole === 'admin' || isOwnerEmail(email)) {
+      return {
+        authorized: true,
+        isOwner: true,
+        role: 'admin',
+        email,
+        name: session.user.name || 'Owner Admin',
+        designation: 'Owner / Super Admin',
+        permissions: [...ALL_STAFF_PERMISSIONS],
       }
+    }
+
+    if (email) {
+      const worker = await findActiveWorkerByEmail(email)
+      if (worker) {
+        return {
+          authorized: true,
+          isOwner: false,
+          role: 'worker',
+          email: worker.email,
+          name: worker.name || name,
+          designation: worker.designation || 'Store Worker',
+          permissions: worker.permissions,
+        }
+      }
+    }
+  } catch (err) {
+    console.error('[AdminAuth] Failed to resolve server context:', err)
+  }
+
+  return {
+    authorized: false,
+    isOwner: false,
+    role: 'none',
+    email: '',
+    name: '',
+    designation: '',
+    permissions: [],
+  }
+}
+
+/**
+ * Strictly requires Owner / Full Admin access (blocks worker accounts).
+ * Used for Store Settings, API keys/secrets, and Worker Access management.
+ */
+export async function verifyOwnerAdmin(req?: NextRequest | Request): Promise<boolean> {
+  const candidates = await extractCandidateIdentities(req)
+
+  for (const cand of candidates) {
+    if (cand.role === 'admin' || isOwnerEmail(cand.email)) {
+      return true
+    }
+    if (cand.email) {
+      try {
+        const user = await prisma.user.findFirst({
+          where: { email: { equals: cand.email, mode: 'insensitive' } },
+          select: { role: true },
+        })
+        if (user?.role === 'admin') return true
+      } catch {}
+    }
+  }
+
+  return false
+}
+
+/**
+ * Verifies Owner Admin OR an active authorized Worker (optionally checking specific module permission).
+ * Always validates worker active status and permissions against live SiteSettings so pauses/revokes take effect immediately.
+ */
+export async function verifyAdmin(
+  req?: NextRequest | Request,
+  requiredPermission?: StaffPermission
+): Promise<boolean> {
+  const candidates = await extractCandidateIdentities(req)
+
+  for (const cand of candidates) {
+    if (cand.role === 'admin' || isOwnerEmail(cand.email)) {
+      return true
+    }
+
+    if (cand.email) {
+      try {
+        const dbUser = await prisma.user.findFirst({
+          where: { email: { equals: cand.email, mode: 'insensitive' } },
+          select: { role: true, email: true },
+        })
+        if (dbUser?.role === 'admin') return true
+
+        const worker = await findActiveWorkerByEmail(dbUser?.email || cand.email)
+        if (worker) {
+          if (!requiredPermission) return true
+          if (worker.permissions.includes(requiredPermission)) return true
+        }
+      } catch {}
     }
   }
 

@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  if (!(await verifyAdmin(req))) {
+  if (!(await verifyAdmin(req, 'coupons'))) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 
@@ -107,7 +107,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  if (!(await verifyAdmin(req))) {
+  if (!(await verifyAdmin(req, 'coupons'))) {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
   }
 

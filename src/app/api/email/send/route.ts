@@ -13,7 +13,7 @@ import {
   isEmailConfigured,
 } from '@/lib/email'
 import { prisma } from '@/lib/prisma'
-import { isOwnerEmail } from '@/lib/adminAuth'
+import { verifyAdmin } from '@/lib/adminAuth'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       verifyInternalSecret(internalSecret, expectedSecret) ||
       verifyInternalSecret(bearerSecret, expectedSecret)
 
-    const isAdmin = session && ((session.user as any)?.role === 'admin' || isOwnerEmail(session.user?.email))
+    const isAdmin = (await verifyAdmin(req, 'alerts')) || (await verifyAdmin(req, 'orders'))
 
     if (!isAdmin && !isInternalAuth) {
       return NextResponse.json({ error: 'Unauthorized: Admin authentication required' }, { status: 401 })
