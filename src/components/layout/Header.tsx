@@ -389,33 +389,15 @@ export default function Header() {
           </AnimatePresence>
         </div>
 
-        {/* ─── Mobile & Tablet Quick Department & Action Bar (Fixed h-11 so sticky filter aligns cleanly) ─── */}
-        <nav aria-label="Quick collections" className="lg:hidden h-11 flex items-center border-t border-amber-400/20 bg-gradient-to-r from-[#0d0114]/95 via-[#1a0425]/95 to-[#0d0114]/95 px-3 backdrop-blur-md shadow-xs">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth w-full" style={{ scrollbarWidth: 'none' }}>
+        {/* ─── Mobile & Tablet Quick Navigation Bar (Fixed h-11 so sticky filter aligns cleanly) ─── */}
+        <nav aria-label="Quick navigation" className="lg:hidden h-11 flex items-center border-t border-amber-400/20 bg-gradient-to-r from-[#0d0114]/95 via-[#1a0425]/95 to-[#0d0114]/95 px-3 backdrop-blur-md shadow-xs">
+          <div className="flex items-center justify-center sm:justify-start gap-2 overflow-x-auto no-scrollbar scroll-smooth w-full" style={{ scrollbarWidth: 'none' }}>
             <Link
               href="/"
               aria-current={pathname === '/' ? 'page' : undefined}
               className="flex-shrink-0 px-3 py-1.5 rounded-full bg-white/10 text-stone-200 hover:text-white hover:bg-white/20 text-[11px] font-bold uppercase tracking-wider transition-all border border-white/10"
             >
               Home
-            </Link>
-            <Link
-              href="/sarees"
-              className="flex-shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 font-extrabold uppercase tracking-wider text-[11px] shadow-sm transition-all"
-            >
-              All Sarees
-            </Link>
-            <Link
-              href="/sarees?collection=kanchipuram"
-              className="flex-shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-fuchsia-500/80 to-purple-600/80 text-white font-bold uppercase tracking-wider text-[11px] shadow-sm transition-all"
-            >
-              Kanchipuram Silk
-            </Link>
-            <Link
-              href="/sarees?collection=kubera-pattu"
-              className="flex-shrink-0 px-3 py-1 rounded-full bg-white/10 text-amber-200 hover:text-white text-[11px] font-bold tracking-wide transition-all border border-amber-400/25"
-            >
-              Kubera Pattu
             </Link>
             <Link
               href="/track-order"

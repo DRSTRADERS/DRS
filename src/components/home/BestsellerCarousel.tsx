@@ -1,7 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useRef, useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, ArrowRight, Sparkles, Leaf } from 'lucide-react'
+import { ArrowRight, Sparkles, Leaf } from 'lucide-react'
 import ProductCard from '@/components/ui/ProductCard'
 import { Product } from '@/types'
 
@@ -12,42 +11,8 @@ interface Props {
 }
 
 export default function BestsellerCarousel({ title, products, theme }: Props) {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(true)
-
   const isSaree = theme === 'saree'
   const viewAllHref = '/sarees'
-
-  const checkScroll = () => {
-    if (!scrollRef.current) return
-    const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current
-    setCanScrollLeft(scrollLeft > 10)
-    setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10)
-  }
-
-  useEffect(() => {
-    checkScroll()
-    const ref = scrollRef.current
-    if (ref) {
-      ref.addEventListener('scroll', checkScroll, { passive: true })
-      window.addEventListener('resize', checkScroll)
-      return () => {
-        ref.removeEventListener('scroll', checkScroll)
-        window.removeEventListener('resize', checkScroll)
-      }
-    }
-  }, [products?.length, theme])
-
-  const scroll = (dir: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const scrollAmount = Math.max(scrollRef.current.clientWidth * 0.75, 300)
-      scrollRef.current.scrollBy({
-        left: dir === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
-      })
-    }
-  }
 
   if (!products || products.length === 0) return null
 
@@ -87,7 +52,7 @@ export default function BestsellerCarousel({ title, products, theme }: Props) {
             </p>
           </div>
 
-          {/* Controls & View All */}
+          {/* View All */}
           <div className="flex items-center gap-3 self-end md:self-auto">
             <Link 
               href={viewAllHref} 
@@ -96,60 +61,17 @@ export default function BestsellerCarousel({ title, products, theme }: Props) {
               <span>Explore All</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-
-            <div className="hidden sm:flex items-center gap-2 border-l border-stone-200 pl-3">
-              <button 
-                onClick={() => scroll('left')} 
-                disabled={!canScrollLeft}
-                aria-label="Previous products"
-                className={`w-11 h-11 rounded-full border transition-all duration-200 flex items-center justify-center ${
-                  canScrollLeft
-                    ? 'border-stone-300 bg-white text-stone-800 hover:bg-stone-900 hover:text-white hover:border-stone-900 shadow-sm cursor-pointer active:scale-95'
-                    : 'border-stone-200 bg-stone-100/60 text-stone-300 cursor-not-allowed'
-                }`}
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button 
-                onClick={() => scroll('right')} 
-                disabled={!canScrollRight}
-                aria-label="Next products"
-                className={`w-11 h-11 rounded-full border transition-all duration-200 flex items-center justify-center ${
-                  canScrollRight
-                    ? 'border-stone-300 bg-white text-stone-800 hover:bg-stone-900 hover:text-white hover:border-stone-900 shadow-sm cursor-pointer active:scale-95'
-                    : 'border-stone-200 bg-stone-100/60 text-stone-300 cursor-not-allowed'
-                }`}
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         </div>
 
-        {/* Carousel Track with Gradient Fades */}
-        <div className="relative">
-          {/* Subtle Right Edge Fade Indicator */}
-          {canScrollRight && (
-            <div className="hidden md:block pointer-events-none absolute right-0 top-0 bottom-6 w-16 bg-gradient-to-l from-[#FAF9F6] to-transparent z-10" />
-          )}
-          {canScrollLeft && (
-            <div className="hidden md:block pointer-events-none absolute left-0 top-0 bottom-6 w-16 bg-gradient-to-r from-[#FAF9F6] to-transparent z-10" />
-          )}
-
-          <div 
-            ref={scrollRef} 
-            className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 pt-1 scroll-smooth snap-x snap-mandatory scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {products.map((product, idx) => (
-              <div 
-                key={`${product.id}__${product.slug || idx}`} 
-                className="flex-shrink-0 w-[70vw] min-w-[215px] max-w-[255px] sm:w-[270px] sm:max-w-none lg:w-[290px] snap-start"
-              >
-                <ProductCard product={product} />
-              </div>
-            ))}
-          </div>
+        {/* Vertical Multi-Row Variation Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+          {products.map((product, idx) => (
+            <ProductCard
+              key={`${product.id}__${product.slug || idx}`}
+              product={product}
+            />
+          ))}
         </div>
       </div>
     </section>
