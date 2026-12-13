@@ -14,6 +14,8 @@ interface Props {
   params: { slug: string }
 }
 
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in').replace(/\/$/, '')
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await prisma.product.findFirst({
     where: {
@@ -24,13 +26,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return { title: 'Product Not Found' }
 
   const rawImages = sanitizeProductImages(product.id, product.images, product.updatedAt)
+  const parsedTags = parseJSON<string[]>(product.tags, [])
+  const fallbackTitle = `${product.title} — Salem & Elampillai Silk Saree Online`
+  const fallbackDesc = `${product.description?.slice(0, 115) || product.title}. Shop authentic Salem & Elampillai sarees online at DRS TRADERS with pan-India delivery & COD.`
+  const canonicalUrl = `${APP_URL}/products/${product.slug}`
+
   return {
-    title: product.seoTitle || product.title,
-    description: product.seoDesc || product.description?.slice(0, 160),
+    title: product.seoTitle || fallbackTitle,
+    description: product.seoDesc || fallbackDesc.slice(0, 160),
+    keywords: Array.from(
+      new Set([
+        ...parsedTags,
+        'saree',
+        'salem saree',
+        'elampillai saree',
+        'elampillai pattu saree',
+        product.title,
+        product.subcategory || 'silk saree',
+        'DRS TRADERS',
+      ])
+    ),
+    alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: product.title,
-      description: product.description?.slice(0, 200),
-      images: rawImages[0] ? [{ url: rawImages[0], width: 800, height: 800, alt: product.title }] : [],
+      title: product.seoTitle || product.title,
+      description: product.seoDesc || product.description?.slice(0, 200),
+      url: canonicalUrl,
+      images: rawImages[0] ? [{ url: rawImages[0], width: 800, height: 800, alt: `${product.title} — Salem & Elampillai Saree` }] : [],
     },
   }
 }
@@ -86,24 +107,41 @@ export default async function ProductDetailPage({ params }: Props) {
     updatedAt: p.updatedAt.toISOString(),
   }))
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://www.drstraders.in').replace(/\/$/, '')
+  const productUrl = `${APP_URL}/products/${product.slug}`
+  const specsObj = serialized.specs as Record<string, string>
+  const material = specsObj?.Fabric || specsObj?.fabric || specsObj?.Material || specsObj?.material
+  const color = specsObj?.Color || specsObj?.color
+
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${APP_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Salem & Elampillai Sarees', item: `${APP_URL}/sarees` },
+      { '@type': 'ListItem', position: 3, name: product.title, item: productUrl },
+    ],
+  }
 
   // JSON-LD Schema
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.title,
-    description: product.description,
+    description: product.seoDesc || product.description,
     image: serialized.images,
     sku: product.sku,
+    category: product.subcategory || 'Silk Sarees',
+    ...(material ? { material } : {}),
+    ...(color ? { color } : {}),
     brand: { '@type': 'Brand', name: 'DRS TRADERS' },
     offers: {
       '@type': 'Offer',
       price: product.price,
       priceCurrency: 'INR',
+      itemCondition: 'https://schema.org/NewCondition',
       availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: `${appUrl}/products/${product.slug}`,
-      seller: { '@type': 'Organization', name: 'DRS TRADERS' },
+      url: productUrl,
+      seller: { '@type': 'Organization', name: 'DRS TRADERS', url: APP_URL },
     },
     aggregateRating: product.reviewCount > 0 ? {
       '@type': 'AggregateRating',
@@ -116,6 +154,7 @@ export default async function ProductDetailPage({ params }: Props) {
     <>
       <Header />
       <main className="min-h-screen">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
         <Suspense
           fallback={
