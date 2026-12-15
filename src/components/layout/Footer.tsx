@@ -148,6 +148,26 @@ export default function Footer() {
                   Elampillai Pattu Sarees
                 </Link>
               </li>
+              <li>
+                <Link href="/banarasi-sarees" className="hover:text-amber-300 transition-colors">
+                  Banarasi Sarees
+                </Link>
+              </li>
+              <li>
+                <Link href="/linen-cotton-sarees" className="hover:text-amber-300 transition-colors">
+                  Linen Cotton Sarees
+                </Link>
+              </li>
+              <li>
+                <Link href="/kanchi-cotton-sarees" className="hover:text-amber-300 transition-colors">
+                  Kanchi Cotton Sarees
+                </Link>
+              </li>
+              <li>
+                <Link href="/kalyani-cotton-sarees" className="hover:text-amber-300 transition-colors">
+                  Kalyani Cotton Sarees
+                </Link>
+              </li>
               {SAREE_COLLECTIONS.map((sub) => (
                 <li key={sub.id}>
                   <Link href={`/sarees?collection=${sub.slug}`} className="hover:text-amber-300 transition-colors">

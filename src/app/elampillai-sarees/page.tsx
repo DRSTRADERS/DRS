@@ -7,12 +7,16 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export const metadata: Metadata = {
-  title: 'Elampillai Sarees Online — Original Elampillai Pattu & Soft Silk Sarees',
+  title: 'Elampillai Sarees Online (Illampillai / Ellampillai) — Original Pattu & Soft Silk',
   description:
-    'Buy original Elampillai pattu sarees and Elampillai soft silk sarees online from DRS TRADERS Salem. Feather-soft wedding pattu, Kubera Pattu, zari borders & pan-India COD.',
+    'Buy original Elampillai saree (Illampillai / Ellampillai pattu sarees) and soft silk sarees online from DRS TRADERS Salem. Feather-soft Kubera Pattu, zari borders & pan-India COD.',
   keywords: [
     'elampillai saree',
     'elampillai sarees',
+    'illampillai saree',
+    'illampillai sarees',
+    'ellampillai saree',
+    'ellampillai sarees',
     'elampillai pattu saree',
     'elampillai soft silk sarees',
     'elampillai sarees online shopping',
@@ -39,9 +43,9 @@ const ELAMPILLAI_CONFIG: RegionalLandingConfig = {
   h1: 'Original Elampillai Pattu & Soft Silk Sarees Online',
   intro:
     'Discover feather-soft Elampillai sarees, luminous Kubera Pattu shades, traditional temple korvai borders, and bridal silk weaves curated straight from the Salem–Elampillai weaving belt.',
-  editorialHeading: 'Guide to Authentic Elampillai Pattu & Soft Silk Sarees',
+  editorialHeading: 'Guide to Authentic Elampillai (Illampillai / Ellampillai) Pattu Sarees',
   editorialParagraphs: [
-    'Located in Salem district just minutes from our dispatch centre, Elampillai is celebrated throughout Tamil Nadu and India for producing gorgeous soft silk pattu sarees that drape effortlessly, gleam under festive lights, and offer remarkable value compared to heavy traditional silks.',
+    'Located in Salem district just minutes from our dispatch centre, Elampillai—often searched online as Illampillai or Ellampillai—is celebrated throughout Tamil Nadu and India for producing gorgeous soft silk pattu sarees that drape effortlessly, gleam under festive lights, and offer remarkable value compared to heavy traditional silks.',
     'DRS TRADERS brings you direct-from-weaver Elampillai pattu styles—including multi-shade Kubera Pattu, party-wear semi-Kanchivaram silk, and festive Banarasi brocades—delivered pan-India with easy 7-day exchange and official GST billing.',
   ],
   highlights: [

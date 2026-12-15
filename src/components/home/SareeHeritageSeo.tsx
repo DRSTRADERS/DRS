@@ -68,27 +68,35 @@ export default function SareeHeritageSeo() {
               <Link href="/elampillai-sarees" className="text-purple-800 font-semibold underline underline-offset-4 hover:text-amber-700">
                 Elampillai sarees
               </Link>{' '}
-              alongside royal{' '}
+              (popularly known across India as Illampillai &amp; Ellampillai pattu) alongside royal{' '}
               <Link href="/sarees?collection=kanchipuram" className="text-purple-800 font-semibold hover:underline">
                 Kanchipuram Silk
+              </Link>
+              ,{' '}
+              <Link href="/kanchi-cotton-sarees" className="text-purple-800 font-semibold hover:underline">
+                Kanchi Cotton sarees
+              </Link>
+              ,{' '}
+              <Link href="/kalyani-cotton-sarees" className="text-purple-800 font-semibold hover:underline">
+                Kalyani Cotton
               </Link>
               , festive{' '}
               <Link href="/sarees?collection=kubera-pattu" className="text-purple-800 font-semibold hover:underline">
                 Kubera Pattu
               </Link>
-              , rich{' '}
-              <Link href="/sarees?collection=banarasi" className="text-purple-800 font-semibold hover:underline">
-                Banarasi Semi-Katan
+              ,{' '}
+              <Link href="/banarasi-sarees" className="text-purple-800 font-semibold hover:underline">
+                Banarasi sarees
               </Link>
               , and breathable{' '}
-              <Link href="/sarees?collection=linen-cotton" className="text-purple-800 font-semibold hover:underline">
-                Linen &amp; Pure Cotton sarees
+              <Link href="/linen-cotton-sarees" className="text-purple-800 font-semibold hover:underline">
+                Linen Cotton sarees
               </Link>
               .
             </p>
 
             <p className="text-sm text-stone-600 leading-relaxed">
-              Whether you are shopping for a bridal muhurtham silk drape, lightweight Elampillai soft pattu for temple ceremonies, or everyday Salem cotton &amp; digital printed linen sarees, every piece is loom-inspected and dispatched across India with Cash on Delivery and UPI.
+              Whether you are shopping for a bridal muhurtham silk drape, lightweight Elampillai soft pattu for temple ceremonies, or everyday Salem cotton, Kalyani cotton border drapes &amp; digital printed linen sarees, every piece is loom-inspected and dispatched across India with Cash on Delivery and UPI.
             </p>
 
             <div className="flex flex-wrap gap-2 pt-2">
@@ -108,10 +116,28 @@ export default function SareeHeritageSeo() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
-                href="/sarees"
+                href="/banarasi-sarees"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-stone-100 text-stone-800 hover:bg-stone-200 transition-colors"
               >
-                <span>Browse All Sarees</span>
+                <span>Banarasi Sarees</span>
+              </Link>
+              <Link
+                href="/linen-cotton-sarees"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-stone-100 text-stone-800 hover:bg-stone-200 transition-colors"
+              >
+                <span>Linen Cotton</span>
+              </Link>
+              <Link
+                href="/kanchi-cotton-sarees"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-stone-100 text-stone-800 hover:bg-stone-200 transition-colors"
+              >
+                <span>Kanchi Cotton</span>
+              </Link>
+              <Link
+                href="/kalyani-cotton-sarees"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-stone-100 text-stone-800 hover:bg-stone-200 transition-colors"
+              >
+                <span>Kalyani Cotton</span>
               </Link>
             </div>
           </div>

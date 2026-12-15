@@ -127,6 +127,26 @@ const nextConfig = {
         destination: '/sarees',
         permanent: false,
       },
+      {
+        source: '/illampillai-sarees',
+        destination: '/elampillai-sarees',
+        permanent: true,
+      },
+      {
+        source: '/ellampillai-sarees',
+        destination: '/elampillai-sarees',
+        permanent: true,
+      },
+      {
+        source: '/kalyani-cotton',
+        destination: '/kalyani-cotton-sarees',
+        permanent: true,
+      },
+      {
+        source: '/sarres',
+        destination: '/sarees',
+        permanent: true,
+      },
     ]
   },
 }

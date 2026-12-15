@@ -29,8 +29,8 @@ export const SAREE_COLLECTIONS: SubCategoryConfig[] = [
     name: 'Kanchipuram Silk',
     slug: 'kanchipuram',
     icon: '',
-    desc: 'Royal Kanchivaram & Semi-Silk Zari Border Bridal Sarees',
-    searchTerms: ['kanchipuram', 'kanchivaram', 'party', 'bridal', 'zari', 'salem', 'elampillai'],
+    desc: 'Royal Kanchivaram & Kanchi Cotton Zari Border Bridal Sarees',
+    searchTerms: ['kanchipuram', 'kanchivaram', 'kanchi cotton', 'kanchi cotton saree', 'party', 'bridal', 'zari', 'salem', 'elampillai', 'illampillai', 'ellampillai'],
   },
   {
     id: 'banarasi',
@@ -38,7 +38,7 @@ export const SAREE_COLLECTIONS: SubCategoryConfig[] = [
     slug: 'banarasi',
     icon: '',
     desc: 'Banarasi Botty, Semi-Katan & Rich Woven Festive Sarees',
-    searchTerms: ['banarasi', 'katan', 'botty', 'brocade', 'festive'],
+    searchTerms: ['banarasi', 'banarasi saree', 'katan', 'botty', 'brocade', 'festive', 'sarres'],
   },
   {
     id: 'kubera-pattu',
@@ -46,15 +46,15 @@ export const SAREE_COLLECTIONS: SubCategoryConfig[] = [
     slug: 'kubera-pattu',
     icon: '',
     desc: 'Lush Soft-Silk Kubera Pattu Sarees with Temple Borders',
-    searchTerms: ['kubera', 'pattu', 'silk', 'temple', 'wedding', 'elampillai', 'elampillai pattu', 'soft silk'],
+    searchTerms: ['kubera', 'pattu', 'silk', 'temple', 'wedding', 'elampillai', 'illampillai', 'ellampillai', 'elampillai pattu', 'soft silk'],
   },
   {
     id: 'linen-cotton',
     name: 'Linen & Cotton',
     slug: 'linen-cotton',
     icon: '',
-    desc: 'Breathable Salem Linen & Pure Cotton Drapes',
-    searchTerms: ['linen', 'cotton', 'daily', 'office', 'salem', 'salem saree'],
+    desc: 'Breathable Salem Linen, Kanchi Cotton & Kalyani Cotton Drapes',
+    searchTerms: ['linen', 'cotton', 'linen cotton saree', 'kanchi cotton', 'kalyani cotton', 'kalyani', 'daily', 'office', 'salem', 'salem saree', 'sarres'],
   },
 ]
 
@@ -106,6 +106,7 @@ export function normalizeClothesSubcategory(raw?: string | string[]): string {
     [
       'saree',
       'sarees',
+      'sarres',
       'silk',
       'cotton',
       'designer',
@@ -116,7 +117,12 @@ export function normalizeClothesSubcategory(raw?: string | string[]): string {
       'cotton-saree',
       'pattu-saree',
       'kanchipuram',
+      'kanchi-cotton',
+      'kalyani-cotton',
       'banarasi',
+      'elampillai',
+      'illampillai',
+      'ellampillai',
     ].includes(s) ||
     s.includes('saree') ||
     s.includes('pattu')
