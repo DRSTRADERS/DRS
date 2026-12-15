@@ -78,7 +78,7 @@ export default function Header() {
     <>
       {/* ─── Main Header (Luxury Obsidian Wine & Royal Gold) ─── */}
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 z-50 transition-all duration-300 ${
           isScrolled
             ? 'bg-[#12021c]/95 bg-gradient-to-r from-[#0d0114]/95 via-[#1e042a]/95 to-[#0d0114]/95 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.6)] border-b border-amber-400/30'
             : 'bg-[#12021c] bg-gradient-to-r from-[#12021c] via-[#240636] to-[#12021c] border-b border-amber-400/25 shadow-lg'
@@ -106,12 +106,12 @@ export default function Header() {
             </Link>
 
             {/* 2. CENTRE: Modern Attractive Navigation Buttons */}
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 xl:gap-2 bg-white/[0.08] backdrop-blur-xl px-2.5 py-1.5 rounded-full border border-amber-400/30 shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 flex-shrink-0 bg-white/[0.08] backdrop-blur-xl px-1.5 xl:px-2.5 py-1.5 rounded-full border border-amber-400/30 shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
               {/* Home Button */}
               <Link
                 href="/"
                 aria-current={pathname === '/' ? 'page' : undefined}
-                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                className={`whitespace-nowrap shrink-0 px-3 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
                   pathname === '/'
                     ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-sm shadow-amber-400/30'
                     : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30'
@@ -123,14 +123,14 @@ export default function Header() {
               {/* Sarees Collection Dropdown */}
               <div
                 ref={clothesRef}
-                className="relative"
+                className="relative shrink-0"
                 onMouseEnter={() => setClothesOpen(true)}
                 onMouseLeave={() => setClothesOpen(false)}
               >
                 <Link
                   href="/sarees"
                   aria-current={pathname?.startsWith('/sarees') ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                  className={`whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
                     clothesOpen || pathname?.startsWith('/sarees')
                       ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-md shadow-amber-400/25'
                       : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300'
@@ -179,7 +179,7 @@ export default function Header() {
               {/* Signature Bestsellers Link */}
               <Link
                 href="/sarees?filter=bestsellers"
-                className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
+                className="whitespace-nowrap shrink-0 px-3 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
               >
                 Bestsellers
               </Link>
@@ -188,7 +188,7 @@ export default function Header() {
               <Link
                 href="/about"
                 aria-current={pathname === '/about' ? 'page' : undefined}
-                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                className={`whitespace-nowrap shrink-0 px-3 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
                   pathname === '/about'
                     ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-sm shadow-amber-400/30'
                     : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30'
@@ -199,7 +199,7 @@ export default function Header() {
             </nav>
 
             {/* 3. RIGHT: Search · Track · Account · Bag */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
               
               {/* Compact Modern Search Bar (Desktop) */}
               <form onSubmit={handleSearchSubmit} className="hidden md:flex relative items-center">
@@ -208,7 +208,7 @@ export default function Header() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sarees..."
-                  className="w-28 lg:w-36 xl:w-48 focus:w-56 pl-8 pr-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 focus:bg-white border border-white/20 focus:border-amber-400 text-xs text-white focus:text-stone-900 placeholder:text-stone-300 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
+                  className="w-24 lg:w-32 xl:w-44 focus:w-48 xl:focus:w-56 pl-8 pr-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 focus:bg-white border border-white/20 focus:border-amber-400 text-xs text-white focus:text-stone-900 placeholder:text-stone-300 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
                 />
                 <Search className="w-3.5 h-3.5 text-stone-300 absolute left-3 pointer-events-none" />
               </form>
@@ -225,9 +225,9 @@ export default function Header() {
               {/* Track Order */}
               <Link
                 href="/track-order"
-                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-stone-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition-all shadow-xs"
+                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-stone-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition-all shadow-xs whitespace-nowrap shrink-0"
               >
-                <Package className="w-3.5 h-3.5 text-amber-300" />
+                <Package className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span>Track</span>
               </Link>
 
@@ -247,10 +247,10 @@ export default function Header() {
                 ) : (
                   <Link
                     href="/login"
-                    className="flex items-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-stone-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition-all"
+                    className="flex items-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-stone-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition-all whitespace-nowrap shrink-0"
                     title="Sign In"
                   >
-                    <User className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-300" />
+                    <User className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" />
                     <span className="hidden sm:inline">Sign In</span>
                   </Link>
                 )}
@@ -341,7 +341,7 @@ export default function Header() {
                     {itemCount > 9 ? '9+' : itemCount}
                   </motion.span>
                 )}
-                <span className="text-xs font-extrabold tracking-wide hidden sm:inline">
+                <span className="text-xs font-extrabold tracking-wide hidden sm:inline whitespace-nowrap">
                   Bag {isClient && itemCount > 0 ? `(${itemCount})` : ''}
                 </span>
               </button>

@@ -54,7 +54,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https: https://images.unsplash.com https://api.qrserver.com https://barcode.tec-it.com https://*.facebook.com https://*.google.com https://*.google-analytics.com",
-              "connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://api.razorpay.com https://connect.facebook.net https://graph.facebook.com https://*.google-analytics.com https://images.unsplash.com",
+              "connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://analytics.google.com https://api.razorpay.com https://connect.facebook.net https://www.facebook.com https://graph.facebook.com https://*.google-analytics.com https://images.unsplash.com",
               "frame-src 'self' https://api.razorpay.com https://*.razorpay.com https://www.facebook.com",
               "object-src 'none'",
               "base-uri 'self'",

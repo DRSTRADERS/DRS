@@ -153,7 +153,7 @@ export default async function ProductDetailPage({ params }: Props) {
   return (
     <>
       <Header />
-      <main className="min-h-screen">
+      <main className="min-h-screen relative z-0">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
         <Suspense

@@ -134,7 +134,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             decoding="async"
             style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
             className="w-full h-full object-contain object-center group-hover:scale-[1.06] transition-transform duration-700"
-            loading="lazy"
+            loading="eager"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src =
                 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'

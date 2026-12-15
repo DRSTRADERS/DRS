@@ -164,7 +164,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                     }
                     loading={i === 0 ? 'eager' : 'lazy'}
                     fetchPriority={i === 0 ? 'high' : 'low'}
-                    decoding={i === 0 ? 'sync' : 'async'}
+                    decoding="async"
                     onLoad={(e) => {
                       const img = e.currentTarget
                       if (img.naturalWidth > 0 && img.naturalHeight > 0) {

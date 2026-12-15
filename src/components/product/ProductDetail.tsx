@@ -58,6 +58,7 @@ export default function ProductDetail({ product, related }: Props) {
   const [selectedVariant, setSelectedVariant] = useState<any>(initialVariant || allOptions[0])
   const [quantity, setQuantity] = useState(1)
   const [activeTab, setActiveTab] = useState('description')
+  const [isTransitioningPhoto, setIsTransitioningPhoto] = useState(false)
 
   const runSilkTransition = (updateFn: () => void) => {
     if (
@@ -66,9 +67,13 @@ export default function ProductDetail({ product, related }: Props) {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: no-preference)').matches
     ) {
-      ;(document as any).startViewTransition(() => {
+      setIsTransitioningPhoto(true)
+      const transition = (document as any).startViewTransition(() => {
         flushSync(updateFn)
       })
+      Promise.resolve(transition?.finished)
+        .catch(() => {})
+        .finally(() => setIsTransitioningPhoto(false))
     } else {
       updateFn()
     }
@@ -189,7 +194,11 @@ export default function ProductDetail({ product, related }: Props) {
               src={getImageUrl(currentImage)}
               alt={product.title}
               decoding="async"
-              style={{ viewTransitionName: 'saree-main-photo', transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+              style={
+                isTransitioningPhoto
+                  ? { viewTransitionName: 'saree-main-photo', transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                  : { transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+              }
               className="w-full h-full object-contain object-center transition-transform duration-500 hover:scale-[1.03]"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src =
@@ -218,8 +227,8 @@ export default function ProductDetail({ product, related }: Props) {
 
         {/* Product Info */}
         <div className="bg-white/95 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none rounded-2xl p-4 sm:p-5 lg:p-0 border border-stone-200/70 lg:border-0 shadow-xs lg:shadow-none">
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">{product.title}</h1>
+          <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 mb-3">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900 min-w-0 flex-1">{product.title}</h1>
             <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 type="button"
@@ -341,12 +350,11 @@ export default function ProductDetail({ product, related }: Props) {
                     <button key={i}
                       type="button"
                       onClick={() => runSilkTransition(() => { setSelectedVariant(v); setSelectedImage(0); })}
-                      className={`relative overflow-hidden flex flex-col bg-white transition-all text-left group ${
+                      className={`relative overflow-hidden flex flex-col flex-shrink-0 w-[86px] sm:w-[96px] bg-white transition-all text-left group ${
                         isSelected 
                           ? `border-2 ${isSaree ? 'border-saree-primary shadow-sm' : 'border-cocopeat-primary shadow-sm'} rounded-lg`
                           : 'border border-gray-300 rounded-lg hover:border-gray-400 hover:shadow-sm'
-                      }`}
-                      style={{ minWidth: '84px', maxWidth: '104px' }}>
+                      }`}>
                       {imgThumb ? (
                         <>
                           <div className={`w-full ${isSaree ? 'h-28 aspect-[9/16]' : 'h-20 aspect-square'} bg-stone-50 overflow-hidden flex items-center justify-center p-1`}>
