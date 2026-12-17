@@ -227,9 +227,9 @@ export default function ProductDetail({ product, related }: Props) {
 
         {/* Product Info */}
         <div className="bg-white/95 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none rounded-2xl p-4 sm:p-5 lg:p-0 border border-stone-200/70 lg:border-0 shadow-xs lg:shadow-none">
-          <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 mb-3">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900 min-w-0 flex-1">{product.title}</h1>
-            <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-3.5">
+            <h1 className="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 leading-snug break-words md:min-w-0 md:flex-1">{product.title}</h1>
+            <div className="flex items-center flex-wrap gap-2 flex-shrink-0">
               <button
                 type="button"
                 aria-pressed={isSaved}
