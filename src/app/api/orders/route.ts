@@ -38,14 +38,17 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url)
   const status = searchParams.get('status')
+  const requestedScope = searchParams.get('scope')
   const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1)
   const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20') || 20))
 
   const isAdmin = await verifyAdmin(req, 'orders')
+  const includeAllCustomers = isAdmin && requestedScope === 'all'
   const where: any = {}
-  
-  // Non-admins can only see their own orders (IDOR protection)
-  if (!isAdmin) {
+
+  // Default to strict personal order scope (customer site /account always passes scope=mine or default)
+  // Only return all customers' orders when explicitly requested with scope=all by an authorized admin
+  if (!includeAllCustomers) {
     const userId = (session.user as any)?.id as string | undefined
     const sessionEmail = (session.user?.email || '').trim()
     const isAuthVerified = Boolean((session.user as any)?.authVerified)
@@ -59,30 +62,40 @@ export async function GET(req: NextRequest) {
       : null
 
     const emails = new Set<string>()
-    if (sessionEmail) emails.add(sessionEmail)
-    if (dbUser?.email) emails.add(dbUser.email.trim())
+    if (sessionEmail && !sessionEmail.toLowerCase().endsWith('@drstraders.local')) {
+      emails.add(sessionEmail)
+    }
+    if (dbUser?.email && !dbUser.email.toLowerCase().endsWith('@drstraders.local')) {
+      emails.add(dbUser.email.trim())
+    }
 
     const phoneCandidates = new Set<string>()
     const addPhoneVariants = (raw?: string | null) => {
       if (!raw) return
       const trimmed = raw.trim()
-      if (trimmed) phoneCandidates.add(trimmed)
       const digits = trimmed.replace(/\D/g, '')
       if (digits.length >= 10) {
         const last10 = digits.slice(-10)
-        phoneCandidates.add(last10)
-        phoneCandidates.add(`+91${last10}`)
-        phoneCandidates.add(`91${last10}`)
-        phoneCandidates.add(`+91 ${last10}`)
+        if (/^[6-9]\d{9}$/.test(last10) || digits.length >= 10) {
+          phoneCandidates.add(trimmed)
+          phoneCandidates.add(last10)
+          phoneCandidates.add(`+91${last10}`)
+          phoneCandidates.add(`91${last10}`)
+          phoneCandidates.add(`+91 ${last10}`)
+        }
       }
     }
 
     addPhoneVariants((session.user as any)?.phone)
     addPhoneVariants(dbUser?.phone)
-    emails.forEach((em) => {
-      const syntheticMatch = em.match(/^phone_(\d{10})@drstraders\.local$/i)
+    if (sessionEmail) {
+      const syntheticMatch = sessionEmail.match(/^phone_(\d{10})@drstraders\.local$/i)
       if (syntheticMatch) addPhoneVariants(syntheticMatch[1])
-    })
+    }
+    if (dbUser?.email) {
+      const syntheticDbMatch = dbUser.email.trim().match(/^phone_(\d{10})@drstraders\.local$/i)
+      if (syntheticDbMatch) addPhoneVariants(syntheticDbMatch[1])
+    }
 
     const orClauses: any[] = []
     emails.forEach((em) => {
@@ -94,7 +107,7 @@ export async function GET(req: NextRequest) {
 
     where.OR = orClauses.length > 0 ? orClauses : [{ customerEmail: '___none___' }]
     // Unverified password registrations cannot claim pre-signup guest order history
-    if (!isAuthVerified) {
+    if (!isAuthVerified && !isAdmin) {
       if (dbUser?.createdAt) {
         where.createdAt = { gte: dbUser.createdAt }
       } else {

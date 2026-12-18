@@ -67,7 +67,7 @@ export default function AccountPage() {
   const refreshOrders = useCallback(async (showSpinner = false) => {
     if (showSpinner) setRefreshingOrders(true)
     try {
-      const ordRes = await fetch('/api/orders?limit=20', { cache: 'no-store' })
+      const ordRes = await fetch('/api/orders?limit=20&scope=mine', { cache: 'no-store' })
       if (ordRes.ok) {
         const oData = await ordRes.json().catch(() => ({}))
         if (Array.isArray(oData.orders)) setOrders(oData.orders)

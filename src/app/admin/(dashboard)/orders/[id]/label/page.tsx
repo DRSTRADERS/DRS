@@ -68,12 +68,14 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
   const sizeLabel = typeof searchParams.size === 'string' ? searchParams.size.trim() : ''
 
   return (
-    <div className="pb-10 print:pb-0">
+    <div className="pb-10 print:pb-0 print:m-0">
       <LabelPrintToolbar orderId={order.id} orderNumber={order.orderNumber} />
 
-      <div className="w-full max-w-[210mm] mx-auto px-2 sm:px-4 print:px-0">
-        <div className="w-full bg-white text-black text-[11px] p-3 sm:p-5 border border-gray-300 shadow-sm print:shadow-none print:border-0 print:p-0 print:m-0 overflow-x-auto" style={{ fontFamily: 'Arial, Helvetica, sans-serif', lineHeight: '1.4' }}>
-          <div className="min-w-[640px] print:min-w-0">
+      <div className="w-full overflow-x-auto px-2 sm:px-4 print:overflow-visible print:px-0">
+        <div
+          className="a4-dispatch-sheet w-[210mm] min-h-[297mm] mx-auto bg-white text-black text-[10.5px] p-[10mm] border border-gray-300 shadow-md box-border print:shadow-none print:border-0 print:m-0"
+          style={{ fontFamily: 'Arial, Helvetica, sans-serif', lineHeight: '1.35' }}
+        >
       
       {/* --- TOP SECTION: SHIPPING LABEL --- */}
       <div className="border-2 border-black">
@@ -182,13 +184,13 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
       </div>
 
       {/* --- SCISSOR CUT LINE --- */}
-      <div className="my-8 border-t-[3px] border-dashed border-gray-600 relative">
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-4 text-gray-500 font-bold text-xs uppercase">✂ Cut Here ✂</div>
+      <div className="my-5 border-t-[2px] border-dashed border-gray-600 relative">
+        <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-white px-4 text-gray-500 font-bold text-[11px] uppercase">✂ Cut Here ✂</div>
       </div>
 
       {/* --- BOTTOM SECTION: TAX INVOICE --- */}
-      <div className="mb-8">
-        <div className="flex justify-between items-start mb-6">
+      <div className="mb-2">
+        <div className="flex justify-between items-start mb-4">
           <div className="flex gap-8">
             <h2 className="text-xl font-black uppercase">Tax Invoice</h2>
             <div className="text-[10px]">
@@ -212,7 +214,7 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
         </div>
 
         {/* Addresses */}
-        <div className="flex gap-4 mb-6 text-[10px]">
+        <div className="flex gap-4 mb-4 text-[10px]">
           <div className="flex-1">
             <h3 className="font-bold mb-1 text-sm border-b border-gray-400 pb-1">Sold By</h3>
             <p className="whitespace-pre-wrap leading-relaxed">{sender}</p>
@@ -332,29 +334,28 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
         </div>
 
         {/* Footer info */}
-        <div className="flex justify-between mt-6 text-[10px]">
+        <div className="flex justify-between mt-4 text-[10px]">
           <div>
             <strong>Seller Registered Address:</strong> DRS TRADERS,<br/>
             {sender.replace(/\n/g, ', ')}<br/>
             <strong>Place of Supply:</strong> {pos.posLabel}
           </div>
           <div className="text-right flex flex-col items-center">
-            <div className="w-32 h-16 border border-gray-300 flex items-center justify-center mb-1 bg-gray-50 text-gray-400 italic font-serif">DRS Signature</div>
+            <div className="w-32 h-14 border border-gray-300 flex items-center justify-center mb-1 bg-gray-50 text-gray-400 italic font-serif">DRS Signature</div>
             <strong>DRS TRADERS</strong>
             <p>Authorized Signature</p>
           </div>
         </div>
         
-        <div className="mt-8 flex justify-between items-end font-bold">
+        <div className="mt-5 flex justify-between items-end font-bold">
           <div>E. & O.E.</div>
           <div className="text-center flex flex-col items-center">
-            <div className="text-sm mb-1">Ordered Through</div>
-            <img src="/logo.jpg" alt="DRS TRADERS" className="h-8 object-contain" />
+            <div className="text-xs mb-1">Ordered Through</div>
+            <img src="/logo.jpg" alt="DRS TRADERS" className="h-7 object-contain" />
           </div>
           <div></div>
         </div>
       </div>
-          </div>
         </div>
       </div>
     </div>
