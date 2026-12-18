@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import OrderStatusUpdater from '@/components/admin/OrderStatusUpdater'
 import PrintLabelDialog from '@/components/admin/PrintLabelDialog'
-import { formatPrice, parseJSON, getImageUrl } from '@/lib/utils'
+import { formatPrice, parseJSON, getImageUrl, formatVariantSummary } from '@/lib/utils'
 import { 
   ArrowLeft, 
   User, 
@@ -61,7 +61,7 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
                 {order.orderNumber}
               </span>
               <span className="text-xs text-gray-400 font-medium">
-                · Placed on {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                · Placed on {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}
               </span>
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">
@@ -238,19 +238,13 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
                     </div>
                     <div className="min-w-0">
                       <h4 className="font-bold text-sm text-gray-900 truncate">{item.title}</h4>
-                      {item.variant && (() => {
-                        let label = item.variant
-                        try {
-                          const parsed = JSON.parse(item.variant)
-                          if (parsed && typeof parsed === 'object') {
-                            label = parsed.label || [parsed.color, parsed.packSize, parsed.weight].filter(Boolean).join(' · ') || item.variant
-                          }
-                        } catch {}
-                        return (
-                          <span className="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-medium">
+                      {(() => {
+                        const label = formatVariantSummary(item.variant)
+                        return label ? (
+                          <span className="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-medium max-w-full truncate">
                             {label}
                           </span>
-                        )
+                        ) : null
                       })()}
                       <div className="text-xs text-gray-400 mt-1">
                         {formatPrice(item.price)} × {item.quantity}

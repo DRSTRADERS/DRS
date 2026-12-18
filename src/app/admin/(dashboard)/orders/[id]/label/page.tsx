@@ -1,20 +1,13 @@
 import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
-import { parseJSON } from '@/lib/utils'
+import { parseJSON, formatVariantSummary } from '@/lib/utils'
 import { getDriverToken } from '@/lib/driverAuth'
 import { resolvePlaceOfSupply, resolveHsnAndRate, formatInvoiceNo } from '@/lib/gst'
 import LocalQRCode from '@/components/admin/LocalQRCode'
 import LabelPrintToolbar from '@/components/admin/LabelPrintToolbar'
 
 function formatVariantLabel(raw?: string | null): string {
-  if (!raw) return ''
-  try {
-    const parsed = JSON.parse(raw)
-    if (parsed && typeof parsed === 'object') {
-      return parsed.label || [parsed.color, parsed.packSize, parsed.weight].filter(Boolean).join(' · ') || ''
-    }
-  } catch {}
-  return raw
+  return formatVariantSummary(raw)
 }
 
 function RealBarcode({ data, height = 40 }: { data: string, height?: number }) {

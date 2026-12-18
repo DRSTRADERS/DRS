@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { generateOrderId, parseJSON } from '@/lib/utils'
+import { generateOrderId, parseJSON, sanitizeOrderVariantForStorage } from '@/lib/utils'
 import { notifyOrderPlaced } from '@/lib/notifications'
 import { verifyAdmin } from '@/lib/adminAuth'
 import { sanitizePlainText } from '@/lib/sanitize'
@@ -289,7 +289,7 @@ export async function POST(req: NextRequest) {
         productId: dbProduct.id,
         title: dbProduct.title,
         image: serverImage,
-        variant: verifiedVariant ? JSON.stringify(verifiedVariant) : null,
+        variant: sanitizeOrderVariantForStorage(verifiedVariant),
         price: verifiedPrice,
         quantity,
         total: itemTotal,

@@ -5,6 +5,7 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import { Package, CheckCircle, Truck, MapPin, Clock, Loader2, XCircle } from 'lucide-react'
+import { formatVariantSummary } from '@/lib/utils'
 
 const STATUS_STEPS = [
   { key: 'placed', label: 'Order Placed', icon: CheckCircle, color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -171,15 +172,7 @@ function TrackOrderContent() {
                 <div className="card p-4">
                   <h3 className="font-semibold mb-3">Order Items</h3>
                   {order.items.map((item: any, i: number) => {
-                    let variantText = item.variant || ''
-                    if (variantText) {
-                      try {
-                        const parsed = JSON.parse(variantText)
-                        if (parsed && typeof parsed === 'object') {
-                          variantText = parsed.label || [parsed.color, parsed.packSize, parsed.weight].filter(Boolean).join(' · ') || variantText
-                        }
-                      } catch {}
-                    }
+                    const variantText = formatVariantSummary(item.variant)
                     return (
                       <div key={i} className="flex justify-between text-sm py-2 border-b last:border-0">
                         <span className="text-gray-700">{item.title} {variantText ? `(${variantText})` : ''} × {item.quantity}</span>

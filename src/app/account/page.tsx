@@ -29,7 +29,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import Link from 'next/link'
-import { formatPrice, parseJSON, getImageUrl } from '@/lib/utils'
+import { formatPrice, parseJSON, getImageUrl, formatVariantSummary } from '@/lib/utils'
 import { Product } from '@/types'
 
 interface PublicCoupon {
@@ -506,9 +506,12 @@ export default function AccountPage() {
                                 )}
                                 <div className="min-w-0">
                                   <p className="font-semibold text-stone-900 truncate">{item.title}</p>
-                                  <p className="text-[11px] text-stone-500">
+                                  <p className="text-[11px] text-stone-500 truncate">
                                     Qty: {item.quantity}
-                                    {item.variant ? ` · ${item.variant}` : ''}
+                                    {(() => {
+                                      const varSummary = formatVariantSummary(item.variant)
+                                      return varSummary ? ` · ${varSummary}` : ''
+                                    })()}
                                   </p>
                                 </div>
                               </div>

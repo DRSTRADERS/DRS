@@ -5,7 +5,7 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { useCartStore } from '@/store/cart'
 import { useRouter } from 'next/navigation'
-import { formatPrice } from '@/lib/utils'
+import { formatPrice, formatVariantSummary, sanitizeOrderVariantForStorage } from '@/lib/utils'
 import { trackInitiateCheckout, trackPurchase } from '@/lib/fpixel'
 import { usePublicSettings } from '@/hooks/usePublicSettings'
 import { Check, Loader2, Tag } from 'lucide-react'
@@ -54,7 +54,8 @@ export default function CheckoutPage() {
       session.user.email && !session.user.email.toLowerCase().endsWith('@drstraders.local')
         ? session.user.email
         : ''
-    const userPhone = String((session.user as any)?.phone || '').replace(/[^0-9]/g, '').slice(-10)
+    const rawDigits = String((session.user as any)?.phone || '').replace(/[^0-9]/g, '').slice(-10)
+    const userPhone = /^[6-9]\d{9}$/.test(rawDigits) ? rawDigits : ''
     setContact((prev) => ({
       name: prev.name || session.user?.name || '',
       phone: prev.phone || userPhone,
@@ -160,7 +161,7 @@ export default function CheckoutPage() {
       const orderData = {
         customerName: contact.name, customerPhone: contact.phone, customerEmail: contact.email,
         shippingAddr: { ...shipping, name: contact.name, phone: contact.phone },
-        items: items.map(i => ({ productId: i.productId, title: i.title, image: i.image, variant: i.variant ? JSON.stringify(i.variant) : null, price: i.price, quantity: i.quantity, total: i.price * i.quantity })),
+        items: items.map(i => ({ productId: i.productId, title: i.title, image: i.image, variant: sanitizeOrderVariantForStorage(i.variant), price: i.price, quantity: i.quantity, total: i.price * i.quantity })),
         subtotal, shippingFee, shippingMethod, discount, total: finalTotal, couponCode, paymentMode, gstInvoice, gstNumber,
       }
       const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderData) })
@@ -254,27 +255,27 @@ export default function CheckoutPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-gray-50 pb-32">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">Checkout</h1>
+      <main className="min-h-screen bg-gray-50 pb-32 overflow-x-clip">
+        <div className="max-w-4xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <h1 className="text-2xl font-bold text-gray-900 mb-5 sm:mb-6">Checkout</h1>
 
           {/* Steps */}
-          <div className="flex items-center mb-8">
+          <div className="flex items-center w-full max-w-lg mb-6 sm:mb-8">
             {STEPS.map((s, i) => (
-              <div key={s} className="flex items-center">
-                <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold transition-colors ${
+              <div key={s} className={`flex items-center ${i < STEPS.length - 1 ? 'flex-1 min-w-0' : 'flex-shrink-0'}`}>
+                <div className={`flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs sm:text-sm font-bold flex-shrink-0 transition-colors ${
                   i < step ? 'bg-green-500 text-white' : i === step ? 'bg-brand-600 text-white' : 'bg-gray-200 text-gray-500'
                 }`}>
-                  {i < step ? <Check className="w-4 h-4" /> : i + 1}
+                  {i < step ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : i + 1}
                 </div>
-                <span className={`ml-2 text-sm font-medium ${ i === step ? 'text-brand-600' : 'text-gray-500' }`}>{s}</span>
-                {i < STEPS.length - 1 && <div className={`mx-3 h-0.5 w-8 sm:w-16 ${ i < step ? 'bg-green-500' : 'bg-gray-200' }`} />}
+                <span className={`ml-1.5 sm:ml-2 text-xs sm:text-sm font-medium whitespace-nowrap ${ i === step ? 'text-brand-600' : 'text-gray-500' }`}>{s}</span>
+                {i < STEPS.length - 1 && <div className={`mx-1.5 sm:mx-3 h-0.5 flex-1 min-w-[12px] ${ i < step ? 'bg-green-500' : 'bg-gray-200' }`} />}
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="lg:col-span-2 min-w-0">
               {/* Step 0: Contact */}
               {step === 0 && (
                 <div className="card p-6 space-y-4">
@@ -401,23 +402,26 @@ export default function CheckoutPage() {
             </div>
 
             {/* Order Summary Sidebar */}
-            <div className="card p-4 h-fit">
+            <div className="card p-4 h-fit min-w-0">
               <h3 className="font-semibold mb-3">Order Summary</h3>
               <div className="space-y-2 mb-4">
-                {items.map((item, i) => (
-                  <div key={i} className="flex justify-between text-sm">
-                    <div className="flex-1">
+                {items.map((item, i) => {
+                  const varSummary = formatVariantSummary(item.variant)
+                  return (
+                  <div key={i} className="flex justify-between gap-2 text-sm">
+                    <div className="flex-1 min-w-0">
                       <span className="text-gray-600 line-clamp-1">{item.title}</span>
-                      {item.variant && (
-                        <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded ml-1">
-                          {item.variant.label || item.variant.color || item.variant.packSize || 'Var'}
+                      {varSummary && (
+                        <span className="inline-block max-w-full truncate text-[10px] text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded mt-0.5">
+                          {varSummary}
                         </span>
                       )}
                       <span className="text-gray-500 text-xs ml-1">× {item.quantity}</span>
                     </div>
-                    <span className="font-medium ml-2">{formatPrice(item.price * item.quantity)}</span>
+                    <span className="font-medium ml-2 flex-shrink-0">{formatPrice(item.price * item.quantity)}</span>
                   </div>
-                ))}
+                  )
+                })}
               </div>
               <div className="border-t pt-3 space-y-2 text-sm">
                 <div className="flex justify-between"><span className="text-gray-600">Subtotal</span><span>{formatPrice(subtotal)}</span></div>
@@ -451,7 +455,7 @@ export default function CheckoutPage() {
                         placeholder="Enter code"
                         autoCorrect="off"
                         autoCapitalize="characters"
-                        className="input-field py-2 px-3 flex-1 uppercase font-bold"
+                        className="input-field py-2 px-3 flex-1 min-w-0 uppercase font-bold"
                       />
                       <button type="submit" disabled={couponChecking} className="btn-primary py-2 px-4 text-xs flex-shrink-0">
                         {couponChecking ? '...' : 'Apply'}

@@ -5,7 +5,7 @@ import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import { useCartStore } from '@/store/cart'
 import Link from 'next/link'
 import { Trash2, Minus, Plus, ShoppingBag, ArrowRight, Tag } from 'lucide-react'
-import { formatPrice, getImageUrl } from '@/lib/utils'
+import { formatPrice, getImageUrl, formatVariantSummary } from '@/lib/utils'
 import { useState, useEffect } from 'react'
 import { usePublicSettings } from '@/hooks/usePublicSettings'
 
@@ -83,9 +83,12 @@ export default function CartPage() {
                       }}
                     />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <Link href={`/products/${item.slug}`} className="font-medium text-gray-900 hover:text-brand-600 line-clamp-2">{item.title}</Link>
-                    {item.variant && <p className="text-xs text-gray-500 mt-0.5">{Object.entries(item.variant).map(([k, v]) => `${k}: ${v}`).join(', ')}</p>}
+                    {(() => {
+                      const varSummary = formatVariantSummary(item.variant)
+                      return varSummary ? <p className="text-xs text-gray-500 mt-0.5 truncate">{varSummary}</p> : null
+                    })()}
                     <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
                       <div className="flex items-center border rounded-xl bg-white">
                         <button onClick={() => updateQuantity(item.productId, item.quantity - 1, JSON.stringify(item.variant))} aria-label="Decrease quantity" className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 rounded-l-xl"><Minus className="w-3.5 h-3.5" /></button>

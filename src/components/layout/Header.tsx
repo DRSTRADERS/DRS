@@ -88,18 +88,18 @@ export default function Header() {
         <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
 
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-20">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-4 h-16 sm:h-20">
             
             {/* 1. LEFT: Brand Logo */}
-            <Link href="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 flex-shrink">
-              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden shadow-lg group-hover:scale-105 transition-all bg-white border-2 border-amber-400/50 p-0.5 shadow-amber-500/10 flex-shrink-0">
+            <Link href="/" className="flex items-center gap-1.5 sm:gap-3 group min-w-0 flex-shrink">
+              <div className="w-8 h-8 xs:w-9 xs:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden shadow-lg group-hover:scale-105 transition-all bg-white border-2 border-amber-400/50 p-0.5 shadow-amber-500/10 flex-shrink-0">
                 <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-lg sm:rounded-xl" />
               </div>
               <div className="flex flex-col min-w-0">
-                <div className="font-serif font-black text-sm xs:text-[15px] sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm whitespace-nowrap">
+                <div className="font-serif font-black text-[13px] xs:text-[15px] sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm whitespace-nowrap">
                   DRS TRADERS
                 </div>
-                <div className="text-[7.5px] sm:text-[9.5px] uppercase tracking-[0.18em] sm:tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans block whitespace-nowrap">
+                <div className="text-[7px] xs:text-[7.5px] sm:text-[9.5px] uppercase tracking-[0.14em] xs:tracking-[0.18em] sm:tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans block whitespace-nowrap">
                   Salem, Tamil Nadu
                 </div>
               </div>
@@ -199,7 +199,7 @@ export default function Header() {
             </nav>
 
             {/* 3. RIGHT: Search · Track · Account · Bag */}
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+            <div className="flex items-center gap-1 xs:gap-1.5 sm:gap-2 flex-shrink-0">
               
               {/* Compact Modern Search Bar (Desktop) */}
               <form onSubmit={handleSearchSubmit} className="hidden md:flex relative items-center">
@@ -216,7 +216,7 @@ export default function Header() {
               {/* Mobile Search Trigger */}
               <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-full bg-white/10 text-stone-200 hover:text-white transition-colors border border-white/15"
+                className="md:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-white/10 text-stone-200 hover:text-white transition-colors border border-white/15"
                 aria-label="Search"
               >
                 <Search className="w-4 h-4 text-amber-300" />
@@ -328,7 +328,7 @@ export default function Header() {
               {/* Shopping Bag Button (Royal Gold Metallic Capsule) */}
               <button
                 onClick={openCart}
-                className="relative flex items-center justify-center gap-1 sm:gap-2 min-w-[40px] px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold transition-all shadow-md hover:shadow-amber-500/40 hover:scale-105 active:scale-95 flex-shrink-0"
+                className="relative flex items-center justify-center gap-1 sm:gap-2 min-w-[36px] px-2 py-1.5 sm:min-w-[40px] sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold transition-all shadow-md hover:shadow-amber-500/40 hover:scale-105 active:scale-95 flex-shrink-0"
                 aria-label="Shopping Bag"
               >
                 <ShoppingBag className="w-4 h-4 flex-shrink-0" />
@@ -336,7 +336,7 @@ export default function Header() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="min-w-[18px] h-[18px] px-1 bg-rose-600 text-white text-[10px] font-extrabold rounded-full inline-flex items-center justify-center shadow-sm"
+                    className="min-w-[17px] h-[17px] px-1 bg-rose-600 text-white text-[10px] font-extrabold rounded-full inline-flex items-center justify-center shadow-sm"
                   >
                     {itemCount > 9 ? '9+' : itemCount}
                   </motion.span>
@@ -349,7 +349,7 @@ export default function Header() {
               {/* Mobile Hamburger Trigger */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15 active:scale-95 flex-shrink-0"
+                className="lg:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15 active:scale-95 flex-shrink-0"
                 aria-label="Menu"
               >
                 {isMobileMenuOpen ? <X className="w-5 h-5 text-amber-300" /> : <Menu className="w-5 h-5" />}

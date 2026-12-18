@@ -59,3 +59,68 @@ export function getDiscountPercent(price: number, mrp: number): number {
   if (!mrp || mrp <= price) return 0
   return Math.round(((mrp - price) / mrp) * 100)
 }
+
+function isMediaOrHugeToken(val: unknown): boolean {
+  if (typeof val !== 'string') return false
+  const s = val.trim()
+  if (!s) return true
+  if (s.startsWith('data:image') || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('/api/images/')) {
+    return true
+  }
+  if (s.length > 140 && /^[A-Za-z0-9+/=_-]+$/.test(s.slice(0, 64))) {
+    return true
+  }
+  return false
+}
+
+export function formatVariantSummary(variant: unknown): string {
+  if (!variant) return ''
+  let obj: any = variant
+  if (typeof variant === 'string') {
+    const trimmed = variant.trim()
+    if (!trimmed || isMediaOrHugeToken(trimmed)) return ''
+    try {
+      obj = JSON.parse(trimmed)
+    } catch {
+      return trimmed.slice(0, 120)
+    }
+  }
+  if (!obj || typeof obj !== 'object') return ''
+  if (Array.isArray(obj)) return ''
+
+  const primary = obj.label || [obj.color, obj.packSize, obj.weight].filter((v) => typeof v === 'string' && !isMediaOrHugeToken(v)).join(' · ')
+  if (typeof primary === 'string' && primary.trim() && !isMediaOrHugeToken(primary)) {
+    const fabric = typeof obj.fabric === 'string' && obj.fabric.trim() && !primary.toLowerCase().includes(obj.fabric.trim().toLowerCase()) && !isMediaOrHugeToken(obj.fabric)
+      ? ` · ${obj.fabric.trim()}`
+      : ''
+    return `${primary.trim()}${fabric}`
+  }
+
+  const ignoredKeys = new Set(['image', 'images', 'price', 'mrp', 'stock', 'isBase', 'sku'])
+  const parts = Object.entries(obj)
+    .filter(([k, v]) => !ignoredKeys.has(k) && (typeof v === 'string' || typeof v === 'number') && !isMediaOrHugeToken(String(v)))
+    .map(([, v]) => String(v).trim())
+    .filter(Boolean)
+  return parts.join(' · ').slice(0, 120)
+}
+
+export function sanitizeOrderVariantForStorage(variant: unknown): string | null {
+  if (!variant) return null
+  if (typeof variant === 'string') {
+    const label = formatVariantSummary(variant)
+    return label ? JSON.stringify({ label }) : null
+  }
+  if (typeof variant !== 'object' || Array.isArray(variant)) return null
+  const v = variant as Record<string, any>
+  const compact: Record<string, string> = {}
+  for (const key of ['label', 'color', 'fabric', 'packSize', 'weight']) {
+    if (typeof v[key] === 'string' && v[key].trim() && !isMediaOrHugeToken(v[key])) {
+      compact[key] = v[key].trim().slice(0, 80)
+    }
+  }
+  if (Object.keys(compact).length === 0) {
+    const fallback = formatVariantSummary(v)
+    return fallback ? JSON.stringify({ label: fallback }) : null
+  }
+  return JSON.stringify(compact)
+}

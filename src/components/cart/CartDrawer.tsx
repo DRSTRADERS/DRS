@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useCartStore } from '@/store/cart'
 import { X, ShoppingBag, Minus, Plus, Trash2, ShieldCheck, ArrowRight, Tag } from 'lucide-react'
 import Link from 'next/link'
-import { formatPrice, getImageUrl } from '@/lib/utils'
+import { formatPrice, getImageUrl, formatVariantSummary } from '@/lib/utils'
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getTotal, getSubtotal, discount, couponCode, applyCoupon, removeCoupon } = useCartStore()
@@ -184,11 +184,14 @@ export default function CartDrawer() {
                         >
                           {item.title}
                         </Link>
-                        {item.variant && (
-                          <p className="text-[11px] text-stone-500 mt-1 inline-block bg-stone-100 px-2 py-0.5 rounded-md font-medium">
-                            {item.variant.label || item.variant.color || item.variant.packSize || 'Selected Option'}
-                          </p>
-                        )}
+                        {(() => {
+                          const varSummary = formatVariantSummary(item.variant)
+                          return varSummary ? (
+                            <p className="text-[11px] text-stone-500 mt-1 inline-block max-w-full truncate bg-stone-100 px-2 py-0.5 rounded-md font-medium">
+                              {varSummary}
+                            </p>
+                          ) : null
+                        })()}
                       </div>
 
                       <div className="flex items-center justify-between mt-3 pt-2 border-t border-stone-100">
