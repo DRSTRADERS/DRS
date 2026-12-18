@@ -18,7 +18,10 @@ export default function PrintLabelDialog({ orderId }: { orderId: string }) {
     if (sender) params.append('sender', sender)
     
     const url = `/admin/orders/${orderId}/label?${params.toString()}`
-    window.open(url, '_blank')
+    const opened = window.open(url, '_blank')
+    if (!opened) {
+      window.location.href = url
+    }
     setIsOpen(false)
   }
 

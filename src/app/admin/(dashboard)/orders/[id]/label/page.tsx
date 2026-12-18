@@ -4,6 +4,7 @@ import { parseJSON } from '@/lib/utils'
 import { getDriverToken } from '@/lib/driverAuth'
 import { resolvePlaceOfSupply, resolveHsnAndRate, formatInvoiceNo } from '@/lib/gst'
 import LocalQRCode from '@/components/admin/LocalQRCode'
+import LabelPrintToolbar from '@/components/admin/LabelPrintToolbar'
 
 function formatVariantLabel(raw?: string | null): string {
   if (!raw) return ''
@@ -70,8 +71,16 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
   const grossSubtotal = order.items.reduce((acc, it) => acc + it.total, 0)
   const totalDiscount = Number(order.discount || 0)
 
+  const weightLabel = typeof searchParams.weight === 'string' ? searchParams.weight.trim() : ''
+  const sizeLabel = typeof searchParams.size === 'string' ? searchParams.size.trim() : ''
+
   return (
-    <div className="w-full max-w-[210mm] mx-auto bg-white text-black text-[11px] print:p-0 print:m-0" style={{ fontFamily: 'Arial, Helvetica, sans-serif', lineHeight: '1.4' }}>
+    <div className="pb-10 print:pb-0">
+      <LabelPrintToolbar orderId={order.id} orderNumber={order.orderNumber} />
+
+      <div className="w-full max-w-[210mm] mx-auto px-2 sm:px-4 print:px-0">
+        <div className="w-full bg-white text-black text-[11px] p-3 sm:p-5 border border-gray-300 shadow-sm print:shadow-none print:border-0 print:p-0 print:m-0 overflow-x-auto" style={{ fontFamily: 'Arial, Helvetica, sans-serif', lineHeight: '1.4' }}>
+          <div className="min-w-[640px] print:min-w-0">
       
       {/* --- TOP SECTION: SHIPPING LABEL --- */}
       <div className="border-2 border-black">
@@ -79,8 +88,17 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
         <div className="flex border-b-2 border-black font-bold">
           <div className="w-[15%] p-1 border-r-2 border-black text-center">STD</div>
           <div className="w-[70%] p-1 border-r-2 border-black">
-            <div>Delhivery E2E COD</div>
-            <div className="border-t border-black mt-1 pt-1">{order.orderNumber} | {order.paymentMode === 'cod' ? 'COD' : 'PREPAID'}</div>
+            <div>Delhivery E2E {order.paymentMode === 'cod' ? 'COD' : 'PREPAID'}</div>
+            <div className="border-t border-black mt-1 pt-1 flex flex-wrap justify-between gap-2">
+              <span>{order.orderNumber} | {order.paymentMode === 'cod' ? 'COD' : 'PREPAID'}</span>
+              {(weightLabel || sizeLabel) && (
+                <span>
+                  {weightLabel ? `Wt: ${weightLabel} kg` : ''}
+                  {weightLabel && sizeLabel ? ' · ' : ''}
+                  {sizeLabel ? `Dim: ${sizeLabel}` : ''}
+                </span>
+              )}
+            </div>
           </div>
           <div className="w-[15%] p-1 text-center text-xl font-black">E</div>
         </div>
@@ -343,8 +361,9 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
           <div></div>
         </div>
       </div>
-
-      <script dangerouslySetInnerHTML={{ __html: `window.onload = function() { window.print(); }` }} />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
