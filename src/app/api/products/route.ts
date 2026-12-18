@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/adminAuth'
 import { normalizeClothesSubcategory, normalizeCoconutSubcategory, normalizeSareeCollection, matchesSareeCollection } from '@/lib/constants'
 import { sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
@@ -12,136 +12,140 @@ async function requireAdmin(req: NextRequest): Promise<boolean> {
 }
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url)
-  const category = searchParams.get('category')
-  const subcategory = searchParams.get('subcategory')
-  const featured = searchParams.get('featured')
-  const bestseller = searchParams.get('bestseller')
-  const active = searchParams.get('active')
-  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '100') || 100))
-  const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1)
+  try {
+    const { searchParams } = new URL(req.url)
+    const category = searchParams.get('category')
+    const subcategory = searchParams.get('subcategory')
+    const featured = searchParams.get('featured')
+    const bestseller = searchParams.get('bestseller')
+    const active = searchParams.get('active')
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '100') || 100))
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1)
 
-  const where: any = {}
-  if (category) {
-    let catLower = category.toLowerCase().trim()
-    if (catLower === 'saree') catLower = 'clothes'
-    if (catLower === 'cocopeat') catLower = 'coconut_products'
-    if (catLower === 'clothes') {
-      where.OR = [
-        { category: { in: ['clothes', 'saree', 'Clothes', 'Saree', 'CLOTHES', 'SAREE'] } },
-        { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti', 'silk', 'cotton', 'designer', 'linen', 'pattu', 'dhoti', 'veshti', 'trouser', 'chinos'] } }
+    const where: any = {}
+    if (category) {
+      let catLower = category.toLowerCase().trim()
+      if (catLower === 'saree') catLower = 'clothes'
+      if (catLower === 'cocopeat') catLower = 'coconut_products'
+      if (catLower === 'clothes') {
+        where.OR = [
+          { category: { in: ['clothes', 'saree', 'Clothes', 'Saree', 'CLOTHES', 'SAREE'] } },
+          { subcategory: { in: ['shirt', 'saree', 'pant', 'vesti', 'Shirt', 'Saree', 'Pant', 'Vesti', 'silk', 'cotton', 'designer', 'linen', 'pattu', 'dhoti', 'veshti', 'trouser', 'chinos'] } }
+        ]
+      } else if (catLower === 'coconut_products' || catLower === 'coconut') {
+        where.OR = [
+          { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat', 'coconut', 'Coconut', 'COCONUT'] } },
+          { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
+        ]
+      } else {
+        where.OR = [
+          { category: { equals: catLower, mode: 'insensitive' } },
+          { category: { equals: category, mode: 'insensitive' } },
+        ]
+      }
+    }
+
+    if (subcategory) {
+      const raw = subcategory.trim()
+      const normClothes = normalizeClothesSubcategory(raw)
+      const normCoco = normalizeCoconutSubcategory(raw)
+      const withSpace = raw.replace(/-/g, ' ')
+      const withHyphen = raw.replace(/\s+/g, '-')
+
+      const subConditions: any[] = [
+        { subcategory: { contains: raw, mode: 'insensitive' } },
+        { subcategory: { contains: withSpace, mode: 'insensitive' } },
+        { subcategory: { contains: withHyphen, mode: 'insensitive' } },
       ]
-    } else if (catLower === 'coconut_products' || catLower === 'coconut') {
-      where.OR = [
-        { category: { in: ['coconut_products', 'cocopeat', 'Coconut Products', 'Cocopeat', 'coconut', 'Coconut', 'COCONUT'] } },
-        { subcategory: { in: ['cocopeat-bricks', 'cocopeat-powder', 'coconut', 'coconut-oil', 'coconut-scrubber', 'Cocopeat Bricks', 'Cocopeat Powder', 'Coconut', 'Coconut Oil', 'Coconut Scrubber', '5kg', '10kg', '20kg', 'bulk'] } }
-      ]
+
+      if (normClothes === 'shirt') subConditions.push({ subcategory: { in: ['Shirt', 'shirt', 'SHIRT', 'shirts'] } })
+      if (normClothes === 'saree') subConditions.push({ subcategory: { in: ['Saree', 'saree', 'SAREE', 'sarees', 'silk', 'cotton', 'pattu', 'designer', 'linen'] } })
+      if (normClothes === 'pant') subConditions.push({ subcategory: { in: ['Pant', 'pant', 'PANT', 'pants', 'trouser', 'trousers', 'chino', 'chinos'] } })
+      if (normClothes === 'vesti') subConditions.push({ subcategory: { in: ['Vesti', 'vesti', 'VESTI', 'vestis', 'veshti', 'veshtis', 'dhoti', 'dhotis'] } })
+
+      if (normCoco === 'cocopeat-bricks') subConditions.push({ subcategory: { in: ['Cocopeat Bricks', 'cocopeat-bricks', '5kg', '10kg', '20kg', 'bulk', 'brick', 'block'] } })
+      if (normCoco === 'cocopeat-powder') subConditions.push({ subcategory: { in: ['Cocopeat Powder', 'cocopeat-powder', 'powder', 'loose-cocopeat'] } })
+      if (normCoco === 'coconut') subConditions.push({ subcategory: { in: ['Coconut', 'coconut', 'raw-coconut', 'fresh-coconut'] } })
+      if (normCoco === 'coconut-oil') subConditions.push({ subcategory: { in: ['Coconut Oil', 'coconut-oil', 'oil'] } })
+      if (normCoco === 'coconut-scrubber') subConditions.push({ subcategory: { in: ['Coconut Scrubber', 'coconut-scrubber', 'scrubber', 'coir'] } })
+
+      if (where.OR) {
+        where.AND = [
+          { OR: where.OR },
+          { OR: subConditions }
+        ]
+        delete where.OR
+      } else {
+        where.OR = subConditions
+      }
+    }
+    if (featured === 'true') where.isFeatured = true
+    if (bestseller === 'true') where.isBestseller = true
+
+    const isAdmin = await requireAdmin(req)
+    if (isAdmin && active === 'all') {
+      // Admin explicitly requested all products (active + archived)
+    } else if (isAdmin && active === 'false') {
+      where.isActive = false
     } else {
-      where.OR = [
-        { category: { equals: catLower, mode: 'insensitive' } },
-        { category: { equals: category, mode: 'insensitive' } },
-      ]
+      where.isActive = true
     }
-  }
 
-  if (subcategory) {
-    const raw = subcategory.trim()
-    const normClothes = normalizeClothesSubcategory(raw)
-    const normCoco = normalizeCoconutSubcategory(raw)
-    const withSpace = raw.replace(/-/g, ' ')
-    const withHyphen = raw.replace(/\s+/g, '-')
-
-    const subConditions: any[] = [
-      { subcategory: { contains: raw, mode: 'insensitive' } },
-      { subcategory: { contains: withSpace, mode: 'insensitive' } },
-      { subcategory: { contains: withHyphen, mode: 'insensitive' } },
-    ]
-
-    if (normClothes === 'shirt') subConditions.push({ subcategory: { in: ['Shirt', 'shirt', 'SHIRT', 'shirts'] } })
-    if (normClothes === 'saree') subConditions.push({ subcategory: { in: ['Saree', 'saree', 'SAREE', 'sarees', 'silk', 'cotton', 'pattu', 'designer', 'linen'] } })
-    if (normClothes === 'pant') subConditions.push({ subcategory: { in: ['Pant', 'pant', 'PANT', 'pants', 'trouser', 'trousers', 'chino', 'chinos'] } })
-    if (normClothes === 'vesti') subConditions.push({ subcategory: { in: ['Vesti', 'vesti', 'VESTI', 'vestis', 'veshti', 'veshtis', 'dhoti', 'dhotis'] } })
-
-    if (normCoco === 'cocopeat-bricks') subConditions.push({ subcategory: { in: ['Cocopeat Bricks', 'cocopeat-bricks', '5kg', '10kg', '20kg', 'bulk', 'brick', 'block'] } })
-    if (normCoco === 'cocopeat-powder') subConditions.push({ subcategory: { in: ['Cocopeat Powder', 'cocopeat-powder', 'powder', 'loose-cocopeat'] } })
-    if (normCoco === 'coconut') subConditions.push({ subcategory: { in: ['Coconut', 'coconut', 'raw-coconut', 'fresh-coconut'] } })
-    if (normCoco === 'coconut-oil') subConditions.push({ subcategory: { in: ['Coconut Oil', 'coconut-oil', 'oil'] } })
-    if (normCoco === 'coconut-scrubber') subConditions.push({ subcategory: { in: ['Coconut Scrubber', 'coconut-scrubber', 'scrubber', 'coir'] } })
-
-    if (where.OR) {
-      where.AND = [
-        { OR: where.OR },
-        { OR: subConditions }
-      ]
-      delete where.OR
-    } else {
-      where.OR = subConditions
+    // Public storefront exclusively focuses on Sarees — never return coconut/cocopeat products publicly
+    if (!isAdmin) {
+      where.category = {
+        notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'],
+      }
     }
-  }
-  if (featured === 'true') where.isFeatured = true
-  if (bestseller === 'true') where.isBestseller = true
 
-  const isAdmin = await requireAdmin(req)
-  if (isAdmin && active === 'all') {
-    // Admin explicitly requested all products (active + archived)
-  } else if (isAdmin && active === 'false') {
-    where.isActive = false
-  } else {
-    where.isActive = true
-  }
-
-  // Public storefront exclusively focuses on Sarees — never return coconut/cocopeat products publicly
-  if (!isAdmin) {
-    where.category = {
-      notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'],
-    }
-  }
-
-  const [products, total] = await Promise.all([
-    prisma.product.findMany({
-      where,
-      take: limit,
-      skip: (page - 1) * limit,
-      orderBy: { createdAt: 'desc' },
-    }),
-    prisma.product.count({ where }),
-  ])
-
-  const collectionParam = normalizeSareeCollection(searchParams.get('collection') || searchParams.get('subcategory') || '')
-  let resultProducts = products
-
-  if (!isAdmin && collectionParam) {
-    if (resultProducts.length === 0) {
-      const allActive = await prisma.product.findMany({
-        where: {
-          isActive: true,
-          ...(featured === 'true' ? { isFeatured: true } : {}),
-          ...(bestseller === 'true' ? { isBestseller: true } : {}),
-          category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
-        },
-        take: 100,
+    const [products, total] = await Promise.all([
+      prisma.product.findMany({
+        where,
+        take: limit,
+        skip: (page - 1) * limit,
         orderBy: { createdAt: 'desc' },
-      })
-      resultProducts = allActive.filter((p) => matchesSareeCollection(p, collectionParam))
-    } else {
-      resultProducts = resultProducts.filter((p) => matchesSareeCollection(p, collectionParam))
+      }),
+      prisma.product.count({ where }),
+    ])
+
+    const collectionParam = normalizeSareeCollection(searchParams.get('collection') || searchParams.get('subcategory') || '')
+    let resultProducts = products
+
+    if (!isAdmin && collectionParam) {
+      if (resultProducts.length === 0) {
+        const allActive = await prisma.product.findMany({
+          where: {
+            isActive: true,
+            ...(featured === 'true' ? { isFeatured: true } : {}),
+            ...(bestseller === 'true' ? { isBestseller: true } : {}),
+            category: { notIn: ['coconut_products', 'cocopeat', 'coconut', 'Coconut Products', 'Cocopeat', 'Coconut', 'COCONUT'] },
+          },
+          take: 100,
+          orderBy: { createdAt: 'desc' },
+        })
+        resultProducts = allActive.filter((p) => matchesSareeCollection(p, collectionParam))
+      } else {
+        resultProducts = resultProducts.filter((p) => matchesSareeCollection(p, collectionParam))
+      }
     }
+
+    const sanitizedProducts = resultProducts.map((p) => ({
+      ...p,
+      images: JSON.stringify(sanitizeProductImages(p.id, p.images, p.updatedAt)),
+      variants: JSON.stringify(sanitizeProductVariants(p.id, p.variants, p.updatedAt)),
+    }))
+
+    const safeProducts = isAdmin
+      ? sanitizedProducts
+      : sanitizedProducts.map(({ cost: _cost, ...rest }) => rest)
+
+    return NextResponse.json(
+      { products: safeProducts, total: !isAdmin && collectionParam ? safeProducts.length : total, page, limit },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+    )
+  } finally {
+    await releaseIdlePrisma()
   }
-
-  const sanitizedProducts = resultProducts.map((p) => ({
-    ...p,
-    images: JSON.stringify(sanitizeProductImages(p.id, p.images, p.updatedAt)),
-    variants: JSON.stringify(sanitizeProductVariants(p.id, p.variants, p.updatedAt)),
-  }))
-
-  const safeProducts = isAdmin
-    ? sanitizedProducts
-    : sanitizedProducts.map(({ cost: _cost, ...rest }) => rest)
-
-  return NextResponse.json(
-    { products: safeProducts, total: !isAdmin && collectionParam ? safeProducts.length : total, page, limit },
-    { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
-  )
 }
 
 export async function POST(req: NextRequest) {

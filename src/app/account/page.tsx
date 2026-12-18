@@ -93,7 +93,7 @@ export default function AccountPage() {
       try {
         const [prodRes, ordRes, coupRes] = await Promise.all([
           fetch('/api/products?limit=12', { cache: 'no-store' }),
-          fetch('/api/orders?limit=20', { cache: 'no-store' }),
+          fetch('/api/orders?limit=20&scope=mine', { cache: 'no-store' }),
           fetch('/api/coupons', { cache: 'no-store' }),
         ])
         if (!cancelled && prodRes.ok) {

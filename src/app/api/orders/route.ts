@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { generateOrderId, parseJSON, sanitizeOrderVariantForStorage } from '@/lib/utils'
 import { notifyOrderPlaced } from '@/lib/notifications'
-import { verifyAdmin } from '@/lib/adminAuth'
+import { isOwnerEmail, verifyAdmin } from '@/lib/adminAuth'
 import { sanitizePlainText } from '@/lib/sanitize'
 
 const orderRateLimitMap = new Map<string, { count: number; firstOrder: number }>()
@@ -33,106 +33,123 @@ function checkOrderRateLimit(key: string): boolean {
 }
 
 export async function GET(req: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { searchParams } = new URL(req.url)
-  const status = searchParams.get('status')
-  const requestedScope = searchParams.get('scope')
-  const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1)
-  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20') || 20))
+    const { searchParams } = new URL(req.url)
+    const status = searchParams.get('status')
+    const requestedScope = searchParams.get('scope')
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1)
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20') || 20))
 
-  const isAdmin = await verifyAdmin(req, 'orders')
-  const includeAllCustomers = isAdmin && requestedScope === 'all'
-  const where: any = {}
-
-  // Default to strict personal order scope (customer site /account always passes scope=mine or default)
-  // Only return all customers' orders when explicitly requested with scope=all by an authorized admin
-  if (!includeAllCustomers) {
-    const userId = (session.user as any)?.id as string | undefined
     const sessionEmail = (session.user?.email || '').trim()
     const isAuthVerified = Boolean((session.user as any)?.authVerified)
-    const dbUser = userId || sessionEmail
-      ? await prisma.user.findFirst({
-          where: userId
-            ? { id: userId }
-            : { email: { equals: sessionEmail, mode: 'insensitive' } },
-          select: { email: true, phone: true, createdAt: true },
-        })
-      : null
+    const sessionRole = (session.user as any)?.role as string | undefined
+    const isAdmin =
+      requestedScope === 'all'
+        ? await verifyAdmin(req, 'orders')
+        : isOwnerEmail(sessionEmail) ||
+          (!isAuthVerified && sessionRole === 'worker' ? await verifyAdmin(req, 'orders') : false)
+    const includeAllCustomers = isAdmin && requestedScope === 'all'
+    const where: any = {}
 
-    const emails = new Set<string>()
-    if (sessionEmail && !sessionEmail.toLowerCase().endsWith('@drstraders.local')) {
-      emails.add(sessionEmail)
-    }
-    if (dbUser?.email && !dbUser.email.toLowerCase().endsWith('@drstraders.local')) {
-      emails.add(dbUser.email.trim())
-    }
+    // Default to strict personal order scope (customer site /account always passes scope=mine or default)
+    // Only return all customers' orders when explicitly requested with scope=all by an authorized admin
+    if (!includeAllCustomers) {
+      const userId = (session.user as any)?.id as string | undefined
+      const dbUser = userId || sessionEmail
+        ? await prisma.user.findFirst({
+            where: userId
+              ? { id: userId }
+              : { email: { equals: sessionEmail, mode: 'insensitive' } },
+            select: { email: true, phone: true, createdAt: true },
+          })
+        : null
 
-    const phoneCandidates = new Set<string>()
-    const addPhoneVariants = (raw?: string | null) => {
-      if (!raw) return
-      const trimmed = raw.trim()
-      const digits = trimmed.replace(/\D/g, '')
-      if (digits.length >= 10) {
-        const last10 = digits.slice(-10)
-        if (/^[6-9]\d{9}$/.test(last10) || digits.length >= 10) {
-          phoneCandidates.add(trimmed)
-          phoneCandidates.add(last10)
-          phoneCandidates.add(`+91${last10}`)
-          phoneCandidates.add(`91${last10}`)
-          phoneCandidates.add(`+91 ${last10}`)
+      const emails = new Set<string>()
+      if (sessionEmail && !sessionEmail.toLowerCase().endsWith('@drstraders.local')) {
+        emails.add(sessionEmail)
+      }
+      if (dbUser?.email && !dbUser.email.toLowerCase().endsWith('@drstraders.local')) {
+        emails.add(dbUser.email.trim())
+      }
+
+      const phoneCandidates = new Set<string>()
+      const addPhoneVariants = (raw?: string | null) => {
+        if (!raw) return
+        const trimmed = raw.trim()
+        const digits = trimmed.replace(/\D/g, '')
+        if (digits.length >= 10) {
+          const last10 = digits.slice(-10)
+          if (/^[6-9]\d{9}$/.test(last10) || digits.length >= 10) {
+            phoneCandidates.add(trimmed)
+            phoneCandidates.add(last10)
+            phoneCandidates.add(`+91${last10}`)
+            phoneCandidates.add(`91${last10}`)
+            phoneCandidates.add(`+91 ${last10}`)
+          }
+        }
+      }
+
+      addPhoneVariants((session.user as any)?.phone)
+      addPhoneVariants(dbUser?.phone)
+      if (sessionEmail) {
+        const syntheticMatch = sessionEmail.match(/^phone_(\d{10})@drstraders\.local$/i)
+        if (syntheticMatch) addPhoneVariants(syntheticMatch[1])
+      }
+      if (dbUser?.email) {
+        const syntheticDbMatch = dbUser.email.trim().match(/^phone_(\d{10})@drstraders\.local$/i)
+        if (syntheticDbMatch) addPhoneVariants(syntheticDbMatch[1])
+      }
+
+      const orClauses: any[] = []
+      emails.forEach((em) => {
+        orClauses.push({ customerEmail: { equals: em, mode: 'insensitive' } })
+      })
+      phoneCandidates.forEach((ph) => {
+        orClauses.push({ customerPhone: ph })
+      })
+
+      where.OR = orClauses.length > 0 ? orClauses : [{ customerEmail: '___none___' }]
+      // Unverified password registrations cannot claim pre-signup guest order history
+      if (!isAuthVerified && !isAdmin) {
+        if (dbUser?.createdAt) {
+          where.createdAt = { gte: dbUser.createdAt }
+        } else {
+          where.OR = [{ customerEmail: '___none___' }]
         }
       }
     }
 
-    addPhoneVariants((session.user as any)?.phone)
-    addPhoneVariants(dbUser?.phone)
-    if (sessionEmail) {
-      const syntheticMatch = sessionEmail.match(/^phone_(\d{10})@drstraders\.local$/i)
-      if (syntheticMatch) addPhoneVariants(syntheticMatch[1])
-    }
-    if (dbUser?.email) {
-      const syntheticDbMatch = dbUser.email.trim().match(/^phone_(\d{10})@drstraders\.local$/i)
-      if (syntheticDbMatch) addPhoneVariants(syntheticDbMatch[1])
-    }
+    if (status) where.status = status
 
-    const orClauses: any[] = []
-    emails.forEach((em) => {
-      orClauses.push({ customerEmail: { equals: em, mode: 'insensitive' } })
-    })
-    phoneCandidates.forEach((ph) => {
-      orClauses.push({ customerPhone: ph })
-    })
-
-    where.OR = orClauses.length > 0 ? orClauses : [{ customerEmail: '___none___' }]
-    // Unverified password registrations cannot claim pre-signup guest order history
-    if (!isAuthVerified && !isAdmin) {
-      if (dbUser?.createdAt) {
-        where.createdAt = { gte: dbUser.createdAt }
-      } else {
-        where.OR = [{ customerEmail: '___none___' }]
-      }
-    }
-  }
-
-  if (status) where.status = status
-
-  const [orders, total] = await Promise.all([
-    prisma.order.findMany({
+    const orders = await prisma.order.findMany({
       where,
       include: { items: true, statusHistory: { orderBy: { createdAt: 'asc' } } },
       orderBy: { createdAt: 'desc' },
       take: limit,
       skip: (page - 1) * limit,
-    }),
-    prisma.order.count({ where }),
-  ])
+    })
 
-  return NextResponse.json(
-    { orders, total, page, limit },
-    { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
-  )
+    const total =
+      page === 1 && orders.length < limit
+        ? orders.length
+        : await prisma.order.count({ where })
+
+    return NextResponse.json(
+      { orders, total, page, limit },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+    )
+  } catch (err) {
+    console.error('[Orders GET Error]:', err)
+    return NextResponse.json(
+      { error: 'Unable to load orders right now. Please try again.' },
+      { status: 503, headers: { 'Retry-After': '2', 'Cache-Control': 'no-store' } }
+    )
+  } finally {
+    await releaseIdlePrisma()
+  }
 }
 
 export async function POST(req: NextRequest) {

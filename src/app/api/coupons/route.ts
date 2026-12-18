@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -33,5 +33,7 @@ export async function GET() {
   } catch (error) {
     console.error('[Public Coupons GET Error]:', error)
     return NextResponse.json({ error: 'Failed to load offers' }, { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }
