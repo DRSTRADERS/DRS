@@ -73,8 +73,8 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
 
       <div className="w-full overflow-x-auto px-2 sm:px-4 print:overflow-visible print:px-0">
         <div
-          className="a4-dispatch-sheet w-[210mm] min-h-[297mm] mx-auto bg-white text-black text-[10.5px] p-[10mm] border border-gray-300 shadow-md box-border print:shadow-none print:border-0 print:m-0"
-          style={{ fontFamily: 'Arial, Helvetica, sans-serif', lineHeight: '1.35' }}
+          className="a4-dispatch-sheet w-[210mm] min-h-[297mm] mx-auto bg-white text-black text-[10.5px] p-[8mm] border border-gray-300 shadow-md box-border print:shadow-none print:border-0 print:m-0"
+          style={{ fontFamily: 'Arial, Helvetica, sans-serif', lineHeight: '1.3' }}
         >
       
       {/* --- TOP SECTION: SHIPPING LABEL --- */}
@@ -112,10 +112,10 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
             
             <div className="p-2 flex-1 flex flex-col">
               <div className="font-bold mb-1">Ordered through</div>
-              <div className="mb-2">
-                <img src="/logo.jpg" alt="DRS TRADERS" className="h-10 object-contain" />
+              <div className="mb-1.5">
+                <img src="/logo.jpg" alt="DRS TRADERS" className="h-9 object-contain" />
               </div>
-              <div className="flex justify-center mb-4 cursor-pointer" title="Click to preview the Mobile Driver Portal!">
+              <div className="flex justify-center mb-2 cursor-pointer" title="Click to preview the Mobile Driver Portal!">
                 <a href={`/driver/orders/${order.id}?token=${driverToken}`} target="_blank">
                   <RealQRCode data={driverPortalUrl} />
                 </a>
@@ -184,13 +184,13 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
       </div>
 
       {/* --- SCISSOR CUT LINE --- */}
-      <div className="my-5 border-t-[2px] border-dashed border-gray-600 relative">
+      <div className="my-3.5 border-t-[2px] border-dashed border-gray-600 relative">
         <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-white px-4 text-gray-500 font-bold text-[11px] uppercase">✂ Cut Here ✂</div>
       </div>
 
       {/* --- BOTTOM SECTION: TAX INVOICE --- */}
-      <div className="mb-2">
-        <div className="flex justify-between items-start mb-4">
+      <div className="mb-1">
+        <div className="flex justify-between items-start mb-3">
           <div className="flex gap-8">
             <h2 className="text-xl font-black uppercase">Tax Invoice</h2>
             <div className="text-[10px]">
@@ -347,10 +347,10 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
           </div>
         </div>
         
-        <div className="mt-5 flex justify-between items-end font-bold">
+        <div className="mt-3 flex justify-between items-end font-bold">
           <div>E. & O.E.</div>
           <div className="text-center flex flex-col items-center">
-            <div className="text-xs mb-1">Ordered Through</div>
+            <div className="text-xs mb-0.5">Ordered Through</div>
             <img src="/logo.jpg" alt="DRS TRADERS" className="h-7 object-contain" />
           </div>
           <div></div>
