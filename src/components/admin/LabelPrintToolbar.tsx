@@ -35,17 +35,15 @@ export default function LabelPrintToolbar({ orderId, orderNumber }: LabelPrintTo
           }
           .a4-dispatch-sheet {
             width: 210mm !important;
-            height: 297mm !important;
             min-height: 297mm !important;
+            height: auto !important;
             max-width: 210mm !important;
             padding: 8mm !important;
             margin: 0 !important;
             border: none !important;
             box-shadow: none !important;
             box-sizing: border-box !important;
-            overflow: hidden !important;
-            page-break-after: avoid !important;
-            break-inside: avoid !important;
+            overflow: visible !important;
           }
         }
       `}</style>

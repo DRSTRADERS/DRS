@@ -60,10 +60,23 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll when mobile menu is open without colliding with CartDrawer lock
   useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    if (isMobileMenuOpen) {
+      document.body.dataset.scrollLockHeader = '1'
+      document.body.style.overflow = 'hidden'
+    } else {
+      delete document.body.dataset.scrollLockHeader
+      if (!document.body.dataset.scrollLockCart) {
+        document.body.style.overflow = ''
+      }
+    }
+    return () => {
+      delete document.body.dataset.scrollLockHeader
+      if (!document.body.dataset.scrollLockCart) {
+        document.body.style.overflow = ''
+      }
+    }
   }, [isMobileMenuOpen])
 
   const handleSearchSubmit = (e?: React.FormEvent) => {
@@ -142,36 +155,37 @@ export default function Header() {
 
                 <AnimatePresence>
                   {clothesOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-80 z-50"
-                    >
-                      <div className="bg-[#12031a]/[0.98] backdrop-blur-2xl rounded-2xl border border-amber-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-3 text-stone-100">
-                        <div className="px-3 py-2 border-b border-white/10 mb-1 flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
-                            Curated Saree Weaves
-                          </span>
-                          <Link href="/sarees" className="text-xs font-bold text-stone-300 hover:text-amber-300 flex items-center gap-1 transition-colors">
-                            <span>View All</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Link>
+                    <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-80 z-50">
+                      <motion.div
+                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                        transition={{ duration: 0.15 }}
+                      >
+                        <div className="bg-[#12031a]/[0.98] backdrop-blur-2xl rounded-2xl border border-amber-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-3 text-stone-100">
+                          <div className="px-3 py-2 border-b border-white/10 mb-1 flex items-center justify-between">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                              Curated Saree Weaves
+                            </span>
+                            <Link href="/sarees" className="text-xs font-bold text-stone-300 hover:text-amber-300 flex items-center gap-1 transition-colors">
+                              <span>View All</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          </div>
+                          {SAREE_COLLECTIONS.map((sub) => (
+                            <Link
+                              key={sub.id}
+                              href={`/sarees?collection=${sub.slug}`}
+                              onClick={() => setClothesOpen(false)}
+                              className="block px-3 py-2 rounded-xl hover:bg-white/10 text-stone-200 hover:text-amber-300 transition-colors border border-transparent hover:border-amber-400/20"
+                            >
+                              <p className="text-xs font-bold tracking-wide">{sub.name}</p>
+                              <p className="text-[11px] text-stone-400 leading-tight mt-0.5">{sub.desc}</p>
+                            </Link>
+                          ))}
                         </div>
-                        {SAREE_COLLECTIONS.map((sub) => (
-                          <Link
-                            key={sub.id}
-                            href={`/sarees?collection=${sub.slug}`}
-                            onClick={() => setClothesOpen(false)}
-                            className="block px-3 py-2 rounded-xl hover:bg-white/10 text-stone-200 hover:text-amber-300 transition-colors border border-transparent hover:border-amber-400/20"
-                          >
-                            <p className="text-xs font-bold tracking-wide">{sub.name}</p>
-                            <p className="text-[11px] text-stone-400 leading-tight mt-0.5">{sub.desc}</p>
-                          </Link>
-                        ))}
-                      </div>
-                    </motion.div>
+                      </motion.div>
+                    </div>
                   )}
                 </AnimatePresence>
               </div>
@@ -375,7 +389,6 @@ export default function Header() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search silk, Banarasi, cotton sarees..."
                     className="w-full pl-10 pr-20 py-2.5 bg-white/15 border border-white/25 rounded-full text-white placeholder:text-purple-200/70 focus:bg-white focus:text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-400 text-base sm:text-sm font-medium"
-                    autoFocus
                   />
                   <button
                     type="submit"
@@ -391,7 +404,7 @@ export default function Header() {
 
         {/* ─── Mobile & Tablet Quick Navigation Bar (Fixed h-11 so sticky filter aligns cleanly) ─── */}
         <nav aria-label="Quick navigation" className="lg:hidden h-11 flex items-center border-t border-amber-400/20 bg-gradient-to-r from-[#0d0114]/95 via-[#1a0425]/95 to-[#0d0114]/95 px-3 backdrop-blur-md shadow-xs">
-          <div className="flex items-center justify-center sm:justify-start gap-2 overflow-x-auto no-scrollbar scroll-smooth w-full" style={{ scrollbarWidth: 'none' }}>
+          <div className="flex items-center justify-start gap-2 overflow-x-auto no-scrollbar scroll-smooth w-full" style={{ scrollbarWidth: 'none' }}>
             <Link
               href="/"
               aria-current={pathname === '/' ? 'page' : undefined}

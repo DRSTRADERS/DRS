@@ -60,20 +60,27 @@ export default function CartDrawer() {
     }
   }
 
-  // Lock body scroll and listen for Escape key when cart drawer is open
+  // Lock body scroll and listen for Escape key when cart drawer is open without colliding with Header lock
   useEffect(() => {
     if (isOpen) {
+      document.body.dataset.scrollLockCart = '1'
       document.body.style.overflow = 'hidden'
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Escape') closeCart()
       }
       window.addEventListener('keydown', handleKeyDown)
       return () => {
-        document.body.style.overflow = ''
+        delete document.body.dataset.scrollLockCart
+        if (!document.body.dataset.scrollLockHeader) {
+          document.body.style.overflow = ''
+        }
         window.removeEventListener('keydown', handleKeyDown)
       }
     } else {
-      document.body.style.overflow = ''
+      delete document.body.dataset.scrollLockCart
+      if (!document.body.dataset.scrollLockHeader) {
+        document.body.style.overflow = ''
+      }
     }
   }, [isOpen, closeCart])
 
@@ -171,7 +178,9 @@ export default function CartDrawer() {
                         alt={item.title}
                         className="w-full h-full object-contain p-1"
                         onError={(e) => {
-                          ;(e.currentTarget as HTMLImageElement).src = '/images/placeholder.jpg'
+                          const img = e.currentTarget as HTMLImageElement
+                          img.onerror = null
+                          img.src = '/images/placeholder.jpg'
                         }}
                       />
                     </div>

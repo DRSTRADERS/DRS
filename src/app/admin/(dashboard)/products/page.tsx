@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import AdminProductsClient from '@/components/admin/AdminProductsClient'
 import { sanitizeProductImages } from '@/lib/sanitizeImages'
 
@@ -17,15 +17,21 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     where.category = category
   }
 
-  const [products, totalCount, activeCount, lowStockCount] = await Promise.all([
-    prisma.product.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-    }),
-    prisma.product.count(),
-    prisma.product.count({ where: { isActive: true } }),
-    prisma.product.count({ where: { stock: { lte: 5 }, isActive: true } }),
-  ])
+  const [products, totalCount, activeCount, lowStockCount] = await (async () => {
+    try {
+      return await Promise.all([
+        prisma.product.findMany({
+          where,
+          orderBy: { createdAt: 'desc' },
+        }),
+        prisma.product.count(),
+        prisma.product.count({ where: { isActive: true } }),
+        prisma.product.count({ where: { stock: { lte: 5 }, isActive: true } }),
+      ])
+    } finally {
+      await releaseIdlePrisma()
+    }
+  })()
 
   const serializedProducts = products.map((p) => ({
     id: p.id,

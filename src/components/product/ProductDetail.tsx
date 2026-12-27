@@ -50,8 +50,9 @@ export default function ProductDetail({ product, related }: Props) {
     ...variants
   ]
 
-  const initialVariant = searchParams.get('v') 
-    ? allOptions.find(v => (v.label || v.color || v.packSize) === searchParams.get('v')) 
+  const searchV = searchParams.get('v')
+  const initialVariant = searchV
+    ? allOptions.find(v => (v.label || v.color || v.packSize) === searchV)
     : allOptions[0]
 
   const [selectedImage, setSelectedImage] = useState(0)
@@ -59,6 +60,20 @@ export default function ProductDetail({ product, related }: Props) {
   const [quantity, setQuantity] = useState(1)
   const [activeTab, setActiveTab] = useState('description')
   const [isTransitioningPhoto, setIsTransitioningPhoto] = useState(false)
+
+  useEffect(() => {
+    if (!searchV) {
+      setSelectedVariant(allOptions[0])
+      setSelectedImage(0)
+      return
+    }
+    const matched = allOptions.find(v => (v.label || v.color || v.packSize) === searchV)
+    if (matched) {
+      setSelectedVariant(matched)
+      setSelectedImage(0)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchV, product.id])
 
   const runSilkTransition = (updateFn: () => void) => {
     if (
@@ -124,7 +139,7 @@ export default function ProductDetail({ product, related }: Props) {
   }, [product.id, product.title, product.price])
 
   const handleAddToCart = (openDrawer = true) => {
-    const finalPrice = selectedVariant?.price ?? product.price
+    const finalPrice = Number(selectedVariant?.price) > 0 ? Number(selectedVariant.price) : product.price
     const finalImage = (selectedVariant?.images && selectedVariant.images[0]) || selectedVariant?.image || images[0] || ''
 
     addItem({
@@ -201,8 +216,9 @@ export default function ProductDetail({ product, related }: Props) {
               }
               className="w-full h-full object-contain object-center transition-transform duration-500 hover:scale-[1.03]"
               onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src =
-                  'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
+                const img = e.currentTarget as HTMLImageElement
+                img.onerror = null
+                img.src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
               }}
             />
             {discount > 0 && (
@@ -218,7 +234,7 @@ export default function ProductDetail({ product, related }: Props) {
                   className={`relative ${isClothes ? 'w-14 h-24 sm:w-16 sm:h-28 aspect-[9/16]' : 'w-16 h-16 sm:w-18 sm:h-18 aspect-square'} rounded-xl overflow-hidden flex-shrink-0 border-2 bg-stone-50 p-1 flex items-center justify-center transition-all ${
                     i === selectedImage ? (isClothes ? 'border-brand-600 shadow-sm ring-2 ring-brand-100 scale-[1.03]' : 'border-emerald-600 shadow-sm ring-2 ring-emerald-100') : 'border-stone-200 hover:border-stone-400'
                   }`}>
-                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} decoding="async" className="w-full h-full object-contain object-center" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
+                  <img src={getImageUrl(img)} alt={`${product.title} ${i + 1}`} decoding="async" className="w-full h-full object-contain object-center" onError={(e) => { const el = e.currentTarget as HTMLImageElement; el.onerror = null; el.src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                 </button>
               ))}
             </div>
@@ -358,7 +374,7 @@ export default function ProductDetail({ product, related }: Props) {
                       {imgThumb ? (
                         <>
                           <div className={`w-full ${isSaree ? 'h-28 aspect-[9/16]' : 'h-20 aspect-square'} bg-stone-50 overflow-hidden flex items-center justify-center p-1`}>
-                            <img src={getImageUrl(imgThumb)} alt={label} decoding="async" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
+                            <img src={getImageUrl(imgThumb)} alt={label} decoding="async" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" onError={(e) => { const el = e.currentTarget as HTMLImageElement; el.onerror = null; el.src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80' }} />
                           </div>
                           <div className="w-full h-[1px] bg-gray-200" />
                           <div className="px-1.5 py-1.5 flex flex-col items-start w-full bg-white">
@@ -472,9 +488,9 @@ export default function ProductDetail({ product, related }: Props) {
         {activeTab === 'specs' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {Object.entries(specs).map(([k, v]) => (
-              <div key={k} className="flex gap-3 p-3 bg-gray-50 rounded-lg">
-                <span className="font-medium text-gray-700 min-w-32 capitalize">{k.replace(/_/g, ' ')}:</span>
-                <span className="text-gray-600">{v as string}</span>
+              <div key={k} className="flex gap-3 p-3 bg-gray-50 rounded-lg min-w-0">
+                <span className="font-medium text-gray-700 w-28 sm:w-36 flex-shrink-0 capitalize">{k.replace(/_/g, ' ')}:</span>
+                <span className="text-gray-600 min-w-0 break-words flex-1">{v as string}</span>
               </div>
             ))}
           </div>

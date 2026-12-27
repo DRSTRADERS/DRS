@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 import { verifyAdmin } from '@/lib/adminAuth'
 import { parseJSON, slugify } from '@/lib/utils'
+import { sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -45,7 +46,12 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     if (!isAdmin && !product.isActive) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 })
     }
-    const safeProduct = isAdmin ? product : (({ cost: _cost, ...rest }) => rest)(product)
+    const sanitized = {
+      ...product,
+      images: JSON.stringify(sanitizeProductImages(product.id, product.images, product.updatedAt)),
+      variants: JSON.stringify(sanitizeProductVariants(product.id, product.variants, product.updatedAt)),
+    }
+    const safeProduct = isAdmin ? sanitized : (({ cost: _cost, ...rest }) => rest)(sanitized)
     return NextResponse.json(
       { product: safeProduct },
       { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
@@ -53,37 +59,40 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   } catch (error: any) {
     console.error('Error fetching product:', error)
     return NextResponse.json({ error: 'Failed to fetch product' }, { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  if (!await requireAdmin(req)) {
-    return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
-  }
+  try {
+    if (!await requireAdmin(req)) {
+      return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
+    }
 
-  const rawId = params?.id
-  if (!rawId) {
-    return NextResponse.json({ error: 'Product identifier is required' }, { status: 400 })
-  }
-  const target = decodeURIComponent(rawId).trim()
+    const rawId = params?.id
+    if (!rawId) {
+      return NextResponse.json({ error: 'Product identifier is required' }, { status: 400 })
+    }
+    const target = decodeURIComponent(rawId).trim()
 
-  const existing = await prisma.product.findFirst({
-    where: {
-      OR: [
-        { id: target },
-        { slug: target },
-      ],
-    },
-  })
+    const existing = await prisma.product.findFirst({
+      where: {
+        OR: [
+          { id: target },
+          { slug: target },
+        ],
+      },
+    })
 
-  if (!existing) {
-    return NextResponse.json({ error: 'Product not found' }, { status: 404 })
-  }
+    if (!existing) {
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+    }
 
-  const body = await req.json().catch(() => null)
-  if (!body || typeof body !== 'object') {
-    return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
-  }
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 })
+    }
   const {
     id: _ignoredId,
     createdAt: _ignoredCreatedAt,
@@ -98,7 +107,6 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     ...rest
   } = body
 
-  try {
     // Support chunked image appending so large multi-photo galleries never exceed Vercel's 4.5MB limit
     if (appendImagesBatch && typeof appendImagesBatch === 'object') {
       const batchUpdate: any = {}
@@ -254,6 +262,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       )
     }
     return NextResponse.json({ error: error?.message || 'Failed to update product' }, { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }
 
@@ -340,5 +350,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     }
 
     return NextResponse.json({ error: 'Failed to delete product' }, { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }

@@ -3,6 +3,7 @@ import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { generateOrderId, parseJSON, sanitizeOrderVariantForStorage } from '@/lib/utils'
+import { sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 import { notifyOrderPlaced } from '@/lib/notifications'
 import { isOwnerEmail, verifyAdmin } from '@/lib/adminAuth'
 import { sanitizePlainText } from '@/lib/sanitize'
@@ -300,17 +301,19 @@ export async function POST(req: NextRequest) {
           if (matchedVariant.stock !== undefined && matchedVariant.stock !== null && Number(matchedVariant.stock) < quantity) {
             return NextResponse.json({ error: `Insufficient stock for selected option of "${dbProduct.title}"` }, { status: 400 })
           }
-          if (matchedVariant.price !== undefined && matchedVariant.price !== null && !Number.isNaN(Number(matchedVariant.price))) {
+          if (matchedVariant.price !== undefined && matchedVariant.price !== null && !Number.isNaN(Number(matchedVariant.price)) && Number(matchedVariant.price) > 0) {
             verifiedPrice = Number(matchedVariant.price)
           }
         }
       }
 
-      const dbImages = parseJSON<string[]>(dbProduct.images, [])
+      const sanitizedImages = sanitizeProductImages(dbProduct.id, dbProduct.images, dbProduct.updatedAt)
+      const sanitizedVariants = sanitizeProductVariants(dbProduct.id, dbProduct.variants, dbProduct.updatedAt)
+      const sanitizedMatchedVariant = matchedVariantIndex >= 0 ? sanitizedVariants[matchedVariantIndex] : null
       const serverImage =
-        (Array.isArray(verifiedVariant?.images) && typeof verifiedVariant.images[0] === 'string' && verifiedVariant.images[0]) ||
-        (typeof verifiedVariant?.image === 'string' && verifiedVariant.image) ||
-        (typeof dbImages[0] === 'string' ? dbImages[0] : '')
+        (Array.isArray(sanitizedMatchedVariant?.images) && typeof sanitizedMatchedVariant.images[0] === 'string' && sanitizedMatchedVariant.images[0]) ||
+        (typeof sanitizedMatchedVariant?.image === 'string' && sanitizedMatchedVariant.image) ||
+        (typeof sanitizedImages[0] === 'string' ? sanitizedImages[0] : '/images/placeholder.jpg')
 
       const itemTotal = verifiedPrice * quantity
       verifiedSubtotal += itemTotal
@@ -456,22 +459,25 @@ export async function POST(req: NextRequest) {
       revalidatePath('/admin/coupons')
     } catch {}
 
-    // 8. Trigger Multi-Channel Notifications asynchronously with sanitized details
-    notifyOrderPlaced({
-      id: order.id,
-      orderNumber: order.orderNumber,
-      customerName: cleanCustomerName,
-      customerPhone: cleanCustomerPhone,
-      customerEmail: cleanCustomerEmail,
-      shippingAddr: cleanShippingAddr,
-      items: verifiedItems,
-      subtotal: verifiedSubtotal,
-      shippingFee: verifiedShippingFee,
-      discount: verifiedDiscount,
-      total: verifiedTotal,
-      paymentMode: order.paymentMode,
-      paymentStatus: order.paymentStatus,
-    }).catch(notifErr => console.error('[Orders API] Notification dispatch error:', notifErr))
+    // 8. Trigger Multi-Channel Notifications (bounded wait so Vercel serverless doesn't freeze mid-send)
+    await Promise.race([
+      notifyOrderPlaced({
+        id: order.id,
+        orderNumber: order.orderNumber,
+        customerName: cleanCustomerName,
+        customerPhone: cleanCustomerPhone,
+        customerEmail: cleanCustomerEmail,
+        shippingAddr: cleanShippingAddr,
+        items: verifiedItems,
+        subtotal: verifiedSubtotal,
+        shippingFee: verifiedShippingFee,
+        discount: verifiedDiscount,
+        total: verifiedTotal,
+        paymentMode: order.paymentMode,
+        paymentStatus: order.paymentStatus,
+      }).catch(notifErr => console.error('[Orders API] Notification dispatch error:', notifErr)),
+      new Promise((resolve) => setTimeout(resolve, 3500)),
+    ])
 
     return NextResponse.json({ order }, { status: 201 })
   } catch (error: any) {
@@ -484,5 +490,7 @@ export async function POST(req: NextRequest) {
     }
     console.error('Order Creation Security Error:', error)
     return NextResponse.json({ error: 'Failed to process order securely' }, { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }

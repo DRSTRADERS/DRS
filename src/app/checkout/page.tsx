@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
@@ -42,6 +42,15 @@ export default function CheckoutPage() {
       : storeSettings.shippingStandardFee
   const finalTotal = total + shippingFee
   const [isClient, setIsClient] = useState(false)
+  const pendingRazorpayOrderRef = useRef<{ signature: string; order: any } | null>(null)
+
+  const checkoutSignature = JSON.stringify({
+    items: items.map((i) => ({ productId: i.productId, variant: i.variant, quantity: i.quantity })),
+    shippingMethod,
+    couponCode,
+    paymentMode,
+    finalTotal,
+  })
 
   useEffect(() => { 
     setIsClient(true)
@@ -144,7 +153,20 @@ export default function CheckoutPage() {
     }
   }, [items.length, isClient, router, finalTotal])
 
-  if (!isClient) return null
+  if (!isClient) {
+    return (
+      <>
+        <Header />
+        <main className="min-h-screen bg-gray-50 py-10">
+          <div className="max-w-4xl mx-auto px-4 animate-pulse space-y-6">
+            <div className="h-8 w-40 bg-gray-200 rounded-lg" />
+            <div className="h-64 bg-white rounded-2xl border border-gray-200" />
+          </div>
+        </main>
+        <Footer />
+      </>
+    )
+  }
 
   const loadRazorpay = () => new Promise<boolean>((resolve) => {
     if (window.Razorpay) { resolve(true); return }
@@ -158,20 +180,30 @@ export default function CheckoutPage() {
   const handlePlaceOrder = async () => {
     setLoading(true)
     try {
-      const orderData = {
-        customerName: contact.name, customerPhone: contact.phone, customerEmail: contact.email,
-        shippingAddr: { ...shipping, name: contact.name, phone: contact.phone },
-        items: items.map(i => ({ productId: i.productId, title: i.title, image: i.image, variant: sanitizeOrderVariantForStorage(i.variant), price: i.price, quantity: i.quantity, total: i.price * i.quantity })),
-        subtotal, shippingFee, shippingMethod, discount, total: finalTotal, couponCode, paymentMode, gstInvoice, gstNumber,
+      let order =
+        paymentMode === 'razorpay' && pendingRazorpayOrderRef.current?.signature === checkoutSignature
+          ? pendingRazorpayOrderRef.current.order
+          : null
+
+      if (!order) {
+        const orderData = {
+          customerName: contact.name, customerPhone: contact.phone, customerEmail: contact.email,
+          shippingAddr: { ...shipping, name: contact.name, phone: contact.phone },
+          items: items.map(i => ({ productId: i.productId, title: i.title, image: i.image, variant: sanitizeOrderVariantForStorage(i.variant), price: i.price, quantity: i.quantity, total: i.price * i.quantity })),
+          subtotal, shippingFee, shippingMethod, discount, total: finalTotal, couponCode, paymentMode, gstInvoice, gstNumber,
+        }
+        const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderData) })
+        const data = await res.json()
+        if (!res.ok || !data.order) {
+          alert(data.error || 'Failed to place order. Please check item availability.')
+          setLoading(false)
+          return
+        }
+        order = data.order
+        if (paymentMode === 'razorpay') {
+          pendingRazorpayOrderRef.current = { signature: checkoutSignature, order }
+        }
       }
-      const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderData) })
-      const data = await res.json()
-      if (!res.ok || !data.order) {
-        alert(data.error || 'Failed to place order. Please check item availability.')
-        setLoading(false)
-        return
-      }
-      const order = data.order
 
       if (paymentMode === 'cod') {
         trackPurchase({
@@ -202,9 +234,15 @@ export default function CheckoutPage() {
       }
 
       const { razorpayOrder } = payData
+      const rzpKey = payData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || ''
+      if (!rzpKey) {
+        alert('Online payment key is not configured yet. Please choose Cash on Delivery or contact support.')
+        setLoading(false)
+        return
+      }
 
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_placeholder',
+        key: rzpKey,
         amount: razorpayOrder.amount, 
         currency: 'INR',
         name: 'DRS TRADERS', 

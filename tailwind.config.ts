@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss'
+import defaultTheme from 'tailwindcss/defaultTheme'
 
 const config: Config = {
   content: [
@@ -8,6 +9,10 @@ const config: Config = {
   ],
   darkMode: 'class',
   theme: {
+    screens: {
+      xs: '400px',
+      ...defaultTheme.screens,
+    },
     extend: {
       colors: {
         // Luxury Brand Primary (Royal Wine / Velvet Plum)
@@ -88,8 +93,11 @@ const config: Config = {
         'float': 'float 4s ease-in-out infinite',
         'shimmer': 'shimmer 2.5s linear infinite',
         'slide-up': 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+        'slideUp': 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
         'fade-in': 'fadeIn 0.5s ease-out',
+        'fadeIn': 'fadeIn 0.5s ease-out',
         'scale-in': 'scaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+        'scaleIn': 'scaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
         'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
       },
       keyframes: {

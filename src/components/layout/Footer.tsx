@@ -275,7 +275,7 @@ export default function Footer() {
       <div className="border-t border-stone-800/80 bg-black/60 pb-[max(4.5rem,calc(env(safe-area-inset-bottom,0px)+4rem))] sm:pb-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:pr-44 text-xs text-stone-500">
-            <div>
+            <div suppressHydrationWarning>
               © {new Date().getFullYear()} DRS TRADERS. All rights reserved. Salem, Tamil Nadu.
             </div>
 

@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 import { sanitizeProductImages, sanitizeProductVariants } from '@/lib/sanitizeImages'
 import { getSareeCollectionSlug } from '@/lib/constants'
@@ -11,12 +11,14 @@ export function expandProductVariants(items: any[]) {
       for (const v of p.variants) {
         if (!v) continue
         const variantName = v.label || v.color || v.packSize || 'Option'
+        const vPrice = Number(v.price)
+        const vMrp = Number(v.mrp)
         expanded.push({
           ...p,
           title: `${p.title} - ${variantName}`,
-          price: v.price !== undefined && v.price !== null && v.price !== '' ? Number(v.price) : p.price,
-          mrp: v.mrp !== undefined && v.mrp !== null && v.mrp !== '' ? Number(v.mrp) : p.mrp,
-          stock: v.stock !== undefined && v.stock !== null ? Number(v.stock) : p.stock,
+          price: Number.isFinite(vPrice) && vPrice > 0 ? vPrice : p.price,
+          mrp: Number.isFinite(vMrp) && vMrp > 0 ? vMrp : p.mrp,
+          stock: v.stock !== undefined && v.stock !== null && v.stock !== '' ? Number(v.stock) : p.stock,
           images: v.images?.length > 0 ? v.images : (v.image ? [v.image] : p.images),
           slug: `${p.slug}?v=${encodeURIComponent(variantName)}`,
           selectedVariant: v,
@@ -51,6 +53,8 @@ export async function fetchSanitizedActiveSarees() {
   } catch (err) {
     console.error('fetchSanitizedActiveSarees fallback triggered:', err)
     return []
+  } finally {
+    await releaseIdlePrisma()
   }
 }
 

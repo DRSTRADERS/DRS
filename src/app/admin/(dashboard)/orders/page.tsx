@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/utils'
 import { Eye, ShoppingBag, Truck, CheckCircle2, Clock, XCircle, ChevronRight } from 'lucide-react'
@@ -11,18 +11,24 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const where: any = {}
   if (status) where.status = status
 
-  const [orders, totalOrders, deliveredCount, placedCount, shippedCount] = await Promise.all([
-    prisma.order.findMany({
-      where,
-      include: { items: { select: { title: true, quantity: true } } },
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    }),
-    prisma.order.count(),
-    prisma.order.count({ where: { status: 'delivered' } }),
-    prisma.order.count({ where: { status: 'placed' } }),
-    prisma.order.count({ where: { status: 'shipped' } }),
-  ])
+  const [orders, totalOrders, deliveredCount, placedCount, shippedCount] = await (async () => {
+    try {
+      return await Promise.all([
+        prisma.order.findMany({
+          where,
+          include: { items: { select: { title: true, quantity: true } } },
+          orderBy: { createdAt: 'desc' },
+          take: 100,
+        }),
+        prisma.order.count(),
+        prisma.order.count({ where: { status: 'delivered' } }),
+        prisma.order.count({ where: { status: 'placed' } }),
+        prisma.order.count({ where: { status: 'shipped' } }),
+      ])
+    } finally {
+      await releaseIdlePrisma()
+    }
+  })()
 
   const statuses = [
     { label: 'All Orders', value: '' },

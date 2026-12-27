@@ -44,7 +44,20 @@ export default function CartPage() {
     setCouponLoading(false)
   }
 
-  if (!isClient) return null
+  if (!isClient) {
+    return (
+      <>
+        <Header />
+        <main className="min-h-[100dvh] bg-gray-50 py-8">
+          <div className="max-w-6xl mx-auto px-4 animate-pulse space-y-4">
+            <div className="h-8 w-48 bg-gray-200 rounded-lg" />
+            <div className="h-44 bg-white rounded-2xl border border-gray-200" />
+          </div>
+        </main>
+        <Footer />
+      </>
+    )
+  }
 
   if (items.length === 0) return (
     <>
@@ -79,7 +92,9 @@ export default function CartPage() {
                       alt={item.title}
                       className="w-full h-full object-contain p-1"
                       onError={(e) => {
-                        ;(e.currentTarget as HTMLImageElement).src = '/images/placeholder.jpg'
+                        const img = e.currentTarget as HTMLImageElement
+                        img.onerror = null
+                        img.src = '/images/placeholder.jpg'
                       }}
                     />
                   </div>

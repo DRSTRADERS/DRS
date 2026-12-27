@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { getToken } from 'next-auth/jwt'
 import { authOptions } from '@/lib/auth'
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { getAuthSecret } from '@/lib/authSecret'
 import {
@@ -137,17 +137,21 @@ export async function resolveServerAdminContext(): Promise<ResolvedAdminContext>
     }
 
     if (email) {
-      const worker = await findActiveWorkerByEmail(email)
-      if (worker) {
-        return {
-          authorized: true,
-          isOwner: false,
-          role: 'worker',
-          email: worker.email,
-          name: worker.name || name,
-          designation: worker.designation || 'Store Worker',
-          permissions: worker.permissions,
+      try {
+        const worker = await findActiveWorkerByEmail(email)
+        if (worker) {
+          return {
+            authorized: true,
+            isOwner: false,
+            role: 'worker',
+            email: worker.email,
+            name: worker.name || name,
+            designation: worker.designation || 'Store Worker',
+            permissions: worker.permissions,
+          }
         }
+      } finally {
+        await releaseIdlePrisma()
       }
     }
   } catch (err) {

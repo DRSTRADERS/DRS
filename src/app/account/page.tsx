@@ -758,8 +758,9 @@ export default function AccountPage() {
                           alt={saved.title}
                           className="w-full h-full object-contain"
                           onError={(e) => {
-                            ;(e.currentTarget as HTMLImageElement).src =
-                              'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
+                            const img = e.currentTarget as HTMLImageElement
+                            img.onerror = null
+                            img.src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
                           }}
                         />
                       </Link>
@@ -866,8 +867,9 @@ export default function AccountPage() {
                           alt={saree.title}
                           className="w-full h-full object-contain"
                           onError={(e) => {
-                            ;(e.currentTarget as HTMLImageElement).src =
-                              'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
+                            const img = e.currentTarget as HTMLImageElement
+                            img.onerror = null
+                            img.src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80'
                           }}
                         />
                       </Link>

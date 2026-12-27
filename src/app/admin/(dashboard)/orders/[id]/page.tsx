@@ -1,7 +1,6 @@
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import OrderStatusUpdater from '@/components/admin/OrderStatusUpdater'
 import PrintLabelDialog from '@/components/admin/PrintLabelDialog'
 import { formatPrice, parseJSON, getImageUrl, formatVariantSummary } from '@/lib/utils'
@@ -23,14 +22,19 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export default async function AdminOrderDetailPage({ params }: { params: { id: string } }) {
-  const order = await prisma.order.findUnique({
-    where: { id: params.id },
-    include: {
-      items: true,
-      statusHistory: { orderBy: { createdAt: 'desc' } },
-      whatsappLogs: { orderBy: { createdAt: 'desc' }, take: 10 },
-    },
-  })
+  let order = null
+  try {
+    order = await prisma.order.findUnique({
+      where: { id: params.id },
+      include: {
+        items: true,
+        statusHistory: { orderBy: { createdAt: 'desc' } },
+        whatsappLogs: { orderBy: { createdAt: 'desc' }, take: 10 },
+      },
+    })
+  } finally {
+    await releaseIdlePrisma()
+  }
 
   if (!order) notFound()
 
@@ -222,13 +226,12 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
               {order.items.map((item) => (
                 <div key={item.id} className="py-4 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-14 h-14 rounded-2xl bg-gray-100 overflow-hidden relative flex-shrink-0 border border-gray-200">
+                    <div className="w-14 h-14 rounded-2xl bg-gray-100 overflow-hidden relative flex-shrink-0 border border-gray-200 flex items-center justify-center">
                       {item.image ? (
-                        <Image
+                        <img
                           src={getImageUrl(item.image)}
                           alt={item.title}
-                          fill
-                          className="object-cover"
+                          className="w-full h-full object-cover"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs font-bold">

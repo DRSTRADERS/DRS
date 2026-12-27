@@ -682,22 +682,24 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                     <input
                       type="number"
                       placeholder="Variant Price (₹)"
-                      value={v.price || ''}
+                      value={v.price && v.price > 0 ? v.price : ''}
                       onChange={e => {
+                        const raw = e.target.value.trim()
                         const newV = [...form.variants]
-                        newV[i] = { ...v, price: Number(e.target.value) }
+                        newV[i] = { ...v, price: raw === '' ? undefined : Number(raw) }
                         setForm({...form, variants: newV})
                       }}
                       className="input-field bg-white text-xs"
-                      title="Custom price (leaves empty to inherit base price)"
+                      title="Custom price (leave empty to inherit base price)"
                     />
                     <input
                       type="number"
                       placeholder="MRP (₹)"
-                      value={v.mrp || ''}
+                      value={v.mrp && v.mrp > 0 ? v.mrp : ''}
                       onChange={e => {
+                        const raw = e.target.value.trim()
                         const newV = [...form.variants]
-                        newV[i] = { ...v, mrp: Number(e.target.value) }
+                        newV[i] = { ...v, mrp: raw === '' ? undefined : Number(raw) }
                         setForm({...form, variants: newV})
                       }}
                       className="input-field bg-white text-xs"
@@ -707,8 +709,9 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                       placeholder="Stock"
                       value={v.stock ?? ''}
                       onChange={e => {
+                        const raw = e.target.value.trim()
                         const newV = [...form.variants]
-                        newV[i] = { ...v, stock: Number(e.target.value) }
+                        newV[i] = { ...v, stock: raw === '' ? undefined : Number(raw) }
                         setForm({...form, variants: newV})
                       }}
                       className="input-field bg-white text-xs font-bold"

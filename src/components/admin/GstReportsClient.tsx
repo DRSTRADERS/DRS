@@ -67,26 +67,40 @@ function downloadCsv(rows: Record<string, any>[], filename: string) {
   downloadBlob('\uFEFF' + csv, filename, 'text/csv;charset=utf-8;')
 }
 
+function getIstTodayParts() {
+  const iso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  const [yStr, mStr, dStr] = iso.split('-')
+  return {
+    iso,
+    year: Number(yStr),
+    monthIndex: Number(mStr) - 1,
+    monthStr: `${yStr}-${mStr}`,
+    monthStartIso: `${yStr}-${mStr}-01`,
+    day: Number(dStr),
+  }
+}
+
 export default function GstReportsClient({ initialGstin }: { initialGstin?: string }) {
-  const now = new Date()
-  const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  const defaultFyStart = now.getMonth() < 3 ? now.getFullYear() - 1 : now.getFullYear()
+  const ist = getIstTodayParts()
+  const defaultFyStart = ist.monthIndex < 3 ? ist.year - 1 : ist.year
 
   const [periodType, setPeriodType] = useState<PeriodType>('month')
-  const [month, setMonth] = useState(currentMonthStr)
+  const [month, setMonth] = useState(ist.monthStr)
   const [fyStartYear, setFyStartYear] = useState(String(defaultFyStart))
   const [quarter, setQuarter] = useState<'Q1' | 'Q2' | 'Q3' | 'Q4'>(() => {
-    const m = now.getMonth()
+    const m = ist.monthIndex
     if (m >= 3 && m <= 5) return 'Q1'
     if (m >= 6 && m <= 8) return 'Q2'
     if (m >= 9 && m <= 11) return 'Q3'
     return 'Q4'
   })
-  const [startDate, setStartDate] = useState(() => {
-    const d = new Date(now.getFullYear(), now.getMonth(), 1)
-    return d.toISOString().slice(0, 10)
-  })
-  const [endDate, setEndDate] = useState(() => now.toISOString().slice(0, 10))
+  const [startDate, setStartDate] = useState(ist.monthStartIso)
+  const [endDate, setEndDate] = useState(ist.iso)
   const [statusFilter, setStatusFilter] = useState<'valid' | 'delivered' | 'all'>('valid')
   const [includeShippingInTax, setIncludeShippingInTax] = useState(true)
 

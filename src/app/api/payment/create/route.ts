@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createRazorpayOrder, isRazorpayConfigured } from '@/lib/razorpay'
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 
 export async function POST(req: NextRequest) {
   try {
@@ -51,11 +51,16 @@ export async function POST(req: NextRequest) {
       data: { razorpayOrderId: razorpayOrder.id },
     })
 
-    return NextResponse.json({ razorpayOrder })
+    return NextResponse.json({
+      razorpayOrder,
+      keyId: process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '',
+    })
   } catch (error: any) {
     console.error('Payment Order Creation Error:', error)
     return NextResponse.json({ 
       error: 'Failed to create payment order securely' 
     }, { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }

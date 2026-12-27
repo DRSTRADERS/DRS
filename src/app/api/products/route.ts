@@ -143,6 +143,9 @@ export async function GET(req: NextRequest) {
       { products: safeProducts, total: !isAdmin && collectionParam ? safeProducts.length : total, page, limit },
       { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
     )
+  } catch (err) {
+    console.error('[Products GET Error]:', err)
+    return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 })
   } finally {
     await releaseIdlePrisma()
   }
@@ -243,5 +246,7 @@ export async function POST(req: NextRequest) {
       )
     }
     return NextResponse.json({ error: 'Failed to create product' }, { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }

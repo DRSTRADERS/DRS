@@ -10,7 +10,7 @@ import PageTransition from '@/components/ui/PageTransition'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', weight: ['400', '500', '600', '700', '800'] })
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', weight: ['400', '600', '700', '800', '900'] })
 
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 
 export const viewport = {
   width: 'device-width',
@@ -114,6 +114,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       }
     } catch {
       // Graceful fallback to env vars during network latency or prerendering
+    } finally {
+      await releaseIdlePrisma()
     }
   }
 

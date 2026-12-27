@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/adminAuth'
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
@@ -34,12 +34,16 @@ async function handleUpdate(req: Request, id: string) {
         isActive: data.isActive,
       }
     })
-    revalidatePath('/')
-    revalidatePath('/sarees')
+    try {
+      revalidatePath('/')
+      revalidatePath('/sarees')
+    } catch {}
     return NextResponse.json({ banner })
   } catch (error) {
     console.error('Error updating banner:', error)
     return NextResponse.json({ error: 'Failed to update banner' }, { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }
 
@@ -57,8 +61,10 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
     await prisma.banner.delete({
       where: { id: params.id }
     })
-    revalidatePath('/')
-    revalidatePath('/sarees')
+    try {
+      revalidatePath('/')
+      revalidatePath('/sarees')
+    } catch {}
     return NextResponse.json({ success: true })
   } catch (error: any) {
     if (error?.code === 'P2025') {
@@ -66,5 +72,7 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
     }
     console.error('Error deleting banner:', error)
     return NextResponse.json({ error: 'Failed to delete banner' }, { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }

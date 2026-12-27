@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import { parseJSON, formatVariantSummary } from '@/lib/utils'
 import { getDriverToken } from '@/lib/driverAuth'
@@ -25,21 +25,27 @@ function RealQRCode({ data }: { data: string }) {
 }
 
 export default async function PrintLabelPage({ params, searchParams }: { params: { id: string }, searchParams: Record<string, string> }) {
-  const [order, gstSetting] = await Promise.all([
-    prisma.order.findUnique({
-      where: { id: params.id },
-      include: {
-        items: {
+  const [order, gstSetting] = await (async () => {
+    try {
+      return await Promise.all([
+        prisma.order.findUnique({
+          where: { id: params.id },
           include: {
-            product: { select: { category: true, subcategory: true, specs: true } },
+            items: {
+              include: {
+                product: { select: { category: true, subcategory: true, specs: true } },
+              },
+            },
           },
-        },
-      },
-    }),
-    prisma.siteSettings.findUnique({
-      where: { key: 'gst_number' },
-    }),
-  ])
+        }),
+        prisma.siteSettings.findUnique({
+          where: { key: 'gst_number' },
+        }),
+      ])
+    } finally {
+      await releaseIdlePrisma()
+    }
+  })()
 
   if (!order) notFound()
 
@@ -179,7 +185,7 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
 
         <div className="flex justify-between p-1 font-bold text-[10px]">
           <span>Not for resale.</span>
-          <span>Printed at {new Date().toLocaleTimeString('en-IN', {hour12:false})}, {dateStr.split('-').reverse().join('/')}</span>
+          <span>Printed at {new Date().toLocaleTimeString('en-IN', { hour12: false, timeZone: 'Asia/Kolkata' })}, {new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date())}</span>
         </div>
       </div>
 
@@ -195,11 +201,11 @@ export default async function PrintLabelPage({ params, searchParams }: { params:
             <h2 className="text-xl font-black uppercase">Tax Invoice</h2>
             <div className="text-[10px]">
               <div><strong>Order Id:</strong><br/>{order.orderNumber}</div>
-              <div><strong>Order Date:</strong> {new Date(order.createdAt).toLocaleString('en-IN')}</div>
+              <div><strong>Order Date:</strong> {new Date(order.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
             </div>
             <div className="text-[10px]">
               <div><strong>Invoice No:</strong><br/>{invoiceNo}</div>
-              <div><strong>Invoice Date:</strong> {new Date(order.createdAt).toLocaleString('en-IN')}</div>
+              <div><strong>Invoice Date:</strong> {new Date(order.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
             </div>
           </div>
           <div className="flex gap-4">

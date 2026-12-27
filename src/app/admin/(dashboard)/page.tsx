@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { formatPrice } from '@/lib/utils'
 import Link from 'next/link'
 import { 
@@ -39,21 +39,27 @@ export default async function AdminDashboard() {
     whatsappStats,
     clothesCount,
     coconutCount
-  ] = await Promise.all([
-    prisma.order.aggregate({ where: { createdAt: { gte: today } }, _sum: { total: true }, _count: true }),
-    prisma.order.aggregate({ where: { createdAt: { gte: weekAgo } }, _sum: { total: true }, _count: true }),
-    prisma.order.aggregate({ where: { createdAt: { gte: monthAgo } }, _sum: { total: true }, _count: true }),
-    prisma.product.count({ where: { isActive: true } }),
-    prisma.product.findMany({ where: { stock: { lte: 5 }, isActive: true }, select: { id: true, title: true, stock: true, sku: true, slug: true }, take: 5 }),
-    prisma.order.findMany({
-      take: 8,
-      orderBy: { createdAt: 'desc' },
-      select: { id: true, orderNumber: true, customerName: true, total: true, status: true, paymentMode: true, paymentStatus: true, createdAt: true },
-    }),
-    prisma.whatsAppLog.groupBy({ by: ['status'], _count: { _all: true } }),
-    prisma.product.count({ where: { category: { in: ['clothes', 'saree'] }, isActive: true } }),
-    prisma.product.count({ where: { category: { in: ['coconut_products', 'cocopeat'] }, isActive: true } }),
-  ])
+  ] = await (async () => {
+    try {
+      return await Promise.all([
+        prisma.order.aggregate({ where: { createdAt: { gte: today } }, _sum: { total: true }, _count: true }),
+        prisma.order.aggregate({ where: { createdAt: { gte: weekAgo } }, _sum: { total: true }, _count: true }),
+        prisma.order.aggregate({ where: { createdAt: { gte: monthAgo } }, _sum: { total: true }, _count: true }),
+        prisma.product.count({ where: { isActive: true } }),
+        prisma.product.findMany({ where: { stock: { lte: 5 }, isActive: true }, select: { id: true, title: true, stock: true, sku: true, slug: true }, take: 5 }),
+        prisma.order.findMany({
+          take: 8,
+          orderBy: { createdAt: 'desc' },
+          select: { id: true, orderNumber: true, customerName: true, total: true, status: true, paymentMode: true, paymentStatus: true, createdAt: true },
+        }),
+        prisma.whatsAppLog.groupBy({ by: ['status'], _count: { _all: true } }),
+        prisma.product.count({ where: { category: { in: ['clothes', 'saree'] }, isActive: true } }),
+        prisma.product.count({ where: { category: { in: ['coconut_products', 'cocopeat'] }, isActive: true } }),
+      ])
+    } finally {
+      await releaseIdlePrisma()
+    }
+  })()
 
   const waSent = whatsappStats.find(s => s.status === 'sent')?._count._all || 0
   const waFailed = whatsappStats.find(s => s.status === 'failed')?._count._all || 0

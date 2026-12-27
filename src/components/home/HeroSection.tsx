@@ -174,7 +174,11 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                         }
                       }
                     }}
-                    onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/saree-banner.jpg' }}
+                    onError={(e) => {
+                      const img = e.currentTarget as HTMLImageElement
+                      img.onerror = null
+                      img.src = '/saree-banner.jpg'
+                    }}
                   />
                 </picture>
               </Link>

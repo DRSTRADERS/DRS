@@ -21,10 +21,10 @@ export default function FadeIn({
   const prefersReduced = useReducedMotion()
 
   const directions = {
-    up: { y: 28, x: 0 },
-    down: { y: -28, x: 0 },
-    left: { x: 28, y: 0 },
-    right: { x: -28, y: 0 },
+    up: { y: 14, x: 0 },
+    down: { y: -14, x: 0 },
+    left: { x: 14, y: 0 },
+    right: { x: -14, y: 0 },
     none: { x: 0, y: 0 },
   }
 
@@ -35,7 +35,7 @@ export default function FadeIn({
   return (
     <motion.div
       initial={{
-        opacity: 0,
+        opacity: 0.9,
         ...directions[direction],
       }}
       whileInView={{
@@ -43,9 +43,9 @@ export default function FadeIn({
         x: 0,
         y: 0,
       }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{
-        duration,
+        duration: Math.min(duration, 0.4),
         delay,
         ease: [0.22, 1, 0.36, 1],
       }}
