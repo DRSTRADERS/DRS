@@ -3,7 +3,10 @@ import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import HeroSection from '@/components/home/HeroSection'
 import AudienceHookBar, { type StoryItem, type PublicOffer } from '@/components/home/AudienceHookBar'
-import CategoryGrid from '@/components/home/CategoryGrid'
+import SilkRailShowcase from '@/components/home/SilkRailShowcase'
+import MoodsArchGallery from '@/components/home/MoodsArchGallery'
+import TryTheLookSection from '@/components/home/TryTheLookSection'
+import PickASilkDeck from '@/components/home/PickASilkDeck'
 import BestsellerCarousel from '@/components/home/BestsellerCarousel'
 import TrustBlock from '@/components/home/TrustBlock'
 import SareeHeritageSeo from '@/components/home/SareeHeritageSeo'
@@ -201,11 +204,14 @@ export default async function HomePage() {
     }] : []),
   ] : []
 
-  const categoryPreviews = {
+  const silkDeckPreviews = {
     kanchipuram: kanchipuramPreview,
-    festive: festivePreview,
+    kubera: kuberaPreview,
+    banarasi: banarasiPreview,
     linen: linenPreview,
+    elampillai: kuberaPreview || kanchipuramPreview,
   }
+  const allExpandedCards = expandProductVariants(sanitizedProducts)
 
   return (
     <>
@@ -218,9 +224,13 @@ export default async function HomePage() {
 
         <AudienceHookBar stories={stories} featuredOffer={featuredOffer} />
 
-        <FadeIn delay={0.05}>
-          <CategoryGrid previews={categoryPreviews} />
-        </FadeIn>
+        <SilkRailShowcase products={allExpandedCards as any} />
+
+        <MoodsArchGallery products={allExpandedCards as any} />
+
+        <TryTheLookSection products={sanitizedProducts as any} />
+
+        <PickASilkDeck previews={silkDeckPreviews} />
 
         <div className="content-visibility-auto">
           {collectionSections.map((sec, idx) => (

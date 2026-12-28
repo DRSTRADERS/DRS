@@ -93,8 +93,8 @@ export default function Header() {
       <header
         className={`sticky top-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? 'bg-[#110319]/95 bg-gradient-to-r from-[#0d0114]/95 via-[#1d0529]/95 to-[#0d0114]/95 backdrop-blur-2xl shadow-[0_12px_36px_rgba(12,3,20,0.45)] border-b border-white/15'
-            : 'bg-[#13041c] bg-gradient-to-r from-[#13041c] via-[#240636] to-[#13041c] backdrop-blur-xl border-b border-amber-300/20 shadow-md'
+            ? 'bg-[#3A0A18]/95 bg-gradient-to-r from-[#280510]/95 via-[#4A0E1C]/95 to-[#280510]/95 backdrop-blur-2xl shadow-[0_12px_36px_rgba(32,4,14,0.45)] border-b border-amber-300/20'
+            : 'bg-[#3A0A18] bg-gradient-to-r from-[#2E0613] via-[#4A0E1C] to-[#2E0613] backdrop-blur-xl border-b border-amber-300/20 shadow-md'
         }`}
       >
         {/* Hairline Champagne Accent */}
