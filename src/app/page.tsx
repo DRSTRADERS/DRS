@@ -204,14 +204,28 @@ export default async function HomePage() {
     }] : []),
   ] : []
 
+  const allExpandedCards = expandProductVariants(sanitizedProducts)
+  const usedThumbSet = new Set(
+    [kanchipuramPreview?.image, kuberaPreview?.image, banarasiPreview?.image, linenPreview?.image].filter(Boolean)
+  )
+  const distinctElampillaiCard =
+    allExpandedCards.find((c) => c?.images?.[0] && !usedThumbSet.has(c.images[0])) ||
+    sanitizedProducts.find((p) => p?.images?.[0] && !usedThumbSet.has(p.images[0]))
+  const elampillaiPreview = distinctElampillaiCard
+    ? {
+        image: distinctElampillaiCard.images[0],
+        startingPrice: formatPrice(distinctElampillaiCard.price),
+        count: 1,
+      }
+    : kanchipuramPreview || kuberaPreview
+
   const silkDeckPreviews = {
     kanchipuram: kanchipuramPreview,
     kubera: kuberaPreview,
     banarasi: banarasiPreview,
     linen: linenPreview,
-    elampillai: kuberaPreview || kanchipuramPreview,
+    elampillai: elampillaiPreview,
   }
-  const allExpandedCards = expandProductVariants(sanitizedProducts)
 
   return (
     <>

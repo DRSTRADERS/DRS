@@ -186,9 +186,11 @@ export default function SilkRailShowcase({ products }: Props) {
           <div className="mt-3 flex flex-col items-center gap-3">
             <Link
               href={`/products/${activeProduct.slug}`}
-              className="text-sm sm:text-base font-medium text-stone-700 hover:text-[#4A0E1C] line-clamp-1 max-w-md transition-colors"
+              className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm sm:text-base font-medium text-stone-700 hover:text-[#4A0E1C] max-w-xl px-2 transition-colors"
             >
-              {activeProduct.title} — <strong className="text-stone-950">{formatPrice(activeProduct.price)}</strong>
+              <span className="truncate max-w-[260px] sm:max-w-[380px]">{activeProduct.title}</span>
+              <span className="text-stone-400">·</span>
+              <strong className="text-[#4A0E1C] font-bold flex-shrink-0">{formatPrice(activeProduct.price)}</strong>
             </Link>
 
             <div className="flex flex-wrap items-center justify-center gap-2.5">

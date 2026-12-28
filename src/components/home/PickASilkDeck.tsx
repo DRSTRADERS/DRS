@@ -109,8 +109,8 @@ export default function PickASilkDeck({ previews }: Props) {
               className={`group snap-start flex-shrink-0 w-[68vw] sm:w-[230px] lg:w-auto relative rounded-3xl ${card.bg} ${card.tilt} hover:rotate-0 hover:-translate-y-2 hover:z-20 transition-all duration-300 overflow-hidden shadow-lg hover:shadow-2xl min-h-[290px] sm:min-h-[330px] flex flex-col justify-between p-4 sm:p-5 text-white`}
             >
               {/* Giant Condensed Backdrop Label matching the Reel */}
-              <div className="relative z-10">
-                <span className="block font-sans font-black text-xl sm:text-2xl tracking-tight leading-none uppercase">
+              <div className="relative z-10 min-h-[56px] flex flex-col justify-start">
+                <span className="block font-sans font-black text-lg xl:text-xl tracking-tight leading-tight uppercase whitespace-nowrap">
                   {card.label}
                 </span>
                 <span className={`block text-[11px] font-medium mt-1 opacity-90 ${card.textAccent}`}>

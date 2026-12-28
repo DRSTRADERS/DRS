@@ -2,36 +2,45 @@
 
 import Link from 'next/link'
 import { getImageUrl, formatPrice, parseJSON } from '@/lib/utils'
+import { getSareeDisplayLabel } from '@/lib/constants'
 import { Product } from '@/types'
 
 interface Props {
   products: Product[]
 }
 
-const MOOD_META = [
-  { mood: 'Sindoor Red', fallbackCollection: 'kanchipuram', tint: 'from-[#4A0E1C]/80' },
-  { mood: 'Temple Gold', fallbackCollection: 'kanchipuram', tint: 'from-[#704209]/80' },
-  { mood: 'Royal Plum', fallbackCollection: 'kubera-pattu', tint: 'from-[#3B0740]/80' },
-  { mood: 'Festive Amber', fallbackCollection: 'banarasi', tint: 'from-[#6B2D0B]/80' },
-  { mood: 'Midnight Zari', fallbackCollection: 'banarasi', tint: 'from-[#1C1220]/80' },
-  { mood: 'Emerald Loom', fallbackCollection: 'linen-cotton', tint: 'from-[#0B3B2E]/80' },
+const FALLBACK_TINTS = [
+  'from-[#4A0E1C]/80',
+  'from-[#704209]/80',
+  'from-[#3B0740]/80',
+  'from-[#6B2D0B]/80',
+  'from-[#1C1220]/80',
+  'from-[#0B3B2E]/80',
 ]
 
 export default function MoodsArchGallery({ products }: Props) {
-  const moodCards = MOOD_META.map((meta, idx) => {
-    const product = products[idx % Math.max(products.length, 1)]
-    const imgs = product ? parseJSON<string[]>(product.images, []) : []
+  const moodCards = Array.from({ length: Math.min(6, Math.max(products.length, 0)) }, (_, idx) => {
+    const product = products[idx]
+    const imgs = parseJSON<string[]>(product.images, [])
+    const specs = parseJSON<Record<string, string>>(product.specs, {})
+    const variant = (product as any).selectedVariant
+    const realMood =
+      variant?.color ||
+      variant?.label ||
+      specs['Colour'] ||
+      specs['Color'] ||
+      getSareeDisplayLabel(product)
     return {
-      ...meta,
-      product,
+      mood: realMood,
+      tint: FALLBACK_TINTS[idx % FALLBACK_TINTS.length],
       image: imgs[0] || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80',
-      href: product ? `/products/${product.slug}` : `/sarees?collection=${meta.fallbackCollection}`,
-      title: product?.title || meta.mood,
-      price: product?.price,
+      href: `/products/${product.slug}`,
+      title: product.title,
+      price: product.price,
     }
   })
 
-  if (!products.length) return null
+  if (!moodCards.length) return null
 
   return (
     <section
@@ -108,7 +117,7 @@ export default function MoodsArchGallery({ products }: Props) {
                 </svg>
 
                 <div className={`absolute inset-x-0 bottom-0 pt-10 pb-2.5 px-2 bg-gradient-to-t ${card.tint} via-black/35 to-transparent text-white`}>
-                  <p className="text-[11px] font-bold tracking-wide uppercase text-amber-200 leading-tight">
+                  <p className="text-[10.5px] font-bold tracking-wide uppercase text-amber-200 leading-tight line-clamp-1">
                     {card.mood}
                   </p>
                   {card.price && (
