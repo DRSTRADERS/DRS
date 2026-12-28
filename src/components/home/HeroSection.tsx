@@ -227,13 +227,24 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 className="max-w-2xl"
               >
+                {/* Editorial Eyebrow */}
+                <motion.div
+                  initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-amber-300/30 backdrop-blur-md text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200 mb-4"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-300" />
+                  <span>Salem &amp; Elampillai Loom Heritage</span>
+                </motion.div>
+
                 {/* Title */}
                 {slide.title && (
                   <motion.h1
-                    initial={prefersReduced ? false : { opacity: 0, y: 26 }}
+                    initial={prefersReduced ? false : { opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                    className="font-serif text-[clamp(1.75rem,3vw+0.75rem,3.75rem)] font-bold text-white leading-[1.1] mb-3 sm:mb-5 tracking-tight"
+                    transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    className="font-serif text-[clamp(1.85rem,3vw+0.75rem,3.6rem)] font-bold text-white leading-[1.08] mb-3 sm:mb-4 tracking-tight"
                   >
                     {slide.title}
                   </motion.h1>
@@ -242,9 +253,9 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                 {/* Subtitle */}
                 {slide.subtitle && (
                   <motion.p
-                    initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                    initial={prefersReduced ? false : { opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     className="text-sm sm:text-base md:text-lg text-stone-200/90 mb-6 sm:mb-8 max-w-lg leading-relaxed"
                   >
                     {slide.subtitle}
@@ -253,19 +264,15 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
 
                 {/* CTA Buttons */}
                 <motion.div
-                  initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+                  initial={prefersReduced ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.5, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
                   className="flex flex-wrap items-center gap-3"
                 >
                   {slide.cta.text && (
                     <Link
                       href={slide.cta.href}
-                      className={`inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full font-semibold text-sm text-white transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shadow-lg ${
-                        slide.theme === 'clothes'
-                          ? 'saree-gradient hover:shadow-saree'
-                          : 'cocopeat-gradient hover:shadow-cocopeat'
-                      }`}
+                      className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full font-semibold text-sm bg-amber-300 hover:bg-amber-200 text-stone-950 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-lg"
                     >
                       <ShoppingBag className="w-4 h-4" />
                       <span>{slide.cta.text}</span>
@@ -274,7 +281,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
 
                   <Link
                     href="/sarees?filter=bestsellers"
-                    className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full font-medium text-sm text-white bg-white/10 hover:bg-white/20 border border-amber-300/35 hover:border-amber-300/60 backdrop-blur-sm transition-all duration-300"
+                    className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full font-medium text-sm text-white bg-white/10 hover:bg-white/20 border border-white/25 hover:border-amber-300/60 backdrop-blur-sm transition-all duration-300"
                   >
                     <span>Signature Bestsellers</span>
                     <ArrowRight className="w-3.5 h-3.5" />

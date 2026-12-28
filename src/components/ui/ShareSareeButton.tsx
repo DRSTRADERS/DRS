@@ -118,12 +118,12 @@ export default function ShareSareeButton({
         aria-label={variant === 'icon' ? `Share ${title}` : undefined}
         className={
           variant === 'icon'
-            ? `icon-hit-target p-2 rounded-full backdrop-blur-md shadow-sm transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center ${
+            ? `icon-hit-target min-w-[40px] min-h-[40px] p-2 rounded-full backdrop-blur-md shadow-xs transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center ${
                 isSuccess
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-emerald-600 text-white border border-emerald-600'
                   : isError
-                  ? 'bg-rose-600 text-white'
-                  : 'bg-white/85 hover:bg-white text-stone-600 hover:text-purple-700'
+                  ? 'bg-rose-600 text-white border border-rose-600'
+                  : 'bg-white/90 hover:bg-white text-stone-700 hover:text-purple-800 border border-stone-200/60'
               }`
             : `inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold border transition-all duration-200 active:scale-95 ${
                 isSuccess

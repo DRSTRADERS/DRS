@@ -726,9 +726,9 @@ p, li {
 .silk-sheen-card {
   position: relative;
   overflow: hidden;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 300ms ease;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 280ms ease;
 }
 
 .silk-sheen-card::after {
@@ -738,11 +738,9 @@ p, li {
   pointer-events: none;
   background: linear-gradient(
     115deg,
-    transparent 20%,
-    rgba(253, 230, 138, 0.16) 45%,
-    rgba(255, 255, 255, 0.28) 50%,
-    rgba(244, 114, 182, 0.12) 55%,
-    transparent 80%
+    transparent 25%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 75%
   );
   transform: translate3d(-135%, 0, 0);
   opacity: 0;
@@ -751,7 +749,7 @@ p, li {
 
 @media (prefers-reduced-motion: no-preference) {
   .silk-sheen-card::after {
-    transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
+    transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
   }
 
   .silk-sheen-card:hover::after {
@@ -760,7 +758,7 @@ p, li {
   }
 
   .silk-sheen-card:hover {
-    transform: translate3d(0, -6px, 0);
+    transform: translate3d(0, -3px, 0);
   }
 }
 

@@ -37,7 +37,7 @@ export default function SareeHeritageSeo() {
   return (
     <section
       aria-labelledby="salem-elampillai-heritage-heading"
-      className="py-12 sm:py-16 bg-gradient-to-b from-white/50 via-purple-50/20 to-[#FAF9F6] border-t border-amber-200/40"
+      className="py-12 sm:py-16 bg-white/60 border-t border-stone-200/70"
     >
       <script
         type="application/ld+json"
@@ -45,10 +45,10 @@ export default function SareeHeritageSeo() {
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Heritage & Craftsmanship Overview */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start bg-white/85 backdrop-blur-xl rounded-3xl border border-amber-200/60 p-6 sm:p-10 shadow-sm">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-10 shadow-xs">
           <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-purple-50 text-purple-900 border border-purple-200/80">
-              <MapPin className="w-3.5 h-3.5 text-amber-600" />
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-800">
+              <MapPin className="w-3.5 h-3.5 text-amber-700" />
               <span>Direct from Salem &amp; Elampillai Looms</span>
             </div>
 

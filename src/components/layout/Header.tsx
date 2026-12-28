@@ -93,41 +93,41 @@ export default function Header() {
       <header
         className={`sticky top-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? 'bg-[#12021c]/95 bg-gradient-to-r from-[#0d0114]/95 via-[#1e042a]/95 to-[#0d0114]/95 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.6)] border-b border-amber-400/30'
-            : 'bg-[#12021c] bg-gradient-to-r from-[#12021c] via-[#240636] to-[#12021c] border-b border-amber-400/25 shadow-lg'
+            ? 'bg-[#110319]/92 backdrop-blur-2xl shadow-[0_12px_36px_rgba(12,3,20,0.45)] border-b border-white/10'
+            : 'bg-[#13041c]/98 backdrop-blur-xl border-b border-amber-300/15 shadow-md'
         }`}
       >
-        {/* Subtle Top Gold Radiance Hairline */}
-        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
+        {/* Hairline Champagne Accent */}
+        <div className="h-[1.5px] w-full bg-gradient-to-r from-transparent via-amber-300/60 to-transparent" />
 
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-1.5 sm:gap-4 h-16 sm:h-20">
             
             {/* 1. LEFT: Brand Logo */}
-            <Link href="/" className="flex items-center gap-1.5 sm:gap-3 group min-w-0 flex-shrink">
-              <div className="w-8 h-8 xs:w-9 xs:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden shadow-lg group-hover:scale-105 transition-all bg-white border-2 border-amber-400/50 p-0.5 shadow-amber-500/10 flex-shrink-0">
-                <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-lg sm:rounded-xl" />
+            <Link href="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 flex-shrink">
+              <div className="w-8 h-8 xs:w-9 xs:h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-md bg-white ring-1 ring-amber-300/45 p-0.5 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-lg" />
               </div>
               <div className="flex flex-col min-w-0">
-                <div className="font-serif font-black text-[13px] xs:text-[15px] sm:text-2xl leading-none text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 tracking-tight group-hover:from-amber-100 group-hover:to-amber-400 transition-all drop-shadow-sm whitespace-nowrap">
+                <div className="font-serif font-bold text-[13px] xs:text-[15px] sm:text-xl leading-none text-amber-100 tracking-tight group-hover:text-amber-300 transition-colors whitespace-nowrap">
                   DRS TRADERS
                 </div>
-                <div className="text-[7px] xs:text-[7.5px] sm:text-[9.5px] uppercase tracking-[0.14em] xs:tracking-[0.18em] sm:tracking-[0.25em] text-amber-300/90 font-bold mt-0.5 sm:mt-1 font-sans block whitespace-nowrap">
-                  Salem, Tamil Nadu
+                <div className="text-[7px] xs:text-[7.5px] sm:text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.26em] text-amber-300/75 font-semibold mt-1 font-sans block whitespace-nowrap">
+                  Salem · Tamil Nadu
                 </div>
               </div>
             </Link>
 
-            {/* 2. CENTRE: Modern Attractive Navigation Buttons */}
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 flex-shrink-0 bg-white/[0.08] backdrop-blur-xl px-1.5 xl:px-2.5 py-1.5 rounded-full border border-amber-400/30 shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
-              {/* Home Button */}
+            {/* 2. CENTRE: Clean Architectural Navigation */}
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 flex-shrink-0 bg-white/[0.05] backdrop-blur-md px-2 py-1 rounded-full border border-white/10">
+              {/* Home Link */}
               <Link
                 href="/"
                 aria-current={pathname === '/' ? 'page' : undefined}
-                className={`whitespace-nowrap shrink-0 px-3 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                className={`whitespace-nowrap shrink-0 px-3.5 xl:px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
                   pathname === '/'
-                    ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-sm shadow-amber-400/30'
-                    : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30'
+                    ? 'bg-amber-300 text-stone-950 shadow-sm'
+                    : 'text-stone-200 hover:text-white hover:bg-white/10'
                 }`}
               >
                 Home
@@ -143,14 +143,14 @@ export default function Header() {
                 <Link
                   href="/sarees"
                   aria-current={pathname?.startsWith('/sarees') ? 'page' : undefined}
-                  className={`whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                  className={`whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 xl:px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
                     clothesOpen || pathname?.startsWith('/sarees')
-                      ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-md shadow-amber-400/25'
-                      : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300'
+                      ? 'bg-amber-300 text-stone-950 shadow-sm'
+                      : 'text-stone-200 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   <span>Sarees</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen || pathname?.startsWith('/sarees') ? 'rotate-180 text-stone-950' : 'text-amber-300'}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen || pathname?.startsWith('/sarees') ? 'rotate-180 text-stone-950' : 'text-amber-300/80'}`} />
                 </Link>
 
                 <AnimatePresence>
@@ -193,19 +193,19 @@ export default function Header() {
               {/* Signature Bestsellers Link */}
               <Link
                 href="/sarees?filter=bestsellers"
-                className="whitespace-nowrap shrink-0 px-3 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30 transition-all duration-300 hover:scale-105 active:scale-95"
+                className="whitespace-nowrap shrink-0 px-3.5 xl:px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.12em] text-stone-200 hover:text-white hover:bg-white/10 transition-all duration-200"
               >
                 Bestsellers
               </Link>
 
-              {/* About Us Button */}
+              {/* About Us Link */}
               <Link
                 href="/about"
                 aria-current={pathname === '/about' ? 'page' : undefined}
-                className={`whitespace-nowrap shrink-0 px-3 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${
+                className={`whitespace-nowrap shrink-0 px-3.5 xl:px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
                   pathname === '/about'
-                    ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-stone-950 shadow-sm shadow-amber-400/30'
-                    : 'text-stone-200 hover:text-stone-950 bg-transparent hover:bg-gradient-to-r hover:from-amber-300 hover:to-amber-400 border border-transparent hover:border-amber-300 shadow-xs hover:shadow-amber-400/30'
+                    ? 'bg-amber-300 text-stone-950 shadow-sm'
+                    : 'text-stone-200 hover:text-white hover:bg-white/10'
                 }`}
               >
                 About Us
@@ -339,10 +339,10 @@ export default function Header() {
                 </AnimatePresence>
               </div>
 
-              {/* Shopping Bag Button (Royal Gold Metallic Capsule) */}
+              {/* Shopping Bag Button */}
               <button
                 onClick={openCart}
-                className="relative flex items-center justify-center gap-1 sm:gap-2 min-w-[36px] px-2 py-1.5 sm:min-w-[40px] sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold transition-all shadow-md hover:shadow-amber-500/40 hover:scale-105 active:scale-95 flex-shrink-0"
+                className="relative flex items-center justify-center gap-1.5 min-w-[36px] px-2.5 py-1.5 sm:min-w-[40px] sm:px-4 sm:py-2 rounded-full bg-amber-300 hover:bg-amber-200 text-stone-950 font-semibold transition-all shadow-sm active:scale-95 flex-shrink-0"
                 aria-label="Shopping Bag"
               >
                 <ShoppingBag className="w-4 h-4 flex-shrink-0" />
