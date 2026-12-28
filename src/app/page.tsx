@@ -2,15 +2,17 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import HeroSection from '@/components/home/HeroSection'
+import AudienceHookBar, { type StoryItem, type PublicOffer } from '@/components/home/AudienceHookBar'
 import CategoryGrid from '@/components/home/CategoryGrid'
 import BestsellerCarousel from '@/components/home/BestsellerCarousel'
 import TrustBlock from '@/components/home/TrustBlock'
 import SareeHeritageSeo from '@/components/home/SareeHeritageSeo'
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { unstable_noStore as noStore } from 'next/cache'
 import { sanitizeBannerImage } from '@/lib/sanitizeImages'
 import { fetchSanitizedActiveSarees, expandProductVariants } from '@/lib/catalog'
 import { getSareeCollectionSlug } from '@/lib/constants'
+import { formatPrice } from '@/lib/utils'
 import FadeIn from '@/components/ui/FadeIn'
 import type { Metadata } from 'next'
 
@@ -32,19 +34,40 @@ export default async function HomePage() {
   noStore()
   let sanitizedProducts: any[] = []
   let banners: any[] = []
+  let featuredOffer: PublicOffer | null = null
 
   try {
+    const now = new Date()
     const results = await Promise.all([
       fetchSanitizedActiveSarees(),
       prisma.banner.findMany({
         where: { isActive: true, type: { in: ['hero', 'saree', 'clothes'] } },
         orderBy: [{ order: 'asc' }, { updatedAt: 'desc' }],
       }),
+      prisma.coupon.findMany({
+        where: {
+          isActive: true,
+          OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        },
+        orderBy: [{ value: 'desc' }, { createdAt: 'desc' }],
+        take: 5,
+      }),
     ])
     sanitizedProducts = results[0]
     banners = results[1]
+    const validCoupon = results[2].find((c) => c.maxUses === null || c.usedCount < c.maxUses)
+    if (validCoupon) {
+      featuredOffer = {
+        code: validCoupon.code,
+        type: validCoupon.type,
+        value: validCoupon.value,
+        minOrder: validCoupon.minOrder,
+      }
+    }
   } catch (dbErr) {
     console.error('HomePage: Database query fallback triggered:', dbErr)
+  } finally {
+    await releaseIdlePrisma()
   }
 
   const collectionGroups = [
@@ -110,6 +133,80 @@ export default async function HomePage() {
     }
   })
 
+  const findPreviewFor = (matcher: (p: any) => boolean) => {
+    const matches = sanitizedProducts.filter(matcher)
+    if (matches.length === 0) return null
+    const minPrice = Math.min(...matches.map((p) => Number(p.price) || 0).filter((n) => n > 0))
+    return {
+      image: matches[0]?.images?.[0] || '/saree-banner.jpg',
+      startingPrice: Number.isFinite(minPrice) && minPrice > 0 ? formatPrice(minPrice) : undefined,
+      count: matches.length,
+    }
+  }
+
+  const kanchipuramPreview = findPreviewFor((p) => getSareeCollectionSlug(p) === 'kanchipuram')
+  const banarasiPreview = findPreviewFor((p) => getSareeCollectionSlug(p) === 'banarasi')
+  const kuberaPreview = findPreviewFor((p) => getSareeCollectionSlug(p) === 'kubera-pattu')
+  const linenPreview = findPreviewFor((p) => getSareeCollectionSlug(p) === 'linen-cotton')
+  const festivePreview = kuberaPreview || banarasiPreview
+  const bestsellerProd = sanitizedProducts.find((p) => p.isBestseller) || sanitizedProducts[0]
+  const budgetProd = sanitizedProducts.find((p) => Number(p.price) <= 1500) || sanitizedProducts[sanitizedProducts.length - 1]
+  const fallbackHeroImg = sanitizedProducts[0]?.images?.[0] || '/saree-banner.jpg'
+
+  const stories: StoryItem[] = sanitizedProducts.length > 0 ? [
+    {
+      label: 'All Sarees',
+      sublabel: `${sanitizedProducts.length} styles`,
+      href: '/sarees',
+      image: fallbackHeroImg,
+      badge: 'New',
+    },
+    ...(bestsellerProd ? [{
+      label: 'Bestsellers',
+      sublabel: 'Top rated',
+      href: '/sarees?filter=bestsellers',
+      image: bestsellerProd.images?.[0] || fallbackHeroImg,
+      badge: 'Hot',
+    }] : []),
+    ...(kanchipuramPreview ? [{
+      label: 'Kanchipuram',
+      sublabel: kanchipuramPreview.startingPrice ? `From ${kanchipuramPreview.startingPrice}` : 'Royal Silk',
+      href: '/sarees?collection=kanchipuram',
+      image: kanchipuramPreview.image,
+    }] : []),
+    ...(kuberaPreview ? [{
+      label: 'Kubera Pattu',
+      sublabel: kuberaPreview.startingPrice ? `From ${kuberaPreview.startingPrice}` : 'Festive Pattu',
+      href: '/sarees?collection=kubera-pattu',
+      image: kuberaPreview.image,
+    }] : []),
+    ...(banarasiPreview ? [{
+      label: 'Banarasi',
+      sublabel: banarasiPreview.startingPrice ? `From ${banarasiPreview.startingPrice}` : 'Zari Brocade',
+      href: '/sarees?collection=banarasi',
+      image: banarasiPreview.image,
+    }] : []),
+    ...(linenPreview ? [{
+      label: 'Linen Cotton',
+      sublabel: linenPreview.startingPrice ? `From ${linenPreview.startingPrice}` : 'Daily Grace',
+      href: '/sarees?collection=linen-cotton',
+      image: linenPreview.image,
+    }] : []),
+    ...(budgetProd ? [{
+      label: 'Under ₹1,500',
+      sublabel: 'Value Picks',
+      href: '/sarees?maxPrice=1500',
+      image: budgetProd.images?.[0] || fallbackHeroImg,
+      badge: 'Deal',
+    }] : []),
+  ] : []
+
+  const categoryPreviews = {
+    kanchipuram: kanchipuramPreview,
+    festive: festivePreview,
+    linen: linenPreview,
+  }
+
   return (
     <>
       <Header />
@@ -119,8 +216,10 @@ export default async function HomePage() {
         </h1>
         <HeroSection banners={sanitizedBanners} />
 
-        <FadeIn delay={0.1}>
-          <CategoryGrid />
+        <AudienceHookBar stories={stories} featuredOffer={featuredOffer} />
+
+        <FadeIn delay={0.05}>
+          <CategoryGrid previews={categoryPreviews} />
         </FadeIn>
 
         <div className="content-visibility-auto">

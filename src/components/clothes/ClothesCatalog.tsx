@@ -34,6 +34,10 @@ export default function ClothesCatalog({
   const [bestsellersOnly, setBestsellersOnly] = useState<boolean>(
     searchParams?.get('filter') === 'bestsellers'
   )
+  const [maxPrice, setMaxPrice] = useState<number | null>(() => {
+    const raw = Number(searchParams?.get('maxPrice'))
+    return Number.isFinite(raw) && raw > 0 ? raw : null
+  })
 
   useEffect(() => {
     const col = normalizeSareeCollection(
@@ -41,6 +45,8 @@ export default function ClothesCatalog({
     )
     setActiveCollection(col)
     setBestsellersOnly(searchParams?.get('filter') === 'bestsellers')
+    const rawMax = Number(searchParams?.get('maxPrice'))
+    setMaxPrice(Number.isFinite(rawMax) && rawMax > 0 ? rawMax : null)
   }, [searchParams])
 
   const filters = [
@@ -48,11 +54,12 @@ export default function ClothesCatalog({
     ...SAREE_COLLECTIONS.map((c) => ({ label: c.name, value: c.slug })),
   ]
 
-  const handleSelectCollection = (val: string) => {
+  const handleSelectCollection = (val: string, priceCap: number | null = null, onlyBest = false) => {
     const normalized = normalizeSareeCollection(val)
     const updateFilterState = () => {
       setActiveCollection(normalized)
-      setBestsellersOnly(false)
+      setBestsellersOnly(onlyBest)
+      setMaxPrice(priceCap)
     }
 
     if (
@@ -71,7 +78,10 @@ export default function ClothesCatalog({
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search)
       params.delete('subcategory')
-      params.delete('filter')
+      if (onlyBest) params.set('filter', 'bestsellers')
+      else params.delete('filter')
+      if (priceCap) params.set('maxPrice', String(priceCap))
+      else params.delete('maxPrice')
       if (normalized) {
         params.set('collection', normalized)
       } else {
@@ -91,6 +101,10 @@ export default function ClothesCatalog({
     if (bestsellersOnly) {
       const bs = list.filter((p) => p.isBestseller)
       if (bs.length > 0) list = bs
+    }
+
+    if (maxPrice) {
+      list = list.filter((p) => Number(p.price) <= maxPrice)
     }
 
     if (activeCollection) {
@@ -173,7 +187,7 @@ export default function ClothesCatalog({
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex gap-2 overflow-x-auto py-2.5 sm:py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
             {filters.map((f) => {
-              const isSelected = activeCollection === f.value
+              const isSelected = activeCollection === f.value && !bestsellersOnly && !maxPrice
               return (
                 <button
                   key={f.value || 'all'}
@@ -189,6 +203,28 @@ export default function ClothesCatalog({
                 </button>
               )
             })}
+            <button
+              type="button"
+              onClick={() => handleSelectCollection(activeCollection, null, !bestsellersOnly)}
+              className={`flex-shrink-0 min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                bestsellersOnly
+                  ? 'saree-gradient text-white shadow-md shadow-fuchsia-900/25 scale-[1.02]'
+                  : 'bg-amber-50/90 border border-amber-300/70 text-amber-950 hover:bg-amber-100'
+              }`}
+            >
+              <span>★ Bestsellers</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectCollection(activeCollection, maxPrice === 1500 ? null : 1500, bestsellersOnly)}
+              className={`flex-shrink-0 min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                maxPrice === 1500
+                  ? 'saree-gradient text-white shadow-md shadow-fuchsia-900/25 scale-[1.02]'
+                  : 'bg-emerald-50/90 border border-emerald-200/80 text-emerald-900 hover:bg-emerald-100'
+              }`}
+            >
+              <span>Under ₹1,500</span>
+            </button>
           </div>
         </div>
       </div>

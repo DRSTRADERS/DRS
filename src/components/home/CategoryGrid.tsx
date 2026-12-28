@@ -1,7 +1,22 @@
 import Link from 'next/link'
 import { ArrowRight, Sparkles, Crown, Gem } from 'lucide-react'
+import { getImageUrl } from '@/lib/utils'
 
-export default function CategoryGrid() {
+interface PreviewInfo {
+  image: string
+  startingPrice?: string
+  count: number
+}
+
+interface Props {
+  previews?: {
+    kanchipuram?: PreviewInfo | null
+    festive?: PreviewInfo | null
+    linen?: PreviewInfo | null
+  }
+}
+
+export default function CategoryGrid({ previews }: Props) {
   const collections = [
     {
       index: '01',
@@ -15,7 +30,8 @@ export default function CategoryGrid() {
       href: '/sarees?collection=kanchipuram',
       cta: 'Explore Kanchipuram',
       icon: Crown,
-      bg: 'from-[#180822] via-[#260b35] to-[#120519]',
+      preview: previews?.kanchipuram,
+      bg: 'from-[#22062e] via-[#3d0a4c] to-[#170421]',
     },
     {
       index: '02',
@@ -29,7 +45,8 @@ export default function CategoryGrid() {
       href: '/sarees?collection=kubera-pattu',
       cta: 'Shop Festive Weaves',
       icon: Gem,
-      bg: 'from-[#220917] via-[#340d23] to-[#15050e]',
+      preview: previews?.festive,
+      bg: 'from-[#2f081e] via-[#510e33] to-[#1a0511]',
     },
     {
       index: '03',
@@ -43,12 +60,13 @@ export default function CategoryGrid() {
       href: '/sarees?collection=linen-cotton',
       cta: 'Browse Cotton & Linen',
       icon: Sparkles,
-      bg: 'from-[#140d26] via-[#1f133b] to-[#0e081a]',
+      preview: previews?.linen,
+      bg: 'from-[#1a0e33] via-[#2e165b] to-[#110824]',
     },
   ]
 
   return (
-    <section className="py-10 sm:py-16 bg-white/60 backdrop-blur-sm border-b border-stone-200/70">
+    <section className="py-10 sm:py-16 bg-gradient-to-b from-white/75 to-[#FAF8F5] border-b border-stone-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
@@ -61,7 +79,7 @@ export default function CategoryGrid() {
           </div>
           <Link
             href="/sarees"
-            className="group self-start sm:self-auto inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-stone-800 hover:text-purple-900 transition-colors"
+            className="group self-start sm:self-auto inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-purple-900 hover:text-amber-700 transition-colors"
           >
             <span>View Full Catalog</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
@@ -74,39 +92,64 @@ export default function CategoryGrid() {
             return (
               <div
                 key={c.title}
-                className={`group scroll-reveal-item relative rounded-2xl overflow-hidden p-6 sm:p-7 bg-gradient-to-br ${c.bg} text-white shadow-lg shadow-stone-950/10 flex flex-col justify-between min-h-[250px] sm:min-h-[270px] border border-white/10 hover:border-amber-300/40 transition-all duration-300 hover:-translate-y-1 ${
+                className={`group scroll-reveal-item relative rounded-3xl overflow-hidden p-5 sm:p-6 bg-gradient-to-br ${c.bg} text-white shadow-xl shadow-purple-950/15 flex flex-col justify-between min-h-[260px] sm:min-h-[285px] border border-amber-300/20 hover:border-amber-300/60 transition-all duration-300 hover:-translate-y-1 ${
                   idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
                 }`}
               >
                 <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-3 mb-5">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-200/90">
-                      <Icon className="w-3.5 h-3.5 text-amber-300" />
-                      <span>{c.badge}</span>
-                    </span>
-                    <span className="font-serif text-xs text-white/35 tracking-widest">{c.index}</span>
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-200 mb-3">
+                        <Icon className="w-3.5 h-3.5 text-amber-300" />
+                        <span>{c.badge}</span>
+                      </span>
+                      <h3 className="font-serif text-xl sm:text-2xl font-bold leading-snug text-white">{c.title}</h3>
+                    </div>
+                    {c.preview?.image ? (
+                      <Link
+                        href={c.href}
+                        className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-2xl overflow-hidden border border-amber-300/40 bg-white/10 flex-shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-300"
+                      >
+                        <img
+                          src={getImageUrl(c.preview.image)}
+                          alt={c.title}
+                          className="w-full h-full object-cover object-top"
+                          onError={(e) => {
+                            const img = e.currentTarget as HTMLImageElement
+                            img.onerror = null
+                            img.src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=400&q=80'
+                          }}
+                        />
+                        {c.preview.startingPrice && (
+                          <span className="absolute inset-x-0 bottom-0 bg-stone-950/80 text-amber-200 text-[9px] font-bold text-center py-0.5">
+                            {c.preview.startingPrice}+
+                          </span>
+                        )}
+                      </Link>
+                    ) : (
+                      <span className="font-serif text-xs text-white/35 tracking-widest">{c.index}</span>
+                    )}
                   </div>
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold leading-snug text-white">{c.title}</h3>
-                  <p className="text-stone-300/90 text-xs sm:text-sm mt-2.5 leading-relaxed">{c.desc}</p>
+                  <p className="text-stone-200/90 text-xs sm:text-sm leading-relaxed">{c.desc}</p>
                   <div className="flex flex-wrap gap-1.5 mt-4">
                     {c.tags.map((tag) => (
                       <Link
                         key={tag.label}
                         href={tag.href}
-                        className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/[0.07] hover:bg-amber-300 hover:text-stone-950 text-stone-200 border border-white/15 transition-colors"
+                        className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/[0.1] hover:bg-amber-300 hover:text-stone-950 text-stone-100 border border-white/15 transition-colors"
                       >
                         {tag.label}
                       </Link>
                     ))}
                   </div>
                 </div>
-                <div className="relative z-10 mt-6 pt-4 border-t border-white/10">
+                <div className="relative z-10 mt-5 pt-4 border-t border-white/15">
                   <Link
                     href={c.href}
                     className="group/cta inline-flex items-center justify-between w-full text-xs sm:text-sm font-semibold text-amber-200 hover:text-white transition-colors"
                   >
                     <span>{c.cta}</span>
-                    <span className="w-8 h-8 rounded-full bg-white/10 group-hover/cta:bg-amber-400 group-hover/cta:text-stone-950 flex items-center justify-center transition-all duration-300">
+                    <span className="w-8 h-8 rounded-full bg-amber-300 text-stone-950 group-hover/cta:bg-white flex items-center justify-center transition-all duration-300 shadow-sm">
                       <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5" />
                     </span>
                   </Link>

@@ -202,9 +202,9 @@ export default function ProductCard({ product }: ProductCardProps) {
                 {formatPrice(product.mrp)}
               </span>
             )}
-            {discount > 0 && (
+            {discount > 0 && product.mrp && (
               <span className="text-[10px] sm:text-[11px] font-semibold text-emerald-700 leading-tight">
-                {discount}% off
+                {discount}% off · Save {formatPrice(product.mrp - product.price)}
               </span>
             )}
           </div>
@@ -251,7 +251,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           {Array.isArray(variants) && variants.length > 0 ? (
             <Link
               href={`/products/${product.slug}`}
-              className="w-full flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-300 border border-stone-900/85 text-stone-900 hover:bg-stone-950 hover:text-white group/btn"
+              className="w-full flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-300 border border-purple-900/35 text-purple-950 hover:bg-[#581c87] hover:border-[#581c87] hover:text-white group/btn"
             >
               <span>Select Option</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
@@ -264,8 +264,8 @@ export default function ProductCard({ product }: ProductCardProps) {
                 product.stock === 0
                   ? 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'
                   : addedToCart
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-stone-950 text-white hover:bg-[#4c1d95]'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'bg-gradient-to-r from-[#4c1d95] via-[#86198f] to-[#9d174d] hover:from-[#581c87] hover:to-[#b45309] text-white shadow-sm hover:shadow-md'
               }`}
             >
               {product.stock === 0 ? (
