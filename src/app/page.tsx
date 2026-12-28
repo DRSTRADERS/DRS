@@ -3,10 +3,8 @@ import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import HeroSection from '@/components/home/HeroSection'
 import AudienceHookBar, { type StoryItem, type PublicOffer } from '@/components/home/AudienceHookBar'
-import SilkRailShowcase from '@/components/home/SilkRailShowcase'
-import MoodsArchGallery from '@/components/home/MoodsArchGallery'
+import CategoryGrid from '@/components/home/CategoryGrid'
 import TryTheLookSection from '@/components/home/TryTheLookSection'
-import PickASilkDeck from '@/components/home/PickASilkDeck'
 import BestsellerCarousel from '@/components/home/BestsellerCarousel'
 import TrustBlock from '@/components/home/TrustBlock'
 import SareeHeritageSeo from '@/components/home/SareeHeritageSeo'
@@ -218,27 +216,11 @@ export default async function HomePage() {
     }] : []),
   ] : []
 
-  const allExpandedCards = expandProductVariants(sanitizedProducts)
-  const usedThumbSet = new Set(
-    [kanchipuramPreview?.image, kuberaPreview?.image, banarasiPreview?.image, linenPreview?.image].filter(Boolean)
-  )
-  const distinctElampillaiCard =
-    allExpandedCards.find((c) => c?.images?.[0] && !usedThumbSet.has(c.images[0])) ||
-    sanitizedProducts.find((p) => p?.images?.[0] && !usedThumbSet.has(p.images[0]))
-  const elampillaiPreview = distinctElampillaiCard
-    ? {
-        image: distinctElampillaiCard.images[0],
-        startingPrice: formatPrice(distinctElampillaiCard.price),
-        count: 1,
-      }
-    : kanchipuramPreview || kuberaPreview
-
-  const silkDeckPreviews = {
+  const categoryPreviews = {
     kanchipuram: kanchipuramPreview,
     kubera: kuberaPreview,
     banarasi: banarasiPreview,
     linen: linenPreview,
-    elampillai: elampillaiPreview,
   }
 
   return (
@@ -252,13 +234,9 @@ export default async function HomePage() {
 
         <AudienceHookBar stories={stories} featuredOffer={featuredOffer} />
 
-        <SilkRailShowcase products={allExpandedCards as any} />
-
-        <MoodsArchGallery products={allExpandedCards as any} />
-
-        <TryTheLookSection products={sanitizedProducts as any} />
-
-        <PickASilkDeck previews={silkDeckPreviews} />
+        <FadeIn delay={0.05}>
+          <CategoryGrid previews={categoryPreviews} />
+        </FadeIn>
 
         <div className="content-visibility-auto">
           {collectionSections.map((sec, idx) => (
@@ -293,7 +271,13 @@ export default async function HomePage() {
         </div>
 
         <div className="content-visibility-auto">
-          <FadeIn delay={0.2} direction="none">
+          <FadeIn delay={0.1} direction="none">
+            <TryTheLookSection products={sanitizedProducts as any} />
+          </FadeIn>
+        </div>
+
+        <div className="content-visibility-auto">
+          <FadeIn delay={0.15} direction="none">
             <TrustBlock />
           </FadeIn>
         </div>

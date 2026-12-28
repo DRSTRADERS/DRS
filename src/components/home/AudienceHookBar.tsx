@@ -106,43 +106,36 @@ export default function AudienceHookBar({ stories, featuredOffer }: Props) {
         </div>
       </div>
 
-      {/* 2. Quick-Grab Visual Saree Story Circles */}
+      {/* 2. Clean E-Commerce Quick-Shop Filter Pills */}
       {stories.length > 0 && (
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
           <div className="overflow-x-auto no-scrollbar" style={{ scrollbarWidth: 'none' }}>
-            <div className="flex items-start gap-3.5 sm:gap-5 w-max mx-auto px-1">
+            <div className="flex items-center gap-2 w-max mx-auto px-1">
               {stories.map((story) => (
                 <Link
                   key={story.label}
                   href={story.href}
-                  className="group flex flex-col items-center w-[76px] sm:w-[92px] flex-shrink-0 text-center"
+                  className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#FAF8F5] hover:bg-[#3D0814] border border-stone-200 hover:border-[#3D0814] text-stone-800 hover:text-white transition-all duration-200 flex-shrink-0"
                 >
-                  <div className="relative p-[2.5px] rounded-full bg-gradient-to-tr from-[#701a75] via-[#db2777] to-[#f59e0b] shadow-sm group-hover:scale-105 group-hover:shadow-md transition-all duration-300">
-                    <div className="w-[62px] h-[62px] sm:w-[74px] sm:h-[74px] rounded-full overflow-hidden bg-[#F6F4F0] ring-2 ring-white">
-                      <img
-                        src={getImageUrl(story.image)}
-                        alt={story.label}
-                        className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500"
-                        loading="eager"
-                        onError={(e) => {
-                          const img = e.currentTarget as HTMLImageElement
-                          img.onerror = null
-                          img.src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=400&q=80'
-                        }}
-                      />
-                    </div>
-                    {story.badge && (
-                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-stone-950 text-amber-200 text-[8.5px] font-bold uppercase tracking-wider whitespace-nowrap border border-amber-300/40 shadow-xs">
-                        {story.badge}
-                      </span>
-                    )}
+                  <div className="w-6 h-6 rounded-full overflow-hidden bg-white border border-stone-200 flex-shrink-0">
+                    <img
+                      src={getImageUrl(story.image)}
+                      alt=""
+                      className="w-full h-full object-cover object-top"
+                      loading="eager"
+                      onError={(e) => {
+                        const img = e.currentTarget as HTMLImageElement
+                        img.onerror = null
+                        img.src = 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=400&q=80'
+                      }}
+                    />
                   </div>
-                  <span className="mt-2 text-[11px] sm:text-xs font-semibold text-stone-900 group-hover:text-purple-900 leading-tight line-clamp-1">
-                    {story.label}
-                  </span>
-                  <span className="text-[9.5px] sm:text-[10px] text-stone-500 leading-tight line-clamp-1 mt-0.5">
-                    {story.sublabel}
-                  </span>
+                  <span className="text-xs font-semibold whitespace-nowrap">{story.label}</span>
+                  {story.badge && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-amber-300 text-stone-950 text-[9px] font-bold uppercase tracking-wider">
+                      {story.badge}
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>

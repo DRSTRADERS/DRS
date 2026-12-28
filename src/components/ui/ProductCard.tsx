@@ -123,15 +123,15 @@ export default function ProductCard({ product }: ProductCardProps) {
         />
       </div>
 
-      {/* Product Image Frame (Balanced 3:4 Editorial Proportion) */}
-      <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-[#F6F4F0] flex-shrink-0 border-b border-stone-100">
-        <div className={`relative w-full ${isClothes ? 'aspect-[3/4]' : 'aspect-square'} flex items-center justify-center p-2 sm:p-3`}>
+      {/* Product Image Frame (Clean E-Commerce Full-Bleed Portrait) */}
+      <Link href={`/products/${product.slug}`} className="block relative overflow-hidden bg-[#F5F2EC] flex-shrink-0 border-b border-stone-100">
+        <div className={`relative w-full ${isClothes ? 'aspect-[3/4]' : 'aspect-square'} flex items-center justify-center`}>
           <img
             src={getImageUrl(images[0] || '')}
             alt={product.title}
             decoding="async"
             style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
-            className="w-full h-full object-contain object-center group-hover:scale-[1.04] transition-transform duration-700"
+            className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-700"
             loading="eager"
             onError={(e) => {
               const img = e.currentTarget as HTMLImageElement
@@ -251,7 +251,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           {Array.isArray(variants) && variants.length > 0 ? (
             <Link
               href={`/products/${product.slug}`}
-              className="w-full flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-300 border border-purple-900/35 text-purple-950 hover:bg-[#581c87] hover:border-[#581c87] hover:text-white group/btn"
+              className="w-full flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl text-xs sm:text-[13px] font-semibold transition-all duration-300 border border-[#3D0814]/30 text-[#3D0814] hover:bg-[#3D0814] hover:border-[#3D0814] hover:text-white group/btn"
             >
               <span>Select Option</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
@@ -265,7 +265,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                   ? 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'
                   : addedToCart
                   ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-gradient-to-r from-[#4c1d95] via-[#86198f] to-[#9d174d] hover:from-[#581c87] hover:to-[#b45309] text-white shadow-sm hover:shadow-md'
+                  : 'bg-[#3D0814] hover:bg-[#5A0E22] text-white shadow-xs'
               }`}
             >
               {product.stock === 0 ? (

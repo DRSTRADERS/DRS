@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { flushSync } from 'react-dom'
+import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import ProductGrid from '@/components/product/ProductGrid'
 import {
@@ -9,7 +10,7 @@ import {
   normalizeSareeCollection,
   matchesSareeCollection,
 } from '@/lib/constants'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, ArrowUpDown, RotateCcw, ChevronRight } from 'lucide-react'
 
 interface ClothesCatalogProps {
   initialProducts: any[]
@@ -38,6 +39,8 @@ export default function ClothesCatalog({
     const raw = Number(searchParams?.get('maxPrice'))
     return Number.isFinite(raw) && raw > 0 ? raw : null
   })
+  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'discount' | 'newest'>('featured')
+  const [inStockOnly, setInStockOnly] = useState(false)
 
   useEffect(() => {
     const col = normalizeSareeCollection(
@@ -107,6 +110,10 @@ export default function ClothesCatalog({
       list = list.filter((p) => Number(p.price) <= maxPrice)
     }
 
+    if (inStockOnly) {
+      list = list.filter((p) => Number(p.stock ?? 0) > 0)
+    }
+
     if (activeCollection) {
       list = list.filter((p) => matchesSareeCollection(p, activeCollection))
     }
@@ -125,8 +132,35 @@ export default function ClothesCatalog({
       })
     }
 
+    if (sortBy === 'price-asc') {
+      return [...list].sort((a, b) => Number(a.price) - Number(b.price))
+    }
+    if (sortBy === 'price-desc') {
+      return [...list].sort((a, b) => Number(b.price) - Number(a.price))
+    }
+    if (sortBy === 'discount') {
+      const pct = (p: any) => (p.mrp && p.mrp > p.price ? ((p.mrp - p.price) / p.mrp) * 100 : 0)
+      return [...list].sort((a, b) => pct(b) - pct(a))
+    }
+    if (sortBy === 'newest') {
+      return [...list].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+    }
+
     return list
-  }, [initialProducts, activeCollection, searchQuery, bestsellersOnly])
+  }, [initialProducts, activeCollection, searchQuery, bestsellersOnly, maxPrice, inStockOnly, sortBy])
+
+  const hasActiveFilter = Boolean(activeCollection || bestsellersOnly || maxPrice || inStockOnly || searchQuery)
+
+  const handleResetFilters = () => {
+    setActiveCollection('')
+    setBestsellersOnly(false)
+    setMaxPrice(null)
+    setInStockOnly(false)
+    setSortBy('featured')
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', pathname)
+    }
+  }
 
   const activeLabel = filters.find((f) => f.value === activeCollection && f.value !== '')?.label
 
@@ -182,58 +216,120 @@ export default function ClothesCatalog({
         </div>
       )}
 
-      {/* Filter Navigation Bar */}
-      <div className="sticky top-[110px] sm:top-[126px] lg:top-[82px] z-30 bg-white/85 backdrop-blur-xl border-b border-amber-200/50 shadow-xs">
+      {/* Filter & E-Commerce Sort Toolbar */}
+      <div className="sticky top-[108px] sm:top-[124px] lg:top-[80px] z-30 bg-white/95 backdrop-blur-xl border-b border-stone-200 shadow-2xs">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex gap-2 overflow-x-auto py-2.5 sm:py-3 no-scrollbar" style={{ scrollbarWidth: 'none' }}>
-            {filters.map((f) => {
-              const isSelected = activeCollection === f.value && !bestsellersOnly && !maxPrice
-              return (
-                <button
-                  key={f.value || 'all'}
-                  type="button"
-                  onClick={() => handleSelectCollection(f.value)}
-                  className={`flex-shrink-0 min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                    isSelected
-                      ? 'saree-gradient text-white shadow-md shadow-fuchsia-900/25 scale-[1.02]'
-                      : 'bg-white/80 border border-amber-200/70 text-stone-700 hover:border-fuchsia-300 hover:text-purple-900'
-                  }`}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 py-2.5 sm:py-3">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar" style={{ scrollbarWidth: 'none' }}>
+              {filters.map((f) => {
+                const isSelected = activeCollection === f.value && !bestsellersOnly && !maxPrice
+                return (
+                  <button
+                    key={f.value || 'all'}
+                    type="button"
+                    onClick={() => handleSelectCollection(f.value)}
+                    className={`flex-shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#3D0814] text-white shadow-xs'
+                        : 'bg-stone-100 hover:bg-stone-200/80 text-stone-700'
+                    }`}
+                  >
+                    <span>{f.label}</span>
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                onClick={() => handleSelectCollection(activeCollection, maxPrice, !bestsellersOnly)}
+                className={`flex-shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition-all cursor-pointer ${
+                  bestsellersOnly
+                    ? 'bg-[#3D0814] text-white shadow-xs'
+                    : 'bg-amber-50 border border-amber-200 text-amber-950 hover:bg-amber-100'
+                }`}
+              >
+                <span>★ Bestsellers</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectCollection(activeCollection, maxPrice === 1500 ? null : 1500, bestsellersOnly)}
+                className={`flex-shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition-all cursor-pointer ${
+                  maxPrice === 1500
+                    ? 'bg-[#3D0814] text-white shadow-xs'
+                    : 'bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100'
+                }`}
+              >
+                <span>Under ₹1,500</span>
+              </button>
+            </div>
+
+            {/* Right Controls: In-Stock, Sort */}
+            <div className="flex items-center justify-between md:justify-end gap-2 flex-shrink-0 pt-1 md:pt-0 border-t md:border-t-0 border-stone-100">
+              <button
+                type="button"
+                onClick={() => setInStockOnly((v) => !v)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                  inStockOnly
+                    ? 'bg-emerald-700 text-white border-emerald-700'
+                    : 'bg-white text-stone-700 border-stone-200 hover:border-stone-300'
+                }`}
+              >
+                In Stock
+              </button>
+
+              <div className="relative flex items-center">
+                <ArrowUpDown className="w-3.5 h-3.5 text-stone-500 absolute left-2.5 pointer-events-none" />
+                <select
+                  aria-label="Sort sarees"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="pl-7 pr-6 py-1.5 rounded-full bg-white border border-stone-200 text-xs font-semibold text-stone-800 focus:outline-none focus:border-[#3D0814]"
                 >
-                  <span>{f.label}</span>
-                </button>
-              )
-            })}
-            <button
-              type="button"
-              onClick={() => handleSelectCollection(activeCollection, null, !bestsellersOnly)}
-              className={`flex-shrink-0 min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                bestsellersOnly
-                  ? 'saree-gradient text-white shadow-md shadow-fuchsia-900/25 scale-[1.02]'
-                  : 'bg-amber-50/90 border border-amber-300/70 text-amber-950 hover:bg-amber-100'
-              }`}
-            >
-              <span>★ Bestsellers</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectCollection(activeCollection, maxPrice === 1500 ? null : 1500, bestsellersOnly)}
-              className={`flex-shrink-0 min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                maxPrice === 1500
-                  ? 'saree-gradient text-white shadow-md shadow-fuchsia-900/25 scale-[1.02]'
-                  : 'bg-emerald-50/90 border border-emerald-200/80 text-emerald-900 hover:bg-emerald-100'
-              }`}
-            >
-              <span>Under ₹1,500</span>
-            </button>
+                  <option value="featured">Sort: Featured</option>
+                  <option value="newest">Newest First</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="discount">Biggest Savings</option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Product Grid Area */}
       <div
-        className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-5 pb-24 sm:py-8"
+        className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-24 sm:py-7"
         style={{ viewTransitionName: 'saree-catalog-grid' }}
       >
+        {/* Breadcrumb & Active Filter Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-5 text-xs text-stone-500">
+          <div className="flex items-center gap-1.5">
+            <Link href="/" className="hover:text-[#3D0814] font-medium">Home</Link>
+            <ChevronRight className="w-3.5 h-3.5" />
+            <span className="text-stone-900 font-semibold">{activeLabel || 'All Sarees'}</span>
+            {searchQuery && (
+              <span className="ml-1 px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 font-medium">
+                &ldquo;{searchQuery}&rdquo;
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="font-medium text-stone-600">
+              Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'saree' : 'sarees'}
+            </span>
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex items-center gap-1 text-[#3D0814] font-semibold hover:underline"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+        </div>
+
         <ProductGrid
           products={filteredProducts as any}
           theme="saree"
