@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 import { ArrowRight, Sparkles, Crown, Gem } from 'lucide-react'
 import { getImageUrl } from '@/lib/utils'
