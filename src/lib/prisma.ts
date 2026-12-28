@@ -75,20 +75,25 @@ function createExtendedPrisma() {
     query: {
       $allModels: {
         async $allOperations({ args, query }) {
-          for (let attempt = 1; attempt <= 3; attempt++) {
+          for (let attempt = 1; attempt <= 5; attempt++) {
             if (disconnectingPromise) {
               await disconnectingPromise
             }
             inFlightQueries++
+            let shouldRetry = false
             try {
               return await query(args)
             } catch (err) {
-              if (!isTransientDbConnectionError(err) || attempt === 3) {
+              if (!isTransientDbConnectionError(err) || attempt === 5) {
                 throw err
               }
-              await new Promise((r) => setTimeout(r, 150 * attempt + Math.floor(Math.random() * 100)))
+              shouldRetry = true
             } finally {
               inFlightQueries = Math.max(0, inFlightQueries - 1)
+            }
+            if (shouldRetry) {
+              const backoffMs = Math.min(1000, 150 * attempt + Math.floor(Math.random() * 120))
+              await new Promise((r) => setTimeout(r, backoffMs))
             }
           }
         },

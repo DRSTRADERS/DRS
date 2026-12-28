@@ -33,6 +33,9 @@ export const metadata: Metadata = {
   },
 }
 
+let lastKnownBanners: any[] = []
+let lastKnownOffer: PublicOffer | null = null
+
 export default async function HomePage() {
   noStore()
   let sanitizedProducts: any[] = []
@@ -41,31 +44,42 @@ export default async function HomePage() {
 
   try {
     const now = new Date()
-    const results = await Promise.all([
-      fetchSanitizedActiveSarees(),
-      prisma.banner.findMany({
+    sanitizedProducts = await fetchSanitizedActiveSarees({ releaseAfter: false })
+
+    try {
+      const dbBanners = await prisma.banner.findMany({
         where: { isActive: true, type: { in: ['hero', 'saree', 'clothes'] } },
         orderBy: [{ order: 'asc' }, { updatedAt: 'desc' }],
-      }),
-      prisma.coupon.findMany({
+      })
+      banners = dbBanners
+      if (dbBanners.length > 0) lastKnownBanners = dbBanners
+    } catch (bannerErr) {
+      console.error('HomePage banners fallback triggered:', bannerErr)
+      banners = lastKnownBanners
+    }
+
+    try {
+      const dbCoupons = await prisma.coupon.findMany({
         where: {
           isActive: true,
           OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
         },
         orderBy: [{ value: 'desc' }, { createdAt: 'desc' }],
         take: 5,
-      }),
-    ])
-    sanitizedProducts = results[0]
-    banners = results[1]
-    const validCoupon = results[2].find((c) => c.maxUses === null || c.usedCount < c.maxUses)
-    if (validCoupon) {
-      featuredOffer = {
-        code: validCoupon.code,
-        type: validCoupon.type,
-        value: validCoupon.value,
-        minOrder: validCoupon.minOrder,
+      })
+      const validCoupon = dbCoupons.find((c) => c.maxUses === null || c.usedCount < c.maxUses)
+      if (validCoupon) {
+        featuredOffer = {
+          code: validCoupon.code,
+          type: validCoupon.type,
+          value: validCoupon.value,
+          minOrder: validCoupon.minOrder,
+        }
+        lastKnownOffer = featuredOffer
       }
+    } catch (couponErr) {
+      console.error('HomePage coupons fallback triggered:', couponErr)
+      featuredOffer = lastKnownOffer
     }
   } catch (dbErr) {
     console.error('HomePage: Database query fallback triggered:', dbErr)

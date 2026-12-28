@@ -30,7 +30,10 @@ export function expandProductVariants(items: any[]) {
   return expanded
 }
 
-export async function fetchSanitizedActiveSarees() {
+let lastKnownActiveSarees: any[] = []
+
+export async function fetchSanitizedActiveSarees(options: { releaseAfter?: boolean } = {}) {
+  const { releaseAfter = true } = options
   try {
     const products = await prisma.product.findMany({
       where: {
@@ -41,7 +44,7 @@ export async function fetchSanitizedActiveSarees() {
       },
       orderBy: [{ isBestseller: 'desc' }, { createdAt: 'desc' }],
     })
-    return products.map((p) => ({
+    const mapped = products.map((p) => ({
       ...p,
       images: sanitizeProductImages(p.id, p.images, p.updatedAt),
       specs: parseJSON(p.specs, {}),
@@ -50,11 +53,17 @@ export async function fetchSanitizedActiveSarees() {
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
     }))
+    if (mapped.length > 0) {
+      lastKnownActiveSarees = mapped
+    }
+    return mapped
   } catch (err) {
     console.error('fetchSanitizedActiveSarees fallback triggered:', err)
-    return []
+    return lastKnownActiveSarees
   } finally {
-    await releaseIdlePrisma()
+    if (releaseAfter) {
+      await releaseIdlePrisma()
+    }
   }
 }
 

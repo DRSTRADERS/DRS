@@ -91,11 +91,17 @@ export const metadata: Metadata = {
   },
 }
 
+const LAYOUT_SETTINGS_TTL_MS = 5 * 60 * 1000
+let cachedLayoutSettings: { googleVerification: string; gaMeasurementId: string; expiresAt: number } | null = null
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.GOOGLE_SITE_VERIFICATION || ''
   let gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || ''
 
-  if (process.env.NEXT_PHASE !== 'phase-production-build') {
+  if (cachedLayoutSettings && cachedLayoutSettings.expiresAt > Date.now()) {
+    googleVerification = cachedLayoutSettings.googleVerification || googleVerification
+    gaMeasurementId = cachedLayoutSettings.gaMeasurementId || gaMeasurementId
+  } else if (process.env.NEXT_PHASE !== 'phase-production-build') {
     try {
       const timeoutPromise = new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error('Settings query timeout')), 1200)
@@ -111,6 +117,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       for (const s of settings) {
         if (s.key === 'google_site_verification' && s.value) googleVerification = s.value
         if ((s.key === 'ga_measurement_id' || s.key === 'google_analytics_id') && s.value) gaMeasurementId = s.value
+      }
+      cachedLayoutSettings = {
+        googleVerification,
+        gaMeasurementId,
+        expiresAt: Date.now() + LAYOUT_SETTINGS_TTL_MS,
       }
     } catch {
       // Graceful fallback to env vars during network latency or prerendering

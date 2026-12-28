@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -88,6 +88,9 @@ export async function GET(
     const buffer = Buffer.from(base64Data, 'base64')
 
     const hasVersion = Boolean(req.nextUrl.searchParams.get('v'))
+    const cacheHeader = hasVersion
+      ? 'public, max-age=31536000, s-maxage=31536000, immutable'
+      : 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
 
     return new NextResponse(buffer, {
       status: 200,
@@ -95,13 +98,15 @@ export async function GET(
         'Content-Type': safeMime,
         'Content-Length': buffer.length.toString(),
         'X-Content-Type-Options': 'nosniff',
-        'Cache-Control': hasVersion
-          ? 'public, max-age=31536000, immutable'
-          : 'public, max-age=0, must-revalidate',
+        'Cache-Control': cacheHeader,
+        'CDN-Cache-Control': cacheHeader,
+        'Vercel-CDN-Cache-Control': cacheHeader,
       },
     })
   } catch (error: any) {
     console.error('Error serving dynamic image:', error)
     return new NextResponse('Internal Server Error', { status: 500 })
+  } finally {
+    await releaseIdlePrisma()
   }
 }
