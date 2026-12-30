@@ -89,22 +89,6 @@ export default function Header() {
 
   return (
     <>
-      {/* Top Announcement Strip (Non-sticky so header height offsets stay exact) */}
-      <div className="bg-[#3D0814] text-amber-100/95 text-[11px] font-medium tracking-wide border-b border-[#5C1223]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-7 flex items-center justify-center sm:justify-between gap-4 overflow-hidden">
-          <span className="truncate">
-            Direct from Salem &amp; Elampillai Master Looms · Insured Pan-India Delivery
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-3 text-amber-200/90 flex-shrink-0">
-            <span>Free Shipping ₹999+</span>
-            <span>·</span>
-            <span>Cash on Delivery</span>
-            <span>·</span>
-            <span>7-Day Easy Exchange</span>
-          </span>
-        </div>
-      </div>
-
       {/* ─── Main Header (Clean Modern Editorial White + Deep Wine Accents) ─── */}
       <header
         className={`sticky top-0 z-50 transition-all duration-300 ${
