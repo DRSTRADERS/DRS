@@ -89,12 +89,12 @@ export default function Header() {
 
   return (
     <>
-      {/* ─── Main Header (Clean Modern Editorial White + Deep Wine Accents) ─── */}
+      {/* ─── Main Header (Royal Silk Wine & Champagne Gold Editorial Header) ─── */}
       <header
         className={`sticky top-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? 'bg-white/95 backdrop-blur-xl shadow-[0_6px_24px_rgba(24,8,18,0.08)] border-b border-stone-200'
-            : 'bg-white border-b border-stone-200/90 shadow-2xs'
+            ? 'bg-gradient-to-r from-[#240418]/95 via-[#4A0D28]/95 to-[#2B061D]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(24,4,18,0.38)] border-b border-amber-400/35'
+            : 'bg-gradient-to-r from-[#240418] via-[#4A0D28] to-[#2B061D] border-b border-amber-400/30 shadow-[0_4px_20px_rgba(24,4,18,0.22)]'
         }`}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
@@ -102,14 +102,14 @@ export default function Header() {
             
             {/* 1. LEFT: Brand Logo */}
             <Link href="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 flex-shrink">
-              <div className="w-8 h-8 xs:w-9 xs:h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden bg-stone-50 ring-1 ring-stone-200 p-0.5 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+              <div className="w-8 h-8 xs:w-9 xs:h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden bg-white ring-2 ring-amber-400/60 shadow-[0_0_12px_rgba(251,191,36,0.25)] p-0.5 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
                 <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-contain rounded-lg" />
               </div>
               <div className="flex flex-col min-w-0">
-                <div className="font-serif font-bold text-[13px] xs:text-[15px] sm:text-xl leading-none text-[#3D0814] tracking-tight group-hover:text-[#701a75] transition-colors whitespace-nowrap">
+                <div className="font-serif font-bold text-[13px] xs:text-[15px] sm:text-xl leading-none text-amber-200 tracking-tight group-hover:text-amber-100 transition-colors whitespace-nowrap">
                   DRS TRADERS
                 </div>
-                <div className="text-[7px] xs:text-[7.5px] sm:text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.26em] text-stone-500 font-semibold mt-1 font-sans block whitespace-nowrap">
+                <div className="text-[7px] xs:text-[7.5px] sm:text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.26em] text-amber-300/85 font-semibold mt-1 font-sans block whitespace-nowrap">
                   Salem · Tamil Nadu
                 </div>
               </div>
@@ -122,8 +122,8 @@ export default function Header() {
                 aria-current={pathname === '/' ? 'page' : undefined}
                 className={`whitespace-nowrap shrink-0 px-3.5 xl:px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
                   pathname === '/'
-                    ? 'bg-[#3D0814] text-white shadow-xs'
-                    : 'text-stone-700 hover:text-[#3D0814] hover:bg-stone-100'
+                    ? 'bg-gradient-to-r from-amber-400 to-amber-300 text-[#240418] font-bold shadow-[0_2px_12px_rgba(251,191,36,0.3)]'
+                    : 'text-amber-50/90 hover:text-amber-200 hover:bg-white/10'
                 }`}
               >
                 Home
@@ -141,12 +141,12 @@ export default function Header() {
                   aria-current={pathname?.startsWith('/sarees') ? 'page' : undefined}
                   className={`whitespace-nowrap shrink-0 flex items-center gap-1.5 px-3.5 xl:px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
                     clothesOpen || pathname?.startsWith('/sarees')
-                      ? 'bg-[#3D0814] text-white shadow-xs'
-                      : 'text-stone-700 hover:text-[#3D0814] hover:bg-stone-100'
+                      ? 'bg-gradient-to-r from-amber-400 to-amber-300 text-[#240418] font-bold shadow-[0_2px_12px_rgba(251,191,36,0.3)]'
+                      : 'text-amber-50/90 hover:text-amber-200 hover:bg-white/10'
                   }`}
                 >
                   <span>Sarees</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen || pathname?.startsWith('/sarees') ? 'rotate-180 text-amber-200' : 'text-stone-500'}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${clothesOpen || pathname?.startsWith('/sarees') ? 'rotate-180 text-[#240418]' : 'text-amber-200/80'}`} />
                 </Link>
 
                 <AnimatePresence>
@@ -189,7 +189,7 @@ export default function Header() {
               {/* Signature Bestsellers Link */}
               <Link
                 href="/sarees?filter=bestsellers"
-                className="whitespace-nowrap shrink-0 px-3.5 xl:px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.12em] text-stone-700 hover:text-[#3D0814] hover:bg-stone-100 transition-all duration-200"
+                className="whitespace-nowrap shrink-0 px-3.5 xl:px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.12em] text-amber-50/90 hover:text-amber-200 hover:bg-white/10 transition-all duration-200"
               >
                 Bestsellers
               </Link>
@@ -200,8 +200,8 @@ export default function Header() {
                 aria-current={pathname === '/about' ? 'page' : undefined}
                 className={`whitespace-nowrap shrink-0 px-3.5 xl:px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
                   pathname === '/about'
-                    ? 'bg-[#3D0814] text-white shadow-xs'
-                    : 'text-stone-700 hover:text-[#3D0814] hover:bg-stone-100'
+                    ? 'bg-gradient-to-r from-amber-400 to-amber-300 text-[#240418] font-bold shadow-[0_2px_12px_rgba(251,191,36,0.3)]'
+                    : 'text-amber-50/90 hover:text-amber-200 hover:bg-white/10'
                 }`}
               >
                 About Us
@@ -212,21 +212,21 @@ export default function Header() {
             <div className="flex items-center gap-1 xs:gap-1.5 sm:gap-2 flex-shrink-0">
               
               {/* Clean Pill Search Bar (Desktop) */}
-              <form onSubmit={handleSearchSubmit} className="hidden md:flex relative items-center">
+              <form onSubmit={handleSearchSubmit} className="hidden md:flex relative items-center group">
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sarees..."
-                  className="w-28 lg:w-36 xl:w-48 focus:w-52 xl:focus:w-60 pl-8 pr-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-100/80 focus:bg-white border border-stone-200 focus:border-[#3D0814] text-xs text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-[#3D0814]/15 transition-all duration-300"
+                  className="w-28 lg:w-36 xl:w-48 focus:w-52 xl:focus:w-60 pl-8 pr-3 py-1.5 rounded-full bg-white/12 hover:bg-white/18 focus:bg-white border border-amber-300/25 focus:border-amber-300 text-xs text-amber-50 focus:text-stone-900 placeholder:text-amber-100/70 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300/30 transition-all duration-300"
                 />
-                <Search className="w-3.5 h-3.5 text-stone-500 absolute left-3 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-amber-200/85 group-focus-within:text-[#3D0814] absolute left-3 pointer-events-none transition-colors" />
               </form>
 
               {/* Mobile Search Trigger */}
               <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="md:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-stone-100 text-stone-700 hover:text-[#3D0814] transition-colors border border-stone-200"
+                className="md:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-white/12 hover:bg-white/20 text-amber-100 hover:text-amber-200 transition-colors border border-amber-300/25"
                 aria-label="Search"
               >
                 <Search className="w-4 h-4" />
@@ -235,13 +235,13 @@ export default function Header() {
               {/* Saved Wishlist Shortcut */}
               <Link
                 href="/account#saved-sarees"
-                className="relative hidden sm:flex items-center justify-center min-w-[38px] min-h-[38px] p-2 rounded-full text-stone-700 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 border border-stone-200 transition-colors"
+                className="relative hidden sm:flex items-center justify-center min-w-[38px] min-h-[38px] p-2 rounded-full text-amber-100 hover:text-rose-200 bg-white/12 hover:bg-white/20 border border-amber-300/25 transition-colors"
                 aria-label="Saved Sarees"
                 title="Saved Sarees"
               >
-                <Heart className={`w-4 h-4 ${isClient && wishlistCount > 0 ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
+                <Heart className={`w-4 h-4 ${isClient && wishlistCount > 0 ? 'fill-rose-400 text-rose-400' : ''}`} aria-hidden="true" />
                 {isClient && wishlistCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 bg-rose-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
                     {wishlistCount > 9 ? '9+' : wishlistCount}
                   </span>
                 )}
@@ -250,9 +250,9 @@ export default function Header() {
               {/* Track Order */}
               <Link
                 href="/track-order"
-                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-stone-700 hover:text-[#3D0814] bg-stone-100 hover:bg-stone-200/70 border border-stone-200 text-xs font-semibold transition-all whitespace-nowrap shrink-0"
+                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-amber-100 hover:text-amber-200 bg-white/12 hover:bg-white/20 border border-amber-300/25 text-xs font-semibold transition-all whitespace-nowrap shrink-0"
               >
-                <Package className="w-3.5 h-3.5 text-[#3D0814] shrink-0" />
+                <Package className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span>Track</span>
               </Link>
 
@@ -261,21 +261,21 @@ export default function Header() {
                 {session ? (
                   <button
                     onClick={() => setIsAccountOpen(!isAccountOpen)}
-                    className="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-stone-100 hover:bg-stone-200/70 border border-stone-200 text-stone-800 transition-all"
+                    className="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-amber-300/30 text-amber-100 transition-all"
                     title="Account"
                   >
-                    <div className="w-6 h-6 rounded-full bg-[#3D0814] text-amber-200 text-[11px] font-extrabold flex items-center justify-center shadow-xs">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-[#240418] text-[11px] font-extrabold flex items-center justify-center shadow-xs">
                       {(session.user as any)?.name?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
-                    <ChevronDown className={`w-3.5 h-3.5 text-stone-500 transition-transform hidden sm:block ${isAccountOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 text-amber-200 transition-transform hidden sm:block ${isAccountOpen ? 'rotate-180' : ''}`} />
                   </button>
                 ) : (
                   <Link
                     href="/login"
-                    className="flex items-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-stone-700 hover:text-[#3D0814] bg-stone-100 hover:bg-stone-200/70 border border-stone-200 text-xs font-semibold transition-all whitespace-nowrap shrink-0"
+                    className="flex items-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-amber-100 hover:text-amber-200 bg-white/12 hover:bg-white/20 border border-amber-300/25 text-xs font-semibold transition-all whitespace-nowrap shrink-0"
                     title="Sign In"
                   >
-                    <User className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#3D0814] shrink-0" />
+                    <User className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" />
                     <span className="hidden sm:inline">Sign In</span>
                   </Link>
                 )}
@@ -353,20 +353,20 @@ export default function Header() {
               {/* Shopping Bag Button */}
               <button
                 onClick={openCart}
-                className="relative flex items-center justify-center gap-1.5 min-w-[36px] px-2.5 py-1.5 sm:min-w-[40px] sm:px-4 sm:py-2 rounded-full bg-[#3D0814] hover:bg-[#5A0E22] text-white font-semibold transition-all shadow-xs active:scale-95 flex-shrink-0"
+                className="relative flex items-center justify-center gap-1.5 min-w-[36px] px-2.5 py-1.5 sm:min-w-[40px] sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-[#240418] font-bold transition-all shadow-[0_2px_14px_rgba(251,191,36,0.32)] active:scale-95 flex-shrink-0"
                 aria-label="Shopping Bag"
               >
-                <ShoppingBag className="w-4 h-4 text-amber-200 flex-shrink-0" />
+                <ShoppingBag className="w-4 h-4 text-[#3D0814] flex-shrink-0" />
                 {isClient && itemCount > 0 && (
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="min-w-[17px] h-[17px] px-1 bg-amber-300 text-stone-950 text-[10px] font-extrabold rounded-full inline-flex items-center justify-center shadow-xs"
+                    className="min-w-[17px] h-[17px] px-1 bg-[#3D0814] text-amber-200 text-[10px] font-extrabold rounded-full inline-flex items-center justify-center shadow-xs"
                   >
                     {itemCount > 9 ? '9+' : itemCount}
                   </motion.span>
                 )}
-                <span className="text-xs font-semibold tracking-wide hidden sm:inline whitespace-nowrap">
+                <span className="text-xs font-bold tracking-wide hidden sm:inline whitespace-nowrap">
                   Bag {isClient && itemCount > 0 ? `(${itemCount})` : ''}
                 </span>
               </button>
@@ -374,10 +374,10 @@ export default function Header() {
               {/* Mobile Hamburger Trigger */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 transition-colors border border-stone-200 active:scale-95 flex-shrink-0"
+                className="lg:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-white/12 hover:bg-white/20 text-amber-100 transition-colors border border-amber-300/25 active:scale-95 flex-shrink-0"
                 aria-label="Menu"
               >
-                {isMobileMenuOpen ? <X className="w-5 h-5 text-[#3D0814]" /> : <Menu className="w-5 h-5" />}
+                {isMobileMenuOpen ? <X className="w-5 h-5 text-amber-200" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </div>
@@ -393,17 +393,17 @@ export default function Header() {
                 className="md:hidden overflow-hidden pb-3"
               >
                 <form onSubmit={handleSearchSubmit} className="relative">
-                  <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#3D0814] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search silk, Banarasi, cotton sarees..."
-                    className="w-full pl-10 pr-20 py-2.5 bg-stone-100 border border-stone-200 rounded-full text-stone-900 placeholder:text-stone-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3D0814]/20 text-base sm:text-sm font-medium"
+                    className="w-full pl-10 pr-20 py-2.5 bg-white/95 border border-amber-300/40 rounded-full text-stone-900 placeholder:text-stone-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-300/40 text-base sm:text-sm font-medium"
                   />
                   <button
                     type="submit"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1 rounded-full bg-[#3D0814] text-white text-xs font-bold"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-[#240418] text-xs font-bold"
                   >
                     Go
                   </button>
@@ -414,15 +414,15 @@ export default function Header() {
         </div>
 
         {/* ─── Mobile & Tablet Quick Navigation Bar (Fixed h-11 so sticky filter aligns cleanly) ─── */}
-        <nav aria-label="Quick navigation" className="lg:hidden h-11 flex items-center border-t border-stone-200 bg-stone-50 px-3">
+        <nav aria-label="Quick navigation" className="lg:hidden h-11 flex items-center border-t border-amber-400/20 bg-[#1D0313]/95 px-3">
           <div className="flex items-center justify-start gap-2 overflow-x-auto no-scrollbar scroll-smooth w-full" style={{ scrollbarWidth: 'none' }}>
             <Link
               href="/"
               aria-current={pathname === '/' ? 'page' : undefined}
               className={`flex-shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-colors ${
                 pathname === '/'
-                  ? 'bg-[#3D0814] text-white border-[#3D0814]'
-                  : 'bg-white text-stone-700 border-stone-200'
+                  ? 'bg-amber-400 text-[#240418] border-amber-300 font-bold'
+                  : 'bg-white/10 text-amber-100 border-amber-300/20 hover:bg-white/20'
               }`}
             >
               Home
@@ -431,24 +431,24 @@ export default function Header() {
               href="/sarees"
               className={`flex-shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-colors ${
                 pathname?.startsWith('/sarees')
-                  ? 'bg-[#3D0814] text-white border-[#3D0814]'
-                  : 'bg-white text-stone-700 border-stone-200'
+                  ? 'bg-amber-400 text-[#240418] border-amber-300 font-bold'
+                  : 'bg-white/10 text-amber-100 border-amber-300/20 hover:bg-white/20'
               }`}
             >
               All Sarees
             </Link>
             <Link
               href="/track-order"
-              className="flex-shrink-0 px-2.5 py-1 rounded-full bg-white text-stone-700 text-[11px] font-semibold border border-stone-200 flex items-center gap-1"
+              className="flex-shrink-0 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 text-[11px] font-semibold border border-amber-300/20 flex items-center gap-1"
             >
-              <Package className="w-3 h-3 text-[#3D0814]" />
+              <Package className="w-3 h-3 text-amber-300" />
               <span>Track</span>
             </Link>
             <a
               href="https://wa.me/916374966736"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-shrink-0 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold flex items-center gap-1"
+              className="flex-shrink-0 px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs"
             >
               <Phone className="w-3 h-3" />
               <span>WhatsApp</span>
@@ -480,7 +480,7 @@ export default function Header() {
             >
               <div>
                 {/* Drawer Header */}
-                <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-[#12021c] via-[#240636] to-[#12021c] border-b border-amber-400/25 text-white">
+                <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-[#240418] via-[#4A0D28] to-[#2B061D] border-b border-amber-400/30 text-white">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-lg bg-white p-0.5 border border-amber-400/50 flex items-center justify-center flex-shrink-0 overflow-hidden">
                       <img src="/logo.jpg" alt="DRS TRADERS" width={32} height={32} loading="eager" className="w-8 h-8 object-contain rounded-md block" />
