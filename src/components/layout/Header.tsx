@@ -218,15 +218,15 @@ export default function Header() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sarees..."
-                  className="w-28 lg:w-36 xl:w-48 focus:w-52 xl:focus:w-60 pl-8 pr-3 py-1.5 rounded-full bg-white/12 hover:bg-white/18 focus:bg-white border border-amber-300/25 focus:border-amber-300 text-xs text-amber-50 focus:text-stone-900 placeholder:text-amber-100/70 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300/30 transition-all duration-300"
+                  className="w-28 lg:w-36 xl:w-48 focus:w-52 xl:focus:w-60 pl-8 pr-3 py-1.5 rounded-full bg-[#1B030F]/70 hover:bg-[#1B030F]/90 focus:bg-white border border-amber-300/30 focus:border-amber-300 text-xs text-amber-50 focus:text-stone-900 placeholder:text-amber-100/75 focus:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300/30 transition-all duration-300"
                 />
-                <Search className="w-3.5 h-3.5 text-amber-200/85 group-focus-within:text-[#3D0814] absolute left-3 pointer-events-none transition-colors" />
+                <Search className="w-3.5 h-3.5 text-amber-200 group-focus-within:text-[#3D0814] absolute left-3 pointer-events-none transition-colors" />
               </form>
 
               {/* Mobile Search Trigger */}
               <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="md:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-white/12 hover:bg-white/20 text-amber-100 hover:text-amber-200 transition-colors border border-amber-300/25"
+                className="md:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 hover:text-amber-200 transition-colors border border-amber-300/25"
                 aria-label="Search"
               >
                 <Search className="w-4 h-4" />
@@ -235,7 +235,7 @@ export default function Header() {
               {/* Saved Wishlist Shortcut */}
               <Link
                 href="/account#saved-sarees"
-                className="relative hidden sm:flex items-center justify-center min-w-[38px] min-h-[38px] p-2 rounded-full text-amber-100 hover:text-rose-200 bg-white/12 hover:bg-white/20 border border-amber-300/25 transition-colors"
+                className="relative hidden sm:flex items-center justify-center min-w-[38px] min-h-[38px] p-2 rounded-full text-amber-100 hover:text-rose-200 bg-white/10 hover:bg-white/20 border border-amber-300/25 transition-colors"
                 aria-label="Saved Sarees"
                 title="Saved Sarees"
               >
@@ -250,7 +250,7 @@ export default function Header() {
               {/* Track Order */}
               <Link
                 href="/track-order"
-                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-amber-100 hover:text-amber-200 bg-white/12 hover:bg-white/20 border border-amber-300/25 text-xs font-semibold transition-all whitespace-nowrap shrink-0"
+                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-amber-100 hover:text-amber-200 bg-white/10 hover:bg-white/20 border border-amber-300/25 text-xs font-semibold transition-all whitespace-nowrap shrink-0"
               >
                 <Package className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span>Track</span>
@@ -261,7 +261,7 @@ export default function Header() {
                 {session ? (
                   <button
                     onClick={() => setIsAccountOpen(!isAccountOpen)}
-                    className="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-amber-300/30 text-amber-100 transition-all"
+                    className="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-amber-300/30 text-amber-100 transition-all"
                     title="Account"
                   >
                     <div className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-[#240418] text-[11px] font-extrabold flex items-center justify-center shadow-xs">
@@ -272,7 +272,7 @@ export default function Header() {
                 ) : (
                   <Link
                     href="/login"
-                    className="flex items-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-amber-100 hover:text-amber-200 bg-white/12 hover:bg-white/20 border border-amber-300/25 text-xs font-semibold transition-all whitespace-nowrap shrink-0"
+                    className="flex items-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-amber-100 hover:text-amber-200 bg-white/10 hover:bg-white/20 border border-amber-300/25 text-xs font-semibold transition-all whitespace-nowrap shrink-0"
                     title="Sign In"
                   >
                     <User className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" />
@@ -374,7 +374,7 @@ export default function Header() {
               {/* Mobile Hamburger Trigger */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-white/12 hover:bg-white/20 text-amber-100 transition-colors border border-amber-300/25 active:scale-95 flex-shrink-0"
+                className="lg:hidden min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 transition-colors border border-amber-300/25 active:scale-95 flex-shrink-0"
                 aria-label="Menu"
               >
                 {isMobileMenuOpen ? <X className="w-5 h-5 text-amber-200" /> : <Menu className="w-5 h-5" />}
