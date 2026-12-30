@@ -4,7 +4,6 @@ import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import HeroSection from '@/components/home/HeroSection'
 import AudienceHookBar, { type StoryItem, type PublicOffer } from '@/components/home/AudienceHookBar'
 import CategoryGrid from '@/components/home/CategoryGrid'
-import TryTheLookSection from '@/components/home/TryTheLookSection'
 import BestsellerCarousel from '@/components/home/BestsellerCarousel'
 import TrustBlock from '@/components/home/TrustBlock'
 import SareeHeritageSeo from '@/components/home/SareeHeritageSeo'
@@ -268,12 +267,6 @@ export default async function HomePage() {
               />
             </FadeIn>
           )}
-        </div>
-
-        <div className="content-visibility-auto">
-          <FadeIn delay={0.1} direction="none">
-            <TryTheLookSection products={sanitizedProducts as any} />
-          </FadeIn>
         </div>
 
         <div className="content-visibility-auto">
