@@ -1,5 +1,6 @@
 import { prisma, releaseIdlePrisma } from '@/lib/prisma'
-import { SAREE_COLLECTIONS } from '@/lib/constants'
+import { SAREE_COLLECTIONS, STORE_PHONE } from '@/lib/constants'
+import { getWhatsAppConfig } from '@/lib/whatsapp'
 import AnimatedDashboardClient, {
   type DailySeriesPoint,
   type PipelineStage,
@@ -64,6 +65,8 @@ export default async function AdminDashboard() {
     paymentGroups,
     subcategoryGroups,
     couponSummary,
+    waConfig,
+    waSettingsRows,
   ] = await (async () => {
     try {
       return await Promise.all([
@@ -119,6 +122,10 @@ export default async function AdminDashboard() {
           where: { isActive: true },
           _count: { _all: true },
           _sum: { usedCount: true },
+        }),
+        getWhatsAppConfig(),
+        prisma.siteSettings.findMany({
+          where: { key: { in: ['whatsapp_owner_number', 'store_whatsapp'] } },
         }),
       ])
     } finally {
@@ -186,6 +193,20 @@ export default async function AdminDashboard() {
 
   const waSent = whatsappStats.find((s) => s.status === 'sent')?._count._all || 0
   const waFailed = whatsappStats.find((s) => s.status === 'failed')?._count._all || 0
+  const waSettingsMap = Object.fromEntries(waSettingsRows.map((s) => [s.key, s.value]))
+  const rawOwnerNumber =
+    waSettingsMap.whatsapp_owner_number ||
+    waSettingsMap.store_whatsapp ||
+    process.env.OWNER_WHATSAPP ||
+    ''
+  const ownerDigits = rawOwnerNumber.replace(/[^0-9]/g, '')
+  const waOwnerNumber =
+    ownerDigits.length === 10
+      ? `+91 ${ownerDigits}`
+      : ownerDigits.length === 12 && ownerDigits.startsWith('91')
+      ? `+91 ${ownerDigits.slice(2)}`
+      : rawOwnerNumber.trim() || STORE_PHONE
+  const waLiveActive = Boolean(waConfig.isConfigured && !waConfig.isSimulation)
 
   return (
     <AnimatedDashboardClient
@@ -204,6 +225,9 @@ export default async function AdminDashboard() {
       totalCouponUses={couponSummary._sum.usedCount || 0}
       waSent={waSent}
       waFailed={waFailed}
+      waLiveActive={waLiveActive}
+      waSimulation={waConfig.isSimulation}
+      waOwnerNumber={waOwnerNumber}
       dailySeries14={dailySeries14}
       pipelineStages={pipelineStages}
       paymentSplit={{

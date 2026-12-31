@@ -112,20 +112,20 @@ export default function AboutPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="card p-6 text-center bg-white rounded-2xl border border-stone-200/80 shadow-sm">
-                <div className="text-3xl font-extrabold text-purple-700 mb-1">1000+</div>
-                <div className="text-gray-600 text-xs font-semibold">Happy Buyers Across India</div>
+                <div className="text-2xl font-extrabold text-purple-700 mb-1">Salem</div>
+                <div className="text-gray-600 text-xs font-semibold">Direct Weaver Sourcing</div>
               </div>
               <div className="card p-6 text-center bg-white rounded-2xl border border-stone-200/80 shadow-sm">
-                <div className="text-3xl font-extrabold text-emerald-700 mb-1">100%</div>
-                <div className="text-gray-600 text-xs font-semibold">Genuine Salem Quality</div>
+                <div className="text-2xl font-extrabold text-emerald-700 mb-1">100%</div>
+                <div className="text-gray-600 text-xs font-semibold">Quality Checked Zari</div>
               </div>
               <div className="card p-6 text-center bg-white rounded-2xl border border-stone-200/80 shadow-sm">
-                <div className="text-3xl font-extrabold text-amber-600 mb-1">28+</div>
-                <div className="text-gray-600 text-xs font-semibold">States Served</div>
+                <div className="text-2xl font-extrabold text-amber-600 mb-1">Pan-India</div>
+                <div className="text-gray-600 text-xs font-semibold">Express Courier &amp; COD</div>
               </div>
               <div className="card p-6 text-center bg-white rounded-2xl border border-stone-200/80 shadow-sm">
-                <div className="text-3xl font-extrabold text-rose-600 mb-1">4.9★</div>
-                <div className="text-gray-600 text-xs font-semibold">Customer Rating</div>
+                <div className="text-2xl font-extrabold text-rose-600 mb-1">7-Day</div>
+                <div className="text-gray-600 text-xs font-semibold">Easy Exchange Support</div>
               </div>
             </div>
           </div>

@@ -308,7 +308,7 @@ export default function HeroSection({ banners = [] }: { banners?: any[] }) {
                   className="hidden sm:flex items-center gap-3 mt-8 pt-5 border-t border-white/10"
                 >
                   {[
-                    { icon: Star, text: '4.9 / 5 Rating', color: 'text-amber-400', fill: true },
+                    { icon: Star, text: 'Direct Salem Looms', color: 'text-amber-400', fill: true },
                     { icon: Truck, text: 'Pan-India Delivery', color: 'text-blue-400', fill: false },
                     { icon: ShieldCheck, text: 'UPI & COD Available', color: 'text-emerald-400', fill: false },
                   ].map(({ icon: Icon, text, color, fill }) => (

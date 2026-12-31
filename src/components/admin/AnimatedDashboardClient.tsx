@@ -86,6 +86,9 @@ export interface AnimatedDashboardProps {
   totalCouponUses: number
   waSent: number
   waFailed: number
+  waLiveActive: boolean
+  waSimulation: boolean
+  waOwnerNumber: string
   dailySeries14: DailySeriesPoint[]
   pipelineStages: PipelineStage[]
   paymentSplit: {
@@ -244,7 +247,7 @@ export default function AnimatedDashboardClient(props: AnimatedDashboardProps) {
 
   const totalWaAttempts = props.waSent + props.waFailed
   const waSuccessRate =
-    totalWaAttempts > 0 ? Math.round((props.waSent / totalWaAttempts) * 100) : 100
+    totalWaAttempts > 0 ? Math.round((props.waSent / totalWaAttempts) * 100) : 0
 
   const handleRefresh = () => {
     setIsRefreshing(true)
@@ -1009,25 +1012,43 @@ export default function AnimatedDashboardClient(props: AnimatedDashboardProps) {
 
             <div className="mb-3">
               <div className="flex items-center justify-between text-[11px] font-semibold text-gray-500 mb-1">
-                <span>Delivery Reliability</span>
-                <span className="text-emerald-700 font-bold">{waSuccessRate}%</span>
+                <span>{props.waLiveActive ? 'Delivery Reliability' : 'Test / Simulation Logs'}</span>
+                <span className="text-emerald-700 font-bold">
+                  {totalWaAttempts > 0 ? `${waSuccessRate}%` : 'No dispatches yet'}
+                </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-stone-100 overflow-hidden">
                 <motion.div
                   initial={prefersReduced ? { width: `${waSuccessRate}%` } : { width: '0%' }}
                   animate={{ width: `${waSuccessRate}%` }}
                   transition={{ duration: 0.7 }}
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"
+                  className={`h-full rounded-full ${
+                    props.waLiveActive
+                      ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                      : 'bg-gradient-to-r from-amber-400 to-orange-400'
+                  }`}
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Cloud API Active
+            <div className="flex items-center justify-between gap-2 text-xs text-gray-500 pt-2 border-t border-gray-100">
+              <span className="flex items-center gap-1.5 min-w-0">
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    props.waLiveActive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'
+                  }`}
+                />
+                <span className="truncate">
+                  {props.waLiveActive
+                    ? 'Meta Cloud API Active'
+                    : props.waSimulation
+                    ? 'Simulation Mode (Keys Pending)'
+                    : 'API Keys Pending'}
+                </span>
               </span>
-              <span className="font-mono text-[11px] text-gray-400">+91 6374966736</span>
+              <span className="font-mono text-[11px] text-gray-400 whitespace-nowrap shrink-0">
+                {props.waOwnerNumber}
+              </span>
             </div>
           </div>
         </div>
