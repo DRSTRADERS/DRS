@@ -123,7 +123,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               <tbody className="divide-y divide-gray-50">
                 {orders.map((order) => (
                   <tr key={order.id} className="hover:bg-purple-50/20 transition-colors group">
-                    <td className="p-4 sm:p-5 font-mono text-xs font-bold text-purple-700">
+                    <td className="p-4 sm:p-5 font-mono text-xs font-bold text-purple-700 whitespace-nowrap">
                       {order.orderNumber}
                     </td>
 
@@ -186,12 +186,12 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                       })}
                     </td>
 
-                    <td className="p-4 sm:p-5 text-right">
+                    <td className="p-4 sm:p-5 text-right whitespace-nowrap">
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-purple-700 hover:text-white bg-purple-50 hover:bg-purple-600 transition-all shadow-sm"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-purple-700 hover:text-white bg-purple-50 hover:bg-purple-600 transition-all shadow-sm whitespace-nowrap shrink-0"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
                         <span>Manage</span>
                       </Link>
                     </td>

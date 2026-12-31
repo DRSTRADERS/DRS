@@ -859,9 +859,8 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
           </div>
         </div>
 
-        {/* Floating Dock Action Bar */}
-        <div className="fixed bottom-4 left-0 right-0 lg:left-64 z-40 px-4 pointer-events-none">
-          <div className="pointer-events-auto max-w-4xl mx-auto p-3.5 bg-white/95 backdrop-blur-2xl border border-white/80 rounded-3xl shadow-2xl shadow-purple-950/20 flex items-center justify-between gap-3">
+        {/* Bottom Form Action Bar (Non-overlapping) */}
+        <div className="p-4 sm:p-5 bg-white/95 backdrop-blur-xl border border-purple-100 rounded-3xl shadow-lg shadow-purple-950/5 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => {
@@ -900,7 +899,6 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                 )}
               </button>
             </div>
-          </div>
         </div>
       </form>
 

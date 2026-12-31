@@ -9,11 +9,11 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   const category = searchParams.category
   const where: any = {}
   
-  if (category === 'clothes' || category === 'saree') {
+  if (category === 'clothes' || category === 'saree' || !category) {
     where.category = { in: ['clothes', 'saree'] }
   } else if (category === 'coconut_products' || category === 'cocopeat') {
     where.category = { in: ['coconut_products', 'cocopeat'] }
-  } else if (category) {
+  } else {
     where.category = category
   }
 
@@ -24,9 +24,9 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           where,
           orderBy: { createdAt: 'desc' },
         }),
-        prisma.product.count(),
-        prisma.product.count({ where: { isActive: true } }),
-        prisma.product.count({ where: { stock: { lte: 5 }, isActive: true } }),
+        prisma.product.count({ where }),
+        prisma.product.count({ where: { ...where, isActive: true } }),
+        prisma.product.count({ where: { ...where, stock: { lte: 5 }, isActive: true } }),
       ])
     } finally {
       await releaseIdlePrisma()

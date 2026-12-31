@@ -1031,22 +1031,22 @@ export default function AnimatedDashboardClient(props: AnimatedDashboardProps) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 text-xs text-gray-500 pt-2 border-t border-gray-100">
-              <span className="flex items-center gap-1.5 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs text-gray-500 pt-2.5 border-t border-gray-100">
+              <span className="inline-flex items-center gap-1.5">
                 <span
                   className={`w-2 h-2 rounded-full shrink-0 ${
                     props.waLiveActive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'
                   }`}
                 />
-                <span className="truncate">
+                <span className="font-medium text-gray-600">
                   {props.waLiveActive
                     ? 'Meta Cloud API Active'
                     : props.waSimulation
-                    ? 'Simulation Mode (Keys Pending)'
+                    ? 'Simulation Mode'
                     : 'API Keys Pending'}
                 </span>
               </span>
-              <span className="font-mono text-[11px] text-gray-400 whitespace-nowrap shrink-0">
+              <span className="font-mono text-[11px] text-gray-400 whitespace-nowrap">
                 {props.waOwnerNumber}
               </span>
             </div>

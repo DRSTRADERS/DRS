@@ -240,7 +240,7 @@ export default async function AdminWhatsAppPage() {
 
                       <div className="flex items-center gap-1.5 text-xs text-gray-600 font-mono mt-0.5">
                         <Phone className="w-3 h-3 text-gray-400" />
-                        <span>+{log.phone}</span>
+                        <span>{log.phone.startsWith('+') ? log.phone : `+${log.phone}`}</span>
                       </div>
 
                       {log.error && (

@@ -207,9 +207,9 @@ export default function AdminCouponsPage() {
             <Tag className="w-3.5 h-3.5 text-fuchsia-600" />
             <span>Seller Discount Engine</span>
           </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">
             Coupon &amp; Percentage Manager
-          </h1>
+          </h2>
           <p className="text-sm text-gray-500 mt-1">
             Create promo codes, set percentage discounts, and manage minimum order rules for your customers.
           </p>
