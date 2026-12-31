@@ -608,21 +608,21 @@ export default function AnimatedDashboardClient(props: AnimatedDashboardProps) {
         {/* Live Fulfillment Pipeline */}
         <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-purple-100/80 p-5 sm:p-6 shadow-sm shadow-purple-950/5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-5 pb-3.5 border-b border-gray-100">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+            <div className="flex items-center justify-between gap-2 mb-5 pb-3.5 border-b border-gray-100">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
                   <Truck className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="font-display font-bold text-base text-gray-900">
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-sm sm:text-base text-gray-900 truncate">
                     Fulfillment Pipeline
                   </h3>
-                  <p className="text-[11px] text-gray-500">Live order stage breakdown</p>
+                  <p className="text-[11px] text-gray-500 truncate">Live order stage breakdown</p>
                 </div>
               </div>
               <Link
                 href="/admin/orders"
-                className="text-xs font-bold text-purple-700 hover:text-purple-900 hover:underline"
+                className="text-xs font-bold text-purple-700 hover:text-purple-900 hover:underline whitespace-nowrap shrink-0"
               >
                 All Orders
               </Link>
@@ -714,28 +714,30 @@ export default function AnimatedDashboardClient(props: AnimatedDashboardProps) {
       {/* 4. Orders Table + Operational Side Widgets */}
       <motion.section
         variants={itemVariants}
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8"
+        className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start"
       >
-        {/* Recent Orders Card */}
-        <div className="lg:col-span-2 rounded-3xl bg-white/90 backdrop-blur-xl border border-purple-100/80 p-5 sm:p-6 shadow-sm shadow-purple-950/5">
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center">
-                <ShoppingBag className="w-5 h-5" />
+        {/* Left 2 Columns: Recent Orders + Store Quick Links */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Recent Orders Card */}
+          <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-purple-100/80 p-5 sm:p-6 shadow-sm shadow-purple-950/5">
+            <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-100">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
+                  <ShoppingBag className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-base sm:text-lg text-gray-900 truncate">Recent Customer Orders</h3>
+                  <p className="text-xs text-gray-500 truncate">Live orders across Salem, Tamil Nadu &amp; Pan-India</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-display font-bold text-lg text-gray-900">Recent Customer Orders</h3>
-                <p className="text-xs text-gray-500">Live orders across Salem, Tamil Nadu &amp; Pan-India</p>
-              </div>
+              <Link
+                href="/admin/orders"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3.5 py-2 rounded-xl transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>View All</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
-            <Link
-              href="/admin/orders"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3.5 py-2 rounded-xl transition-colors"
-            >
-              <span>View All</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
 
           {props.recentOrders.length === 0 ? (
             <div className="py-12 text-center text-gray-400">
@@ -822,23 +824,55 @@ export default function AnimatedDashboardClient(props: AnimatedDashboardProps) {
               </table>
             </div>
           )}
+          </div>
+
+          {/* Store Quick Links Card (Balanced under Recent Orders on desktop) */}
+          <div className="rounded-3xl bg-gradient-to-br from-[#240418] via-[#4A0D28] to-slate-950 p-5 sm:p-6 text-white shadow-xl shadow-purple-950/20 border border-amber-400/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1.5">
+                <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" />
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-200">
+                  Store Quick Links
+                </span>
+              </div>
+              <p className="text-xs text-amber-100/80 leading-relaxed">
+                Direct access to live saree collections on your customer storefront.
+              </p>
+            </div>
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+              <Link
+                href="/sarees"
+                target="_blank"
+                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-center border border-white/15 transition-all hover:-translate-y-0.5 whitespace-nowrap"
+              >
+                All Sarees ↗
+              </Link>
+              <Link
+                href="/sarees?filter=bestsellers"
+                target="_blank"
+                className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#240418] text-xs font-bold text-center transition-all hover:-translate-y-0.5 whitespace-nowrap"
+              >
+                Bestsellers ↗
+              </Link>
+            </div>
+          </div>
         </div>
 
-        {/* Side Column: Catalog Mix + Low Stock + WhatsApp + Quick Links */}
+        {/* Side Column: Catalog Mix + Low Stock + WhatsApp */}
         <div className="space-y-6">
           {/* Weave Collection & Promo Pulse */}
           <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-purple-100/80 p-5 sm:p-6 shadow-sm shadow-purple-950/5">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-fuchsia-50 text-fuchsia-700 flex items-center justify-center">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-fuchsia-50 text-fuchsia-700 flex items-center justify-center shrink-0">
                   <Layers className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="font-display font-bold text-base text-gray-900">Weave Collection Mix</h3>
-                  <p className="text-[11px] text-gray-500">Active sarees by collection</p>
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-sm sm:text-base text-gray-900 truncate">Weave Collection Mix</h3>
+                  <p className="text-[11px] text-gray-500 truncate">Active sarees by collection</p>
                 </div>
               </div>
-              <Link href="/admin/products" className="text-xs font-bold text-fuchsia-700 hover:underline">
+              <Link href="/admin/products" className="text-xs font-bold text-fuchsia-700 hover:underline whitespace-nowrap shrink-0">
                 Catalog
               </Link>
             </div>
@@ -887,17 +921,17 @@ export default function AnimatedDashboardClient(props: AnimatedDashboardProps) {
 
           {/* Low Stock Radar Card */}
           <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-purple-100/80 p-5 sm:p-6 shadow-sm shadow-purple-950/5">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                   <AlertTriangle className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="font-display font-bold text-base text-gray-900">Stock Alert Radar</h3>
-                  <p className="text-[11px] text-gray-500">Items needing replenishment</p>
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-sm sm:text-base text-gray-900 truncate">Stock Alert Radar</h3>
+                  <p className="text-[11px] text-gray-500 truncate">Items needing replenishment</p>
                 </div>
               </div>
-              <Link href="/admin/products" className="text-xs font-bold text-amber-600 hover:underline">
+              <Link href="/admin/products" className="text-xs font-bold text-amber-600 hover:underline whitespace-nowrap shrink-0">
                 Manage
               </Link>
             </div>
@@ -939,17 +973,17 @@ export default function AnimatedDashboardClient(props: AnimatedDashboardProps) {
 
           {/* WhatsApp Engine Status */}
           <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-purple-100/80 p-5 sm:p-6 shadow-sm shadow-purple-950/5">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                   <MessageCircle className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="font-display font-bold text-base text-gray-900">WhatsApp Engine</h3>
-                  <p className="text-[11px] text-gray-500">Automated buyer order updates</p>
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-sm sm:text-base text-gray-900 truncate">WhatsApp Engine</h3>
+                  <p className="text-[11px] text-gray-500 truncate">Automated buyer order updates</p>
                 </div>
               </div>
-              <Link href="/admin/whatsapp" className="text-xs font-bold text-emerald-600 hover:underline">
+              <Link href="/admin/whatsapp" className="text-xs font-bold text-emerald-600 hover:underline whitespace-nowrap shrink-0">
                 Configure
               </Link>
             </div>
@@ -994,35 +1028,6 @@ export default function AnimatedDashboardClient(props: AnimatedDashboardProps) {
                 Cloud API Active
               </span>
               <span className="font-mono text-[11px] text-gray-400">+91 6374966736</span>
-            </div>
-          </div>
-
-          {/* Quick Shortcuts */}
-          <div className="rounded-3xl bg-gradient-to-br from-[#240418] via-[#4A0D28] to-slate-950 p-5 sm:p-6 text-white shadow-xl shadow-purple-950/20 border border-amber-400/20">
-            <div className="flex items-center gap-2 mb-2">
-              <ShieldCheck className="w-4 h-4 text-amber-300" />
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-200">
-                Store Quick Links
-              </span>
-            </div>
-            <p className="text-xs text-amber-100/75 leading-relaxed mb-4">
-              Direct access to live saree collections on your customer storefront.
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                href="/sarees"
-                target="_blank"
-                className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-center border border-white/15 transition-all hover:-translate-y-0.5"
-              >
-                All Sarees ↗
-              </Link>
-              <Link
-                href="/sarees?filter=bestsellers"
-                target="_blank"
-                className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-center border border-white/15 transition-all hover:-translate-y-0.5"
-              >
-                Bestsellers ↗
-              </Link>
             </div>
           </div>
         </div>

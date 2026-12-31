@@ -117,23 +117,23 @@ export default function AdminSidebar({
               key={href}
               href={href}
               onClick={() => setMobileOpen(false)}
-              className={`group relative flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium transition-all duration-200 ${
+              className={`group relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-[13px] font-medium transition-all duration-200 ${
                 isActive
                   ? 'saree-gradient text-white shadow-lg shadow-fuchsia-600/25 font-semibold translate-x-1'
                   : 'text-gray-300 hover:text-white hover:bg-white/[0.06] hover:translate-x-0.5'
               }`}
             >
-              <div className="flex items-center gap-3">
-                <div className={`p-1.5 rounded-xl transition-colors ${
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className={`p-1.5 rounded-xl shrink-0 transition-colors ${
                   isActive ? 'bg-white/20 text-white' : 'bg-white/[0.04] text-purple-300 group-hover:text-white group-hover:bg-white/10'
                 }`}>
                   <Icon className="w-4 h-4" />
                 </div>
-                <span>{label}</span>
+                <span className="truncate">{label}</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 shrink-0">
                 {badge && (
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
                     isActive 
                       ? 'bg-black/25 text-white/90 border border-white/20' 
                       : 'bg-purple-950/60 text-purple-300 border border-purple-800/40 group-hover:border-purple-600/50'
@@ -141,7 +141,7 @@ export default function AdminSidebar({
                     {badge}
                   </span>
                 )}
-                <ChevronRight className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                <ChevronRight className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
                   isActive ? 'text-white translate-x-0.5' : 'text-gray-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5'
                 }`} />
               </div>
