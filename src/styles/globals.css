@@ -804,4 +804,74 @@ p, li {
   }
 }
 
+/* ─── V6 Admin Panel Dark Mode (Royal Silk Obsidian + Champagne Gold) ─── */
+[data-admin-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-admin-theme="dark"] .bg-white,
+[data-admin-theme="dark"] .bg-white\/95,
+[data-admin-theme="dark"] .bg-white\/90,
+[data-admin-theme="dark"] .bg-white\/85,
+[data-admin-theme="dark"] .bg-white\/80,
+[data-admin-theme="dark"] .bg-white\/70 {
+  background-color: rgba(32, 9, 27, 0.88) !important;
+  border-color: rgba(251, 191, 36, 0.16) !important;
+}
+
+[data-admin-theme="dark"] .bg-gray-50,
+[data-admin-theme="dark"] .bg-gray-50\/80,
+[data-admin-theme="dark"] .bg-gray-50\/50,
+[data-admin-theme="dark"] .bg-stone-50,
+[data-admin-theme="dark"] .bg-stone-100,
+[data-admin-theme="dark"] .bg-purple-50\/40,
+[data-admin-theme="dark"] .bg-purple-50\/30,
+[data-admin-theme="dark"] .bg-purple-50\/20 {
+  background-color: rgba(48, 14, 39, 0.65) !important;
+}
+
+[data-admin-theme="dark"] .text-gray-900,
+[data-admin-theme="dark"] .text-stone-900,
+[data-admin-theme="dark"] .text-gray-800,
+[data-admin-theme="dark"] .text-stone-800 {
+  color: #fdf2f8 !important;
+}
+
+[data-admin-theme="dark"] .text-gray-700,
+[data-admin-theme="dark"] .text-stone-700,
+[data-admin-theme="dark"] .text-gray-600,
+[data-admin-theme="dark"] .text-stone-600 {
+  color: #e7d5e4 !important;
+}
+
+[data-admin-theme="dark"] .text-gray-500,
+[data-admin-theme="dark"] .text-gray-400,
+[data-admin-theme="dark"] .text-stone-500 {
+  color: #bba3b9 !important;
+}
+
+[data-admin-theme="dark"] .border-gray-100,
+[data-admin-theme="dark"] .border-gray-200,
+[data-admin-theme="dark"] .border-stone-200,
+[data-admin-theme="dark"] .border-purple-100,
+[data-admin-theme="dark"] .border-purple-100\/80,
+[data-admin-theme="dark"] .divide-gray-50 > :not([hidden]) ~ :not([hidden]),
+[data-admin-theme="dark"] .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(244, 114, 182, 0.14) !important;
+}
+
+[data-admin-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+[data-admin-theme="dark"] select,
+[data-admin-theme="dark"] textarea {
+  background-color: rgba(20, 5, 17, 0.92) !important;
+  color: #fdf2f8 !important;
+  border-color: rgba(251, 191, 36, 0.24) !important;
+}
+
+[data-admin-theme="dark"] input::placeholder,
+[data-admin-theme="dark"] textarea::placeholder {
+  color: #9f869c !important;
+}
+
+
 

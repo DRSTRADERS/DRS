@@ -18,9 +18,11 @@ import {
   ChevronRight,
   FileSpreadsheet,
   Tag,
-  Users
+  Users,
+  Search
 } from 'lucide-react'
 import { useState } from 'react'
+import { useAdminTheme } from './AdminThemeContext'
 import type { StaffPermission } from '@/lib/staffPermissions'
 
 interface AdminNavItem {
@@ -61,6 +63,7 @@ export default function AdminSidebar({
 }: AdminSidebarProps) {
   const pathname = usePathname()
   const { data: session } = useSession()
+  const { openCommandPalette } = useAdminTheme()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const displayEmail = session?.user?.email || adminEmail || 'Signed in'
@@ -81,28 +84,48 @@ export default function AdminSidebar({
     .join('') || 'AD'
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-gradient-to-b from-[#1b0b24] via-[#12071a] to-[#0a030f] text-gray-200 select-none">
+    <div className="flex flex-col h-full bg-gradient-to-b from-[#240418] via-[#170516] to-[#0B020D] text-gray-200 select-none">
       {/* Brand Header */}
-      <div className="p-5 border-b border-purple-900/30 bg-white/[0.02]">
+      <div className="p-5 border-b border-amber-400/15 bg-white/[0.02]">
         <div className="flex items-center gap-3">
           <div className="relative group">
-            <div className="w-11 h-11 rounded-2xl saree-gradient p-0.5 shadow-lg shadow-fuchsia-600/30 flex items-center justify-center">
-              <div className="w-full h-full bg-[#1b0b24] rounded-[14px] flex items-center justify-center overflow-hidden">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-300 to-[#7A1845] p-0.5 shadow-lg shadow-amber-500/20 flex items-center justify-center">
+              <div className="w-full h-full bg-[#240418] rounded-[14px] flex items-center justify-center overflow-hidden">
                 <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-cover" />
               </div>
             </div>
-            <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 border-2 border-[#1b0b24] rounded-full" title="Admin Active" />
+            <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 border-2 border-[#240418] rounded-full" title="Admin Active" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="font-display font-bold text-base tracking-wide text-white leading-tight truncate">DRS TRADERS</span>
-              <Sparkles className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+              <span className="font-display font-bold text-base tracking-wide text-amber-100 leading-tight truncate">DRS TRADERS</span>
+              <span className="px-1.5 py-0.5 rounded-md bg-amber-400 text-[#240418] text-[9px] font-black tracking-wider shrink-0">
+                V6
+              </span>
             </div>
-            <p className="text-[11px] font-medium text-purple-300/70 tracking-wider uppercase truncate">
+            <p className="text-[11px] font-medium text-amber-200/75 tracking-wider uppercase truncate">
               {consoleSubtitle}
             </p>
           </div>
         </div>
+
+        {/* V6 Quick Command Search Bar inside Sidebar */}
+        <button
+          type="button"
+          onClick={() => {
+            setMobileOpen(false)
+            openCommandPalette()
+          }}
+          className="mt-3.5 w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-amber-300/20 text-xs text-amber-100/85 transition-colors"
+        >
+          <span className="inline-flex items-center gap-2 truncate">
+            <Search className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span className="truncate">Command Search...</span>
+          </span>
+          <kbd className="px-1.5 py-0.5 rounded bg-black/35 text-[10px] font-mono text-amber-200 border border-amber-300/20 shrink-0">
+            ⌘K
+          </kbd>
+        </button>
       </div>
 
       {/* Navigation */}
@@ -119,8 +142,8 @@ export default function AdminSidebar({
               onClick={() => setMobileOpen(false)}
               className={`group relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-[13px] font-medium transition-all duration-200 ${
                 isActive
-                  ? 'saree-gradient text-white shadow-lg shadow-fuchsia-600/25 font-semibold translate-x-1'
-                  : 'text-gray-300 hover:text-white hover:bg-white/[0.06] hover:translate-x-0.5'
+                  ? 'bg-gradient-to-r from-[#5A0E2E] via-[#7A1845] to-amber-500/80 text-white shadow-lg shadow-amber-500/15 border border-amber-300/30 font-semibold translate-x-1'
+                  : 'text-gray-300 hover:text-amber-100 hover:bg-white/[0.07] hover:translate-x-0.5'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -211,25 +234,38 @@ export default function AdminSidebar({
   return (
     <>
       {/* Mobile top trigger bar */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-[#1b0b24]/95 backdrop-blur-md border-b border-purple-900/30 px-4 py-3 flex items-center justify-between shadow-lg">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-[#240418]/95 backdrop-blur-md border-b border-amber-400/25 px-4 py-3 flex items-center justify-between shadow-lg">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl saree-gradient p-0.5">
-            <div className="w-full h-full bg-[#1b0b24] rounded-[10px] flex items-center justify-center overflow-hidden">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-[#7A1845] p-0.5">
+            <div className="w-full h-full bg-[#240418] rounded-[10px] flex items-center justify-center overflow-hidden">
               <img src="/logo.jpg" alt="DRS TRADERS" className="w-full h-full object-cover" />
             </div>
           </div>
           <div>
-            <div className="font-display font-bold text-sm text-white leading-tight">DRS TRADERS</div>
-            <div className="text-[10px] text-purple-300">Admin Console</div>
+            <div className="font-display font-bold text-sm text-amber-100 leading-tight flex items-center gap-1.5">
+              <span>DRS TRADERS</span>
+              <span className="px-1.5 py-0.5 rounded bg-amber-400 text-[#240418] text-[9px] font-black">V6</span>
+            </div>
+            <div className="text-[10px] text-amber-200/80">Admin Console</div>
           </div>
         </div>
-        <button
-          onClick={() => setMobileOpen(true)}
-          className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-colors border border-white/10"
-          aria-label="Open Navigation Menu"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="p-2 bg-white/10 hover:bg-white/20 text-amber-200 rounded-xl transition-colors border border-amber-300/20"
+            aria-label="Quick Search"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-colors border border-white/10"
+            aria-label="Open Navigation Menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       {/* Desktop Persistent Sidebar */}

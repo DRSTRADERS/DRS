@@ -1,6 +1,7 @@
 import { prisma, releaseIdlePrisma } from '@/lib/prisma'
 import { SAREE_COLLECTIONS, STORE_PHONE } from '@/lib/constants'
 import { getWhatsAppConfig } from '@/lib/whatsapp'
+import { resolveServerAdminContext } from '@/lib/adminAuth'
 import AnimatedDashboardClient, {
   type DailySeriesPoint,
   type PipelineStage,
@@ -67,6 +68,7 @@ export default async function AdminDashboard() {
     couponSummary,
     waConfig,
     waSettingsRows,
+    adminCtx,
   ] = await (async () => {
     try {
       return await Promise.all([
@@ -127,6 +129,7 @@ export default async function AdminDashboard() {
         prisma.siteSettings.findMany({
           where: { key: { in: ['whatsapp_owner_number', 'store_whatsapp'] } },
         }),
+        resolveServerAdminContext(),
       ])
     } finally {
       await releaseIdlePrisma()
@@ -228,6 +231,8 @@ export default async function AdminDashboard() {
       waLiveActive={waLiveActive}
       waSimulation={waConfig.isSimulation}
       waOwnerNumber={waOwnerNumber}
+      canManageOrders={adminCtx.role !== 'worker' || adminCtx.permissions.includes('orders')}
+      canManageProducts={adminCtx.role !== 'worker' || adminCtx.permissions.includes('products')}
       dailySeries14={dailySeries14}
       pipelineStages={pipelineStages}
       paymentSplit={{
